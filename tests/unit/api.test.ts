@@ -37,14 +37,23 @@ function githubOk(list: unknown = releases) {
   });
 }
 
+let pending: Promise<unknown>[];
+
 function ctx(request: Request, params: Record<string, string> = {}) {
-  return { request, env, params } as unknown as Parameters<typeof unlock>[0];
+  return {
+    request,
+    env,
+    params,
+    waitUntil: (p: Promise<unknown>) => {
+      pending.push(p);
+    },
+  } as unknown as Parameters<typeof unlock>[0];
 }
 
 function post(path: string, body: unknown, ip = '9.9.9.9') {
   return new Request(`https://site.test${path}`, {
     method: 'POST',
-    headers: { 'CF-Connecting-IP': ip },
+    headers: { 'CF-Connecting-IP': ip, 'Content-Type': 'application/json' },
     body: typeof body === 'string' ? body : JSON.stringify(body),
   });
 }
@@ -59,6 +68,7 @@ function withCookie(path: string, cookie: string) {
 }
 
 beforeEach(() => {
+  pending = [];
   kv = new FakeKv();
   env = { TESTERS: kv.asKv(), GITHUB_TOKEN: TOKEN, SESSION_KEY: 'test-key', APP_REPO: 'o/r' };
   kv.map.set(`code:${CODE}`, { value: 'Sam' });
@@ -113,7 +123,7 @@ describe('POST /api/unlock', () => {
   });
 
   it('uses the "unknown" key when there is no CF-Connecting-IP', async () => {
-    await unlock(ctx(new Request('https://site.test/api/unlock', { method: 'POST', body: '{"code":"AB-CD-1234"}' })));
+    await unlock(ctx(new Request('https://site.test/api/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"code":"AB-CD-1234"}' })));
     expect(await kv.get('fail:unknown')).not.toBeNull();
   });
 
@@ -135,6 +145,46 @@ describe('POST /api/unlock', () => {
   it('answers 400 for bad JSON or a missing code', async () => {
     expect((await unlock(ctx(post('/api/unlock', '{nope')))).status).toBe(400);
     expect((await unlock(ctx(post('/api/unlock', { code: 5 })))).status).toBe(400);
+  });
+
+  it('still answers 401 when recording the failure fails', async () => {
+    kv.put = async () => {
+      throw new Error('KV PUT failed: 429');
+    };
+    const res = await unlock(ctx(post('/api/unlock', { code: 'EMBER-WYVERN-0000' })));
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ error: 'unknown' });
+    expect(errorSpy).toHaveBeenCalled();
+  });
+
+  it('refuses a cross-site Origin with 403, no cookie and no KV write', async () => {
+    const req = post('/api/unlock', { code: 'EMBER-WYVERN-0000' });
+    req.headers.set('Origin', 'https://evil.test');
+    const res = await unlock(ctx(req));
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: 'forbidden' });
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+    expect(res.headers.get('Set-Cookie')).toBeNull();
+    expect(kv.map.has('fail:9.9.9.9')).toBe(false);
+  });
+
+  it('accepts a same-origin Origin', async () => {
+    const req = post('/api/unlock', { code: CODE });
+    req.headers.set('Origin', 'https://site.test');
+    expect((await unlock(ctx(req))).status).toBe(200);
+  });
+
+  it('answers 415 for a non-JSON content type', async () => {
+    const req = new Request('https://site.test/api/unlock', {
+      method: 'POST',
+      headers: { 'CF-Connecting-IP': '9.9.9.9', 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ code: CODE }),
+    });
+    const res = await unlock(ctx(req));
+    expect(res.status).toBe(415);
+    expect(await res.json()).toEqual({ error: 'unsupported-media-type' });
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+    expect(res.headers.get('Set-Cookie')).toBeNull();
   });
 
   it('still signs in with empty files when GitHub fails', async () => {
@@ -171,6 +221,22 @@ describe('POST /api/lock', () => {
     expect(res.status).toBe(204);
     expect(res.headers.get('Set-Cookie')).toContain('Max-Age=0');
   });
+
+  it('refuses a cross-site Origin with 403 and no cookie change', async () => {
+    const req = post('/api/lock', '');
+    req.headers.set('Origin', 'https://evil.test');
+    const res = await lock(ctx(req));
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: 'forbidden' });
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+    expect(res.headers.get('Set-Cookie')).toBeNull();
+  });
+
+  it('accepts a same-origin Origin', async () => {
+    const req = post('/api/lock', '');
+    req.headers.set('Origin', 'https://site.test');
+    expect((await lock(ctx(req))).status).toBe(204);
+  });
 });
 
 describe('GET /api/version', () => {
@@ -186,6 +252,7 @@ describe('GET /api/version', () => {
     const res = await version(ctx(new Request('https://site.test/api/version')));
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({ error: 'not-ready' });
+    expect(JSON.stringify(errorSpy.mock.calls)).toContain('no release with both installers');
   });
 });
 
@@ -239,6 +306,26 @@ describe('GET /api/download/:platform', () => {
     expect(errorSpy).toHaveBeenCalled();
     expect(JSON.stringify(errorSpy.mock.calls)).not.toContain(TOKEN);
     expect(await kv.get(`use:${CODE}`)).toBeNull();
+  });
+
+  it('still redirects when recording the download fails', async () => {
+    const cookie = await signIn();
+    kv.put = async () => {
+      throw new Error('KV PUT failed: 429');
+    };
+    const res = await get(cookie, 'mac');
+    await Promise.all(pending);
+    expect(res.status).toBe(302);
+    expect(res.headers.get('Location')).toBe(LOCATION);
+    expect(errorSpy).toHaveBeenCalled();
+  });
+
+  it('logs when no release has both installers', async () => {
+    const cookie = await signIn();
+    resetReleaseCache();
+    githubOk([]);
+    await get(cookie, 'mac');
+    expect(JSON.stringify(errorSpy.mock.calls)).toContain('no release with both installers');
   });
 
   it('answers 404 for another platform', async () => {

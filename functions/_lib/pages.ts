@@ -50,11 +50,20 @@ ${bodyHtml}
   });
 }
 
+/** True when an Origin header is present and names a different site than the request. */
+export function isCrossOrigin(request: Request): boolean {
+  const origin = request.headers.get('Origin');
+  return origin !== null && origin !== new URL(request.url).origin;
+}
+
 /** Release info for the gate; any GitHub failure yields an empty list rather than an error. */
 export async function gateBody(env: Env, name: string): Promise<GateBody> {
   try {
     const release = await getReadyRelease(env);
-    if (!release) return { name, version: null, files: [] };
+    if (!release) {
+      console.error('gate: no release with both installers among the newest 10');
+      return { name, version: null, files: [] };
+    }
     return {
       name,
       version: release.version,

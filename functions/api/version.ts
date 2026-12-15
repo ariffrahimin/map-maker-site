@@ -6,6 +6,7 @@ export const onRequestGet = async ({ env }: EventContext<Env, string, unknown>):
   try {
     const release = await getReadyRelease(env);
     if (release) return json({ version: release.version });
+    console.error('version: no release with both installers among the newest 10');
   } catch (err) {
     console.error('version: release lookup failed:', err instanceof Error ? err.message : 'unknown error');
   }

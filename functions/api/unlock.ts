@@ -1,10 +1,14 @@
 import { normalizeCode } from '../_lib/codes';
 import type { Env } from '../_lib/env';
-import { gateBody, json } from '../_lib/pages';
+import { gateBody, isCrossOrigin, json } from '../_lib/pages';
 import { SESSION_DAYS, sessionCookie, signSession } from '../_lib/session';
 import { isLockedOut, lookupTester, recordFailure } from '../_lib/testers';
 
 export const onRequestPost = async ({ request, env }: EventContext<Env, string, unknown>): Promise<Response> => {
+  if (isCrossOrigin(request)) return json({ error: 'forbidden' }, 403);
+  if (!(request.headers.get('Content-Type') ?? '').toLowerCase().startsWith('application/json')) {
+    return json({ error: 'unsupported-media-type' }, 415);
+  }
   const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
   const nowMs = Date.now();
   const nowS = Math.floor(nowMs / 1000);
@@ -23,7 +27,11 @@ export const onRequestPost = async ({ request, env }: EventContext<Env, string, 
   const code = normalizeCode(raw);
   const name = code ? await lookupTester(env, code) : null;
   if (!code || name === null) {
-    await recordFailure(env, ip, nowS);
+    try {
+      await recordFailure(env, ip, nowS);
+    } catch (err) {
+      console.error('unlock: failure not recorded:', err instanceof Error ? err.message : 'unknown error');
+    }
     // the tenth failure itself already answers 429
     if (await isLockedOut(env, ip, nowS)) return json({ error: 'locked' }, 429);
     return json({ error: 'unknown' }, 401);
