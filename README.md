@@ -32,24 +32,29 @@ With an invalid token the gate unlocks but shows "The downloads aren't ready yet
 
 ## One-time Cloudflare setup
 
-1. **Create the Pages project.** Cloudflare dashboard (free account) → Workers & Pages → Create →
-   Pages → Connect to Git → choose `map-maker-site`. Build settings:
+1. **Create the Pages project.** Cloudflare dashboard (free account) → Workers & Pages →
+   **Create application** → at the bottom of the page select the link to Cloudflare Pages (**Get
+   started** or **Continue to Pages**) → **Import an existing Git repository** → GitHub → choose
+   `map-maker-site`. (Cloudflare now suggests Workers for new Git projects; choose Pages, because
+   this site uses Pages Functions.) Build settings:
    - Build command: `npm run build`
    - Build output directory: `dist`
-   - Node version: the `.node-version` file in this repo pins Node 22; leave Cloudflare's build
-     system on its current version so it is honoured.
+   - Node version: the `.node-version` file in this repo pins Node 22; Cloudflare's v3 build image
+     honours `.node-version`.
 
    The site address starts as `<project>.pages.dev`. A custom domain is optional and can come later.
-2. **Create the KV namespace.** Workers & Pages → KV → Create a namespace (for example
-   `map-maker-testers`). Then open the Pages project → Settings → Bindings (Functions) → Add →
-   KV namespace, variable name `TESTERS`, for both Production and Preview.
+2. **Create the KV namespace.** Go to the **Workers KV** page → **Create instance** → name it
+   `map-maker-testers` → Create. Then open the Pages project → **Settings → Bindings → Add → KV
+   namespace**, variable name `TESTERS`, namespace `map-maker-testers`, for both Production and
+   Preview. Redeploy afterwards.
 3. **Make the GitHub token.** GitHub → Settings → Developer settings → Personal access tokens →
    Fine-grained tokens → Generate new token:
    - Resource owner: you; Repository access: **Only select repositories** → `roll20-map-maker`.
    - Permissions: Repository → **Contents: Read-only** (Metadata read-only is added automatically).
    - Expiration: choose a date and note it somewhere. When it expires the downloads show "not ready"
      until you make a new token and replace the secret.
-4. **Add the secrets and variable.** Pages project → Settings → Variables and Secrets:
+4. **Add the secrets and variable.** Pages project → Settings → Variables and Secrets, for
+   Production (and Preview, if you use preview deployments):
    - Secret `GITHUB_TOKEN`: the token from step 3.
    - Secret `SESSION_KEY`: any long random string. Make one with `openssl rand -base64 48`.
      Changing it later signs every tester out.
@@ -58,6 +63,8 @@ With an invalid token the gate unlocks but shows "The downloads aren't ready yet
    Redeploy (Deployments → Retry deployment, or push a commit) so the bindings take effect.
 5. **Publish the first release** (`v0.1.0`) in the app repo; see Releasing below.
 6. **Make codes and invite testers**; see Managing testers.
+7. **Check the live site.** Do one real unlock with a code, download each installer once (this
+   confirms the GitHub redirect works on Cloudflare), open `/guide`, and press Seal it again.
 
 Do not add a `wrangler.toml`: it would override the bindings set in the dashboard.
 
@@ -72,13 +79,17 @@ npm run make-codes -- 5
 Each looks like `EMBER-WYVERN-4821`. Codes are matched ignoring case, spaces and dashes, so testers
 can type `ember wyvern 4821`.
 
-Adding a tester: Workers & Pages → KV → the namespace → Add entry. Key `code:EMBER-WYVERN-4821`,
+Adding a tester: **Workers KV** page → `map-maker-testers` → add an entry. Key `code:EMBER-WYVERN-4821`,
 value the friend's name (plain text; it is shown in their welcome line). Then send them the site
 address and their code.
 
 Revoking: delete that `code:` entry. Workers KV is eventually consistent, so a deleted code can keep
 working for up to about a minute. After that the tester's open page gets the 401 page, never a file,
 even if they already have a session cookie.
+
+Usage counters are best-effort. The free plan allows 1,000 KV writes a day; once that is spent,
+downloads still work but usage is not recorded, and wrong codes are no longer counted toward the
+lockout until the allowance resets.
 
 Seeing usage: open the `use:<CODE>` key, for example `use:EMBER-WYVERN-4821`. Its value is JSON:
 `{"first": "<iso time>", "last": "<iso time>", "downloads": 3}`. `fail:<ip>` keys hold the wrong-code
@@ -89,11 +100,13 @@ within ten minutes lock it out for the rest of that window. Delete a `fail:` key
 
 The app repo's build workflow runs when a release is published and attaches the installers to it.
 
-1. GitHub → `roll20-map-maker` → Releases → Draft a new release → new tag `vX.Y.Z` (for example
+1. First bump the version in `tauri.conf.json` and `package.json` in the app repo and merge it to
+   `main`, so the installers carry the same version as the tag.
+2. GitHub → `roll20-map-maker` → Releases → Draft a new release → new tag `vX.Y.Z` (for example
    `v0.1.1`) → Publish release.
-2. The workflow builds both installers (about 20 minutes) and attaches the `.dmg` and the
+3. The workflow builds both installers (about 20 minutes) and attaches the `.dmg` and the
    `-setup.exe` to that release.
-3. The site offers a release only once it has both installers. Until then it keeps serving the
+4. The site offers a release only once it has both installers. Until then it keeps serving the
    previous complete release (or "not ready" if there is none). Release lookups are cached for up to
    5 minutes, so the new version appears within about 5 minutes of the second installer landing. The
    page and the guide show the version from the release tag.
