@@ -122,7 +122,9 @@ describe('POST /api/unlock', () => {
       expect((await unlock(ctx(post('/api/unlock', { code: 'AB-CD-1234' })))).status).toBe(401);
     }
     const tenth = await unlock(ctx(post('/api/unlock', { code: 'AB-CD-1234' })));
-    expect(tenth.status).toBe(401);
+    expect(tenth.status).toBe(429);
+    expect(await tenth.json()).toEqual({ error: 'locked' });
+    expect((await unlock(ctx(post('/api/unlock', { code: 'AB-CD-1234' })))).status).toBe(429);
     const locked = await unlock(ctx(post('/api/unlock', { code: CODE })));
     expect(locked.status).toBe(429);
     expect(await locked.json()).toEqual({ error: 'locked' });

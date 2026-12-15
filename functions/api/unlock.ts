@@ -24,6 +24,8 @@ export const onRequestPost = async ({ request, env }: EventContext<Env, string, 
   const name = code ? await lookupTester(env, code) : null;
   if (!code || name === null) {
     await recordFailure(env, ip, nowS);
+    // the tenth failure itself already answers 429
+    if (await isLockedOut(env, ip, nowS)) return json({ error: 'locked' }, 429);
     return json({ error: 'unknown' }, 401);
   }
 
