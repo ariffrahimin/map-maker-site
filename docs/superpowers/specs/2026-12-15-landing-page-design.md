@@ -85,7 +85,8 @@ One page, top to bottom (copy as in mockup B, which is the source of truth for w
    Tester Gate; a double rule under it.
 2. **Hero:** small red line "Here beginneth a new tool for game masters"; headline "Paint the battle
    map. Drop it into Roll20."; italic subline; red button "Enter the tester gate" (scrolls to the gate)
-   and "For Mac & Windows · test build 0.1.0" (version comes from the newest release, see below);
+   and "For Mac & Windows · test build 0.1.0" (the version comes from `GET /api/version`, below;
+   the line reads "For Mac & Windows · test build" if that fails);
    the showcase map as "Plate I", slightly rotated, in a double-ruled frame.
 3. **Of the Craft:** three columns (the land / the furnishing / the sending) with red drop capitals.
 4. **Of the Workshop:** short text beside the editor screenshot.
@@ -106,10 +107,13 @@ rubric red #8e2b1f (hover #5f1c14). All text meets 4.5:1 on its background. Touc
 At phone width the header links wrap, the craft columns stack, and the gate field and button stack.
 
 The **tester guide** is its own page, `/guide`, in the same look, only reachable with a valid session
-(below). Its content is the "Map Maker 0.1.0 — tester guide" doc (welcome, installing, what to try,
-Roll20 checks, reporting, known limits), copied into the repo as Markdown and rendered at build time
-or by the function. Where it says "Where to send it", it gives the owner's chosen channel
-(open question 1).
+(below). Its content is `content/tester-guide.md` in this repo (copied from the owner's "Map Maker 0.1.0 —
+tester guide" doc), rendered at build time or by the function. Two placeholders are filled in when it
+is served: `{{version}}` (the release tag without the `v`) and `{{reportTo}}`, which comes from the
+Pages variable `REPORT_TO` (open question 1). The Markdown must not be in the public `dist` output.
+
+**Source material in this repo:** `docs/mockup/parchment-mockup-b.html` is mockup B's source (layout,
+copy, colours, sizes); `public/img/` holds the two images; `content/tester-guide.md` the guide.
 
 ## How the gate works
 
@@ -136,11 +140,15 @@ download fails at once.
 ### Session
 
 - `POST /api/unlock` with `{ "code": "..." }`:
-  - more than 5 failures from this IP in the last 10 minutes → 429, gate shows "Too many tries";
+  - 10 or more failures from this IP in the last 10 minutes → 429 (10, not 5, because testers on
+    one home network or phone carrier share an address), gate shows "Too many tries";
   - code not in KV → 401, `fail:<ip>` incremented;
   - code in KV → 200 with `{ name, version, files: [{ platform: "mac"|"windows", sizeBytes }] }`
     and a cookie `mm_session` = code + expiry, signed with HMAC-SHA-256 using the secret
     `SESSION_KEY`; `HttpOnly`, `Secure`, `SameSite=Lax`, 30 days.
+- `GET /api/version` (public, no session) → `{ "version": "0.1.0" }` for the release the downloads
+  would serve, or 503. Cached with the release lookup (5 minutes), so a visit costs no GitHub call
+  most of the time; it reveals only the version string.
 - `GET /api/session` → the same 200 body if the cookie is valid and the code is still in KV,
   otherwise 401 (page shows the locked gate).
 - `POST /api/lock` → clears the cookie.
@@ -167,10 +175,14 @@ download fails at once.
   "The downloads aren't ready yet. Please try again later." and the function logs the reason
   (visible in Cloudflare's logs); never a stack trace to the visitor.
 
-## Releasing a new app version (change in the app repo)
+## Releasing a new app version (change in the app repo, part of this work)
 
-`roll20-map-maker/.github/workflows/build.yml` gains a `release: types: [published]` trigger and drops
-the `push: tags` trigger (so one release never builds twice). The owner's flow becomes:
+This build also changes `roll20-map-maker/.github/workflows/build.yml`, on its own branch in that repo:
+it gains a `release: types: [published]` trigger and drops the `push: tags` trigger (no `v*` tag has
+ever been pushed, so nothing depends on it). On a release event, `tauri-action` uploads to that
+release by `releaseId: ${{ github.event.release.id }}` and creates no release of its own
+(`releaseDraft` and the tag-push `tagName`/`releaseName` logic go). Manual runs
+(`workflow_dispatch`) still only upload workflow artifacts. The owner's flow becomes:
 
 1. GitHub → roll20-map-maker → Releases → Draft a new release → new tag `v0.1.1` → Publish.
 2. The workflow builds both installers (about 20 minutes) and attaches them to that release.
@@ -184,8 +196,8 @@ page's version come from the release tag.
 - `public/img/showcase-map.webp`: "The Crossing Inn", a 24 × 16 map painted in the app's test build
   with the starter art and exported at 100 px per square, scaled to 1680 × 1120.
 - `public/img/editor.webp`: the editor at 1440 × 900 with that map open.
-- Both already exist (they were made for the mockups); a script in this repo,
-  `tools/make-showcase.mjs`, documents how to make them again from a local checkout of the app repo.
+- Both are in `public/img/`; `tools/make-showcase.mjs` makes them again from a checkout of the app
+  repo (its header says how).
 - Open Graph image and favicon: a crop of the map and the wax-seal mark.
 
 ## Testing
@@ -207,7 +219,8 @@ page's version come from the release tag.
 2. Create a KV namespace and bind it to the project as `TESTERS`.
 3. Make the GitHub token (fine-grained, only `roll20-map-maker`, Contents read-only) and add it as
    the secret `GITHUB_TOKEN`; add `SESSION_KEY` (any long random string; the README gives a command
-   to make one) and the variable `APP_REPO` = `ariffrahimin/roll20-map-maker`.
+   to make one) and the variables `APP_REPO` = `ariffrahimin/roll20-map-maker` and `REPORT_TO` (where testers send
+   reports, as it should read in the guide).
 4. Publish the `v0.1.0` release in the app repo (see Releasing).
 5. Make codes with `npm run make-codes`, add them as `code:` keys with each friend's name, and send
    each friend the site address and their code.
@@ -221,6 +234,14 @@ The site address is `<project>.pages.dev` to start; a custom domain is optional 
 - Exact responsive breakpoints and small visual refinements that stay true to mockup B.
 - Whether release lookups are cached in memory or KV.
 
+## Calls made by the designer (the owner can overrule)
+
+- Public `GET /api/version` so the hero shows the real version without a deploy per release.
+- Lockout after 10 wrong codes per address in 10 minutes, not 5.
+- The app-repo workflow change is in scope and uses the release's id.
+- Windows testers get the setup `.exe`, not the `.msi`.
+
 ## Open questions for the owner
 
-1. Where testers send reports (Discord channel, chat or form): goes into the tester guide.
+1. Where testers send reports (Discord channel, chat or form): goes into the tester guide through
+   `REPORT_TO`.
