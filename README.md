@@ -1,0 +1,114 @@
+# Map Maker site
+
+The landing page for Map Maker, a battle-map painter in early testing. It is a parchment-styled
+static page (Vite) plus Cloudflare Pages Functions that guard the downloads. The Mac and Windows
+installers stay in the private GitHub releases of the app repo (`ariffrahimin/roll20-map-maker`).
+A tester who enters a valid personal code gets a session cookie, and the site then redirects their
+download to GitHub's short-lived signed address. Nothing is ever public.
+
+## Local development
+
+Needs Node 22.
+
+```sh
+npm install
+npm run dev          # Vite dev server (the page only; the /api functions do not run here)
+npm test             # unit tests (vitest)
+npm run typecheck
+npm run build        # builds dist/ (first generates functions/_lib/guide-html.ts from content/tester-guide.md)
+npm run test:e2e     # Playwright; first run: npx playwright install chromium
+```
+
+To try the functions locally too, build and run Wrangler as a one-off (it is not a dependency):
+
+```sh
+npm run build
+npx wrangler pages dev dist --kv TESTERS \
+  --binding SESSION_KEY=local-test-key APP_REPO=ariffrahimin/roll20-map-maker GITHUB_TOKEN=invalid
+```
+
+With an invalid token the gate unlocks but shows "The downloads aren't ready yet". Local KV lives in
+`.wrangler/` (git-ignored).
+
+## One-time Cloudflare setup
+
+1. **Create the Pages project.** Cloudflare dashboard (free account) → Workers & Pages → Create →
+   Pages → Connect to Git → choose `map-maker-site`. Build settings:
+   - Build command: `npm run build`
+   - Build output directory: `dist`
+   - Node version: the `.node-version` file in this repo pins Node 22; leave Cloudflare's build
+     system on its current version so it is honoured.
+
+   The site address starts as `<project>.pages.dev`. A custom domain is optional and can come later.
+2. **Create the KV namespace.** Workers & Pages → KV → Create a namespace (for example
+   `map-maker-testers`). Then open the Pages project → Settings → Bindings (Functions) → Add →
+   KV namespace, variable name `TESTERS`, for both Production and Preview.
+3. **Make the GitHub token.** GitHub → Settings → Developer settings → Personal access tokens →
+   Fine-grained tokens → Generate new token:
+   - Resource owner: you; Repository access: **Only select repositories** → `roll20-map-maker`.
+   - Permissions: Repository → **Contents: Read-only** (Metadata read-only is added automatically).
+   - Expiration: choose a date and note it somewhere. When it expires the downloads show "not ready"
+     until you make a new token and replace the secret.
+4. **Add the secrets and variable.** Pages project → Settings → Variables and Secrets:
+   - Secret `GITHUB_TOKEN`: the token from step 3.
+   - Secret `SESSION_KEY`: any long random string. Make one with `openssl rand -base64 48`.
+     Changing it later signs every tester out.
+   - Variable `APP_REPO`: `ariffrahimin/roll20-map-maker`.
+
+   Redeploy (Deployments → Retry deployment, or push a commit) so the bindings take effect.
+5. **Publish the first release** (`v0.1.0`) in the app repo; see Releasing below.
+6. **Make codes and invite testers**; see Managing testers.
+
+Do not add a `wrangler.toml`: it would override the bindings set in the dashboard.
+
+## Managing testers
+
+Make codes (default 5, or pass a count):
+
+```sh
+npm run make-codes -- 5
+```
+
+Each looks like `EMBER-WYVERN-4821`. Codes are matched ignoring case, spaces and dashes, so testers
+can type `ember wyvern 4821`.
+
+Adding a tester: Workers & Pages → KV → the namespace → Add entry. Key `code:EMBER-WYVERN-4821`,
+value the friend's name (plain text; it is shown in their welcome line). Then send them the site
+address and their code.
+
+Revoking: delete that `code:` entry. Workers KV is eventually consistent, so a deleted code can keep
+working for up to about a minute. After that the tester's open page gets the 401 page, never a file,
+even if they already have a session cookie.
+
+Seeing usage: open the `use:<CODE>` key, for example `use:EMBER-WYVERN-4821`. Its value is JSON:
+`{"first": "<iso time>", "last": "<iso time>", "downloads": 3}`. `fail:<ip>` keys hold the wrong-code
+counter for an address (`{"count": n, "until": epochSeconds}`); ten wrong codes from one address
+within ten minutes lock it out for the rest of that window. Delete a `fail:` key to lift a lockout early.
+
+## Releasing a new app version
+
+The app repo's build workflow runs when a release is published and attaches the installers to it.
+
+1. GitHub → `roll20-map-maker` → Releases → Draft a new release → new tag `vX.Y.Z` (for example
+   `v0.1.1`) → Publish release.
+2. The workflow builds both installers (about 20 minutes) and attaches the `.dmg` and the
+   `-setup.exe` to that release.
+3. The site offers a release only once it has both installers. Until then it keeps serving the
+   previous complete release (or "not ready" if there is none). Release lookups are cached for up to
+   5 minutes, so the new version appears within about 5 minutes of the second installer landing. The
+   page and the guide show the version from the release tag.
+
+Draft and pre-release entries are ignored. `workflow_dispatch` runs of the build only produce
+workflow artifacts and are never offered to testers.
+
+## What testers see
+
+A parchment page with a "Break the seal" box. Typing a valid code shows "Welcome, <name>" with
+Download for Mac and Download for Windows buttons (sizes shown) and a link to the tester guide
+(`/guide`, also code-protected). "Seal it again" signs out. A wrong code shows "That code isn't
+known here. Check it and try again."; too many wrong tries shows "Too many tries. Wait ten minutes
+and try again."; if the installers are not available the page says "The downloads aren't ready yet.
+Please try again later." Without a code they are told to ask the game master who invited them.
+The session cookie lasts 30 days.
+
+Map Maker is not affiliated with Roll20.
