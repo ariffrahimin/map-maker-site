@@ -3,15 +3,23 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
+    "dev": "vite",
+    "build": "vite build",
     "test": "node tools/build-guide.mjs && vitest run",
+    "test:e2e": "playwright test --trace off",
     "prebuild": "node tools/build-guide.mjs",
     "typecheck": "node tools/build-guide.mjs && tsc --noEmit",
     "make-codes": "node tools/make-codes.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "latest",
+    "@fontsource/crimson-pro": "^5.3.1",
+    "@fontsource/im-fell-english": "^5.3.1",
+    "@fontsource/im-fell-english-sc": "^5.3.1",
     "@playwright/test": "1.63.0",
     "@types/node": "^26.6.12",
     "marked": "18.4.2",

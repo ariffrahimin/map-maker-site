@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map Maker — battle maps for Roll20</title>
+<meta name="description" content="Map Maker is a battle-map painter in early testing. Paint the map, then export one file with the grid, walls, doors and lights for Roll20.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Map Maker — battle maps for Roll20">
+<meta property="og:description" content="Paint the battle map. Drop it into Roll20.">
+<meta property="og:image" content="/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<div class="page">
+
+<nav class="nav">
+<a href="#top" class="brand">Map Maker</a>
+<div class="nav-links">
+<a href="#craft">The Craft</a>
+<a href="#workshop">The Workshop</a>
+<a href="#gate">Tester Gate</a>
+</div>
+</nav>
+
+<header id="top" class="hero">
+<p class="eyebrow">Here beginneth a new tool for game masters</p>
+<h1>Paint the battle map. Drop it into Roll20.</h1>
+<p class="lede">Lay ground, raise rooms, grow forests and run rivers through them. One export carries the grid, walls, doors and lights straight into your game.</p>
+<div class="hero-cta">
+<a href="#gate" class="btn">Enter the tester gate</a>
+<span class="hero-note">For Mac &amp; Windows · <span id="hero-version">test build</span></span>
+</div>
+<figure class="plate">
+<img src="/img/showcase-map.webp" width="1680" height="1120" alt="A battle map made in Map Maker: an inn beside a river, with a forest, a road and a campfire">
+<figcaption>Plate I. The Crossing Inn, painted with the starter art.</figcaption>
+</figure>
+</header>
+
+<section id="craft" class="craft">
+<h2>Of the Craft</h2>
+<p class="fleuron" aria-hidden="true">❦</p>
+<div class="craft-grid">
+<article>
+<h3>The first: the land</h3>
+<p><span class="drop" aria-hidden="true">T</span><span class="sr-only">T</span>en hand-painted grounds, laid square by square or with a soft brush. Rooms raise their own walls. Scatter a forest, then cut a road and a river through it.</p>
+</article>
+<article>
+<h3>The second: the furnishing</h3>
+<p><span class="drop" aria-hidden="true">P</span><span class="sr-only">P</span>lace tables, beds, barrels and wells. Mark doors and windows on the walls, and set lights where the torches burn. Bring your own art packs too.</p>
+</article>
+<article>
+<h3>The third: the sending</h3>
+<p><span class="drop" aria-hidden="true">O</span><span class="sr-only">O</span>ne Universal VTT file holds the picture, grid, walls, doors and lights for Roll20. Export at 70 pixels per square, or 140 and 175 for a sharper map.</p>
+</article>
+</div>
+</section>
+
+<section id="workshop" class="workshop">
+<div class="workshop-text">
+<h2>Of the Workshop</h2>
+<p>Tools along the top, your art on the left, the map in the middle. Undo, zoom and pan as you'd expect, and an autosave every minute so no evening's work is lost.</p>
+</div>
+<img src="/img/editor.webp" alt="The Map Maker editor with the Crossing Inn map open" loading="lazy">
+</section>
+
+<section id="gate" class="gate" data-state="loading">
+<div class="gate-card">
+<svg class="seal" width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="36" fill="#8e2b1f"/><circle cx="42" cy="42" r="28" fill="none" stroke="#c45a46" stroke-width="2"/><path d="M28 32l9-3 9 3 9-3v21l-9 3-9-3-9 3z" fill="none" stroke="#f6ecd4" stroke-width="2"/></svg>
+<h2>The Tester Gate</h2>
+
+<div id="gate-locked">
+<p class="gate-lead">This build is sealed for invited testers. Present your code to break the seal.</p>
+<form id="gate-form" class="gate-form" novalidate>
+<label for="code">Tester code</label>
+<div class="gate-row">
+<input id="code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="EMBER-WYVERN-4821">
+<button id="unlock" type="submit" disabled>Break the seal</button>
+</div>
+<p id="gate-message" role="status"></p>
+</form>
+<p class="gate-note">No code? Ask the game master who invited you.</p>
+</div>
+
+<div id="gate-unlocked">
+<p class="gate-lead">The seal is broken. Welcome, <span id="welcome-name">tester</span>.</p>
+<div class="downloads">
+<div class="gate-buttons">
+<a class="btn" data-download="mac" href="/api/download/mac">Download for Mac</a>
+<a class="btn" data-download="windows" href="/api/download/windows">Download for Windows</a>
+</div>
+<p class="gate-note">Mac <span data-size="mac"></span> · Windows <span data-size="windows"></span> · <a href="/guide">Read the tester guide</a></p>
+</div>
+<div id="gate-not-ready">
+<p class="gate-note">The downloads aren't ready yet. Please try again later.</p>
+<p class="gate-note"><a href="/guide">Read the tester guide</a></p>
+</div>
+<button id="lock" type="button">Seal it again</button>
+</div>
+</div>
+</section>
+
+<footer class="footer">
+<span>Map Maker, a battle-map painter in early testing.</span>
+<span>Not affiliated with Roll20.</span>
+</footer>
+</div>
+</body>
+</html>

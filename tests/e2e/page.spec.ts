@@ -1,0 +1,60 @@
+import { test, expect } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/**', (route) => route.fulfill({ status: 401, body: '{}' }));
+});
+
+test('has the headline, sections, images and footer', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('h1')).toHaveText('Paint the battle map. Drop it into Roll20.');
+  for (const id of ['craft', 'workshop', 'gate']) {
+    await expect(page.locator(`section#${id}`)).toBeVisible();
+  }
+  const imgs = page.locator('img');
+  expect(await imgs.count()).toBe(2);
+  for (let i = 0; i < 2; i++) {
+    expect(((await imgs.nth(i).getAttribute('alt')) ?? '').length).toBeGreaterThan(0);
+  }
+  const footer = page.locator('footer');
+  await expect(footer).toContainText('Map Maker, a battle-map painter in early testing.');
+  await expect(footer).toContainText('Not affiliated with Roll20.');
+  await expect(footer.locator('span').nth(0)).toHaveText('Map Maker, a battle-map painter in early testing.');
+  await expect(footer.locator('span').nth(1)).toHaveText('Not affiliated with Roll20.');
+});
+
+test('no request leaves the origin', async ({ page }) => {
+  const hosts = new Set<string>();
+  page.on('request', (r) => hosts.add(new URL(r.url()).host));
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  expect([...hosts]).toEqual(['localhost:4174']);
+});
+
+test('gate is locked with a disabled button before any script runs', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#gate')).toHaveAttribute('data-state', 'loading');
+  await expect(page.locator('#gate-locked')).toBeVisible();
+  await expect(page.locator('#gate-unlocked')).toBeHidden();
+  await expect(page.locator('#unlock')).toBeDisabled();
+});
+
+test('fits a phone and keeps touch targets large', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  for (const sel of ['#code', '#unlock']) {
+    const box = await page.locator(sel).boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test('header links point to their sections', async ({ page }) => {
+  await page.goto('/');
+  for (const id of ['craft', 'workshop', 'gate']) {
+    const link = page.locator(`nav a[href="#${id}"]`);
+    await expect(link).toHaveCount(1);
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`#${id}$`));
+    await expect(page.locator(`#${id}`)).toBeInViewport();
+  }
+});
