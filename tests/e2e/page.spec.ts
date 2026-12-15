@@ -30,14 +30,16 @@ test('no request leaves the origin', async ({ page }) => {
   expect([...hosts]).toEqual(['localhost:4174']);
 });
 
-test('gate is locked with a disabled button before any script runs', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('#gate')).toHaveAttribute('data-state', 'loading');
-  await expect(page.locator('#gate-locked')).toBeVisible();
-  await expect(page.locator('#gate-unlocked')).toBeHidden();
-  await expect(page.locator('#unlock')).toBeDisabled();
+test.describe('without scripts', () => {
+  test.use({ javaScriptEnabled: false });
+  test('gate is locked with a disabled button before any script runs', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#gate')).toHaveAttribute('data-state', 'loading');
+    await expect(page.locator('#gate-locked')).toBeVisible();
+    await expect(page.locator('#gate-unlocked')).toBeHidden();
+    await expect(page.locator('#unlock')).toBeDisabled();
+  });
 });
-
 test('fits a phone and keeps touch targets large', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
