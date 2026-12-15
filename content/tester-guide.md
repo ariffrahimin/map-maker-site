@@ -1,0 +1,90 @@
+# Map Maker tester guide
+
+## Welcome
+
+Thanks for testing. Map Maker is a desktop app for painting battle maps and dropping them straight into Roll20, with the grid, walls, doors and lights already set up. This is the first test build, version {{version}}, for Mac and Windows.
+
+The main question this test answers: **can you make a map you'd actually run a session on, and does it land in Roll20 correctly?** Plan on 45–60 minutes. Rough edges are expected, and every one you report helps.
+
+## Installing
+
+The app isn't signed by Apple or Microsoft yet, so your computer will warn you the first time you open it. That's expected for a test build; the steps below get past it once, and after that it opens normally.
+
+**Mac** (macOS 11 or later, Apple silicon or Intel):
+
+1. Open the `.dmg` you downloaded.
+2. Drag **Map Maker** into **Applications**.
+3. Double-click it. When macOS says it can't check the app, close the message.
+4. Right-click (or Control-click) **Map Maker** in Applications, choose **Open**, then **Open** again.
+5. No **Open** button? Go to **System Settings → Privacy & Security**, scroll down, and press **Open Anyway**.
+6. If macOS says the app "is damaged", open **Terminal** and run `xattr -cr "/Applications/Map Maker.app"`, then open it again.
+
+**Windows** (10 or 11):
+
+1. Run the setup `.exe` you downloaded.
+2. If you see "Windows protected your PC", click **More info**, then **Run anyway**.
+
+If you can't get it open at all, stop there and report it: that's a useful finding too.
+
+## What to try
+
+Work through these in order, ticking each one off. Note anything confusing, slow, ugly or broken as you go, even small things. Tool keys are in brackets; on Windows, use Ctrl wherever this says Cmd.
+
+- [ ] **Start a map.** New map (Cmd+N), about 20 × 15 squares. Scroll to zoom; Space-drag or middle-drag to pan.
+- [ ] **Paint the ground** (B). Pick a texture on the left and try Pencil, Rectangle and Fill, then the Soft brush. Put two textures side by side and look at the border between them.
+- [ ] **Build a room** (O). Drag a box to make a room, then draw a second one touching it. Add a door and a window with the Walls tool (W): pick Door or Window on the right, then click a wall.
+- [ ] **Scatter a forest** (T). Paint an area with Forest, click it, and change the density or Reshuffle. Alt-drag a clearing through it.
+- [ ] **Draw a road or river** (P). Click a few points and press Enter. Drag a point to reshape it. Check that trees keep off it.
+- [ ] **Place props** (Select, V). Drag a few props from the left panel. Move, rotate (R), resize (`]` and `[`), flip (F) and delete them. For trees, rocks, crates and barrels, try their other versions in the panel on the right.
+- [ ] **Add lights** (L). Click to add one or two.
+- [ ] **Undo and redo.** Cmd+Z and Cmd+Shift+Z through a few steps.
+- [ ] **Save and reopen.** Save (Cmd+S), quit the app, start it again and open the file (Cmd+O). Is everything still there?
+- [ ] **Export for Roll20** (Cmd+E). Export a `.uvtt` file at 70 pixels per square, then try 140 or 175 and compare. Next section: putting it into Roll20.
+- [ ] **Make a real one.** Build a map you'd actually use next session, at whatever size you like. This is the test that matters most.
+
+## Putting it into Roll20
+
+This is the first real test of the Roll20 upload, so your results here matter most. A free Roll20 account is fine; tell us which account type you used.
+
+1. On roll20.net, create a new game or open an empty test game, and launch it.
+2. Open the **Page Menu** (the page toolbar at the top) and look for an option to upload a **Universal VTT** (UVTT) file. Choose the `.uvtt` you exported.
+3. Can't find that option, or the upload is refused? Take a screenshot and note any error. Then export again as **Image only**, upload the picture to the map layer, and set the page size to the number of squares the app shows.
+
+Once the map is in, check:
+
+1. **Grid:** do the map's squares line up with Roll20's grid, all the way to the far corner?
+2. **Walls:** on the Dynamic Lighting layer, are there wall lines sitting on the walls in the picture?
+3. **Doors:** is each door a door you can open and close?
+4. **Windows:** did windows come in as windows, or as doors or walls?
+5. **Lights:** drop a token with vision into a room. Does it light up where you put lights?
+6. **Look:** does the map look as sharp and the same colour as in the app?
+
+Screenshots of anything that looks off help a lot.
+
+## Reporting a problem
+
+**Where to send it:** {{reportTo}}
+
+One message per problem is easiest to track. Include:
+
+- **What you did**, step by step, and what you expected to happen.
+- **What happened instead**, with a screenshot or a short screen recording.
+- **Your computer:** Mac or Windows, and the version (for example macOS 14 or Windows 11).
+- **The map file:** attach the `.battlemap` file if the problem is in a map. It holds everything needed to see the problem, including any of your own art it uses.
+- **For Roll20 problems:** the exported `.uvtt` or image, and your Roll20 account type.
+
+Ideas and wishes are welcome too: what you missed, what felt slow, and what you'd need before using this for real games.
+
+If the app closes unexpectedly, start it again: it autosaves every minute and offers to restore your work.
+
+## Known limits in this build
+
+No need to report these:
+
+- **Security warnings on first launch.** The app isn't signed yet (see Installing).
+- **No automatic updates.** Fixes come as a new download with a new version number. Your `.battlemap` files keep working.
+- **Starter art is small:** 10 ground textures and 15 props. You can add your own art packs with **Add art folder…** on the left; you'll need the pack's pixels per square, usually 256 or 300.
+- **Maps go up to 100 × 100 squares.**
+- **Free Roll20 accounts take uploads up to 20 MB.** The export window warns you and offers WebP or 70 pixels per square when a file would be bigger.
+- **Diagonal one-square lines** of a ground texture show as a chain of blobs, because squares that touch only at a corner don't join. Paint diagonal roads and rivers with the Paths tool instead.
+- **Mac and Windows only.** Android is planned for later.
