@@ -63,7 +63,7 @@ Screenshots of anything that looks off help a lot.
 
 ## Reporting a problem
 
-**Where to send it:** {{reportTo}}
+**Where to send it:** post in the Map Maker testing channel on the Discord server you were invited from.
 
 One message per problem is easiest to track. Include:
 

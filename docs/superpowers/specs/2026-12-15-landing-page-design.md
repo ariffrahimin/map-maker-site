@@ -1,6 +1,6 @@
 # Map Maker landing page and tester downloads: design
 
-Date: 2026-12-15. Status: draft for the owner's review.
+Date: 2026-12-15. Status: approved by the owner on 2026-12-15.
 
 ## Intent
 
@@ -108,9 +108,9 @@ At phone width the header links wrap, the craft columns stack, and the gate fiel
 
 The **tester guide** is its own page, `/guide`, in the same look, only reachable with a valid session
 (below). Its content is `content/tester-guide.md` in this repo (copied from the owner's "Map Maker 0.1.0 —
-tester guide" doc), rendered at build time or by the function. Two placeholders are filled in when it
-is served: `{{version}}` (the release tag without the `v`) and `{{reportTo}}`, which comes from the
-Pages variable `REPORT_TO` (open question 1). The Markdown must not be in the public `dist` output.
+tester guide" doc), rendered at build time or by the function. One placeholder is filled in when it is
+served: `{{version}}` (the release tag without the `v`). Testers report on the owner's Discord server;
+the guide says so in plain text. The Markdown must not be in the public `dist` output.
 
 **Source material in this repo:** `docs/mockup/parchment-mockup-b.html` is mockup B's source (layout,
 copy, colours, sizes); `public/img/` holds the two images; `content/tester-guide.md` the guide.
@@ -219,8 +219,7 @@ page's version come from the release tag.
 2. Create a KV namespace and bind it to the project as `TESTERS`.
 3. Make the GitHub token (fine-grained, only `roll20-map-maker`, Contents read-only) and add it as
    the secret `GITHUB_TOKEN`; add `SESSION_KEY` (any long random string; the README gives a command
-   to make one) and the variables `APP_REPO` = `ariffrahimin/roll20-map-maker` and `REPORT_TO` (where testers send
-   reports, as it should read in the guide).
+   to make one) and the variable `APP_REPO` = `ariffrahimin/roll20-map-maker`.
 4. Publish the `v0.1.0` release in the app repo (see Releasing).
 5. Make codes with `npm run make-codes`, add them as `code:` keys with each friend's name, and send
    each friend the site address and their code.
@@ -241,7 +240,6 @@ The site address is `<project>.pages.dev` to start; a custom domain is optional 
 - The app-repo workflow change is in scope and uses the release's id.
 - Windows testers get the setup `.exe`, not the `.msi`.
 
-## Open questions for the owner
+## Owner's answers
 
-1. Where testers send reports (Discord channel, chat or form): goes into the tester guide through
-   `REPORT_TO`.
+- Testers report on the owner's Discord server (2026-12-15).
