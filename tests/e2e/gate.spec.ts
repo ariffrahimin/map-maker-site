@@ -20,7 +20,7 @@ const json = (status: number, data: unknown) => ({
 
 async function mock(
   page: Page,
-  o: { session?: { status: number; data: unknown }; unlock?: { status: number; data: unknown } | 'fail'; version?: { status: number; data: unknown } } = {},
+  o: { session?: { status: number; data: unknown }; unlock?: { status: number; data: unknown } | 'fail'; version?: { status: number; data: unknown } | 'hang' } = {},
 ) {
   const posts: string[] = [];
   let locked = 0;
@@ -32,6 +32,7 @@ async function mock(
       return route.fulfill(json(s.status, s.data));
     }
     if (url.pathname === '/api/version') {
+      if (o.version === 'hang') return; // never answers
       const v = o.version ?? { status: 503, data: { error: 'not-ready' } };
       return route.fulfill(json(v.status, v.data));
     }
@@ -57,6 +58,13 @@ test('signed out: locked, version shown', async ({ page }) => {
   await page.goto('/');
   await expect(gate(page)).toHaveAttribute('data-state', 'locked');
   await expect(page.locator('#hero-version')).toHaveText('test build 0.1.0');
+  await expect(page.locator('#unlock')).toBeEnabled();
+});
+
+test('unlock button enables even when /api/version never answers', async ({ page }) => {
+  await mock(page, { version: 'hang' });
+  await page.goto('/');
+  await expect(gate(page)).toHaveAttribute('data-state', 'locked');
   await expect(page.locator('#unlock')).toBeEnabled();
 });
 
@@ -107,6 +115,7 @@ test('successful unlock shows welcome, downloads, sizes, guide', async ({ page }
   await expect(page.locator('#gate-unlocked .gate-lead')).toHaveText('The seal is broken. Welcome, Sam.');
   await expect(page.locator('a[data-download="mac"]')).toBeVisible();
   await expect(page.locator('a[data-download="windows"]')).toBeVisible();
+  await expect(page.locator('[data-version]')).toHaveText('0.1.0');
   await expect(page.locator('[data-size="mac"]')).toHaveText('22 MB');
   await expect(page.locator('[data-size="windows"]')).toHaveText('20 MB');
   await expect(page.locator('#gate-unlocked a[href="/guide"]').first()).toBeVisible();

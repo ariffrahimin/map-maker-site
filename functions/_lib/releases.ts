@@ -26,6 +26,7 @@ export class ReleaseError extends Error {
   }
 }
 
+const FETCH_TIMEOUT_MS = 8000;
 const CACHE_MS = 5 * 60 * 1000;
 let cache: { atMs: number; value: ReadyRelease | null } | null = null;
 
@@ -69,6 +70,7 @@ export async function getReadyRelease(
   try {
     res = await fetchImpl(`https://api.github.com/repos/${env.APP_REPO}/releases?per_page=10`, {
       headers: githubHeaders(env, 'application/vnd.github+json'),
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
   } catch {
     throw new ReleaseError('GitHub release list request failed (network error)');
@@ -100,6 +102,7 @@ export async function assetRedirect(
     res = await fetchImpl(`https://api.github.com/repos/${env.APP_REPO}/releases/assets/${assetId}`, {
       headers: githubHeaders(env, 'application/octet-stream'),
       redirect: 'manual',
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
   } catch {
     throw new ReleaseError(`GitHub asset ${assetId} request failed (network error)`);

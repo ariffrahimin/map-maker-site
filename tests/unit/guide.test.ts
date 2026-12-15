@@ -32,7 +32,7 @@ async function signedInRequest(): Promise<Request> {
   const res = await unlock({
     request: new Request('https://site.test/api/unlock', {
       method: 'POST',
-      headers: { 'CF-Connecting-IP': '9.9.9.9' },
+      headers: { 'CF-Connecting-IP': '9.9.9.9', 'Content-Type': 'application/json' },
       body: JSON.stringify({ code: CODE }),
     }),
     env,
@@ -89,6 +89,16 @@ describe('GET /guide', () => {
     const html = await (await guide(ctx(await signedInRequest()))).text();
     expect(html).toContain('version test build');
     expect(html).not.toContain('{{version}}');
+  });
+
+  it('inserts a hostile version tag as escaped literal text', async () => {
+    fetchMock.mockImplementation(
+      async () =>
+        new Response(JSON.stringify([{ ...releases[0], tag_name: 'v<b>$&</b>' }]), { status: 200 }),
+    );
+    const html = await (await guide(ctx(await signedInRequest()))).text();
+    expect(html).toContain('version &lt;b&gt;$&amp;&lt;/b&gt;');
+    expect(html).not.toContain('<b>$&</b>');
   });
 
   it('still serves the guide, and logs, when GitHub fails', async () => {

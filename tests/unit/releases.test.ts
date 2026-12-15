@@ -52,6 +52,24 @@ const json = (body: unknown, status = 200) =>
 
 beforeEach(() => resetReleaseCache());
 
+describe('GitHub request timeouts', () => {
+  it('passes an abort signal on the release list and the asset request', async () => {
+    const list = fakeFetch(() => json([rel('v0.1.0', complete('0.1.0'))]));
+    await getReadyRelease(env, list.impl, 0);
+    expect(list.calls[0].init?.signal).toBeInstanceOf(AbortSignal);
+    const asset = fakeFetch(() => new Response(null, { status: 302, headers: { Location: 'https://x.test/a' } }));
+    await assetRedirect(env, 1, asset.impl);
+    expect(asset.calls[0].init?.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it('turns an abort into a ReleaseError', async () => {
+    const impl = (async () => {
+      throw new DOMException('timed out', 'TimeoutError');
+    }) as unknown as typeof fetch;
+    await expect(getReadyRelease(env, impl, 0)).rejects.toThrow(/network error/);
+  });
+});
+
 describe('pickRelease', () => {
   it('skips drafts and prereleases', () => {
     const picked = pickRelease([

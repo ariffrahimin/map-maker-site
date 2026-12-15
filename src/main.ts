@@ -27,6 +27,7 @@ function render(state: State, body?: GateBody, text = ''): void {
   message.textContent = text;
   if (body && (state === 'unlocked' || state === 'not-ready')) {
     welcome.textContent = body.name;
+    for (const el of document.querySelectorAll('[data-version]')) el.textContent = body.version ?? '';
     for (const platform of ['mac', 'windows'] as const) {
       const file = body.files.find((f) => f.platform === platform);
       const size = document.querySelector(`[data-size="${platform}"]`);
@@ -103,6 +104,7 @@ lock.addEventListener('click', async () => {
   render('locked');
 });
 
-void Promise.all([checkSession(), checkVersion()]).then(() => {
+void checkVersion();
+void checkSession().then(() => {
   unlock.disabled = false;
 });

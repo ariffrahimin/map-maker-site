@@ -1,7 +1,7 @@
 import { requireTester } from './_lib/auth';
 import type { Env } from './_lib/env';
 import { GUIDE_HTML } from './_lib/guide-html';
-import { htmlPage } from './_lib/pages';
+import { escapeHtml, htmlPage } from './_lib/pages';
 import { getReadyRelease } from './_lib/releases';
 
 export const onRequestGet = async ({ request, env }: EventContext<Env, string, unknown>): Promise<Response> => {
@@ -22,5 +22,5 @@ export const onRequestGet = async ({ request, env }: EventContext<Env, string, u
     console.error('guide: release lookup failed:', err instanceof Error ? err.message : 'unknown error');
   }
 
-  return htmlPage('Map Maker tester guide', GUIDE_HTML.replaceAll('{{version}}', version), 200);
+  return htmlPage('Map Maker tester guide', GUIDE_HTML.replaceAll('{{version}}', () => escapeHtml(version)), 200);
 };
