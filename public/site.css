@@ -85,3 +85,12 @@ article p{margin:0}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 #gate-message:empty{display:none}
+
+.maps{max-width:1120px;margin:0 auto;padding:40px 32px 56px;text-align:center}
+.maps-lead{margin:-28px auto 40px;max-width:640px;font-style:italic;color:#4a3b2c}
+.maps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:40px 32px;align-items:start}
+.plate-small{margin:0;padding:12px;transform:rotate(.5deg)}
+.plate-small:nth-child(2){transform:rotate(-.4deg)}
+.plate-small figcaption{font-size:17px;line-height:1.4}
+.plate a{display:block}
+@media (max-width:480px){.maps{padding-left:20px;padding-right:20px}}
