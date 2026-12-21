@@ -26,6 +26,8 @@ The app isn't signed by Apple or Microsoft yet, so your computer will warn you t
 
 If you can't get it open at all, stop there and report it: that's a useful finding too.
 
+**Updates:** From 0.2.2 on, Map Maker tells you when a new version is ready. Press **Update and restart**; if your map has unsaved changes, it asks whether to save first. Updates don't need the tester page or your code.
+
 ## What to try
 
 Work through these in order, ticking each one off. Note anything confusing, slow, ugly or broken as you go, even small things. Tool keys are in brackets; on Windows, use Ctrl wherever this says Cmd.
@@ -82,7 +84,7 @@ If the app closes unexpectedly, start it again: it autosaves every minute and of
 No need to report these:
 
 - **Security warnings on first launch.** The app isn't signed yet (see Installing).
-- **No automatic updates.** Fixes come as a new download with a new version number. Your `.battlemap` files keep working.
+- **Builds before 0.2.2 don't update themselves.** If you have an older build, download 0.2.2 once from the tester page; after that, updates come inside the app. Your `.battlemap` files keep working.
 - **Starter art is small:** 10 ground textures and 15 props. You can add your own art packs with **Add art folder…** on the left; you'll need the pack's pixels per square, usually 256 or 300.
 - **Maps go up to 100 × 100 squares.**
 - **Free Roll20 accounts take uploads up to 20 MB.** The export window warns you and offers WebP or 70 pixels per square when a file would be bigger.
