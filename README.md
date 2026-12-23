@@ -110,6 +110,10 @@ The app repo's build workflow runs when a release is published and attaches the 
    previous complete release (or "not ready" if there is none). Release lookups are cached for up to
    5 minutes, so the new version appears within about 5 minutes of the second installer landing. The
    page and the guide show the version from the release tag.
+5. Add the release to the change log: `content/changelog/X.Y.Z.md`, with `title`, `date`
+   (YYYY-MM-DD) and `summary` between `---` lines, then the notes under **New**, **Changed** and
+   **Fixed**. Merge it to `main` once the release is out. A picture on its own line,
+   `![what it shows](/img/name.webp "Caption")`, is framed like the plates on the landing page.
 
 Draft and pre-release entries are ignored. `workflow_dispatch` runs of the build only produce
 workflow artifacts and are never offered to testers.

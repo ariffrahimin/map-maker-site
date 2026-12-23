@@ -94,3 +94,24 @@ article p{margin:0}
 .plate-small figcaption{font-size:17px;line-height:1.4}
 .plate a{display:block}
 @media (max-width:480px){.maps{padding-left:20px;padding-right:20px}}
+
+/* change log */
+.changelog{max-width:824px;margin:0 auto;padding:56px 32px 72px}
+.changelog-head{text-align:center;margin-bottom:48px}
+.changelog-head h1{margin-top:6px;font-size:clamp(36px,6vw,54px)}
+.release-meta{margin:0;font-family:'IM Fell English SC',serif;font-size:19px;letter-spacing:.04em;color:#4a3b2c}
+.release-version{color:#8e2b1f}
+.release-entry{padding:28px 0;border-top:1px solid #b59a6a}
+.release-entry h2{margin:2px 0 6px;font-size:34px}
+.release-entry h2 a{text-decoration:none}
+.release-entry h2 a:hover{text-decoration:underline}
+.release-notes h2{margin:52px 0 8px;padding-bottom:6px;border-bottom:1px solid #b59a6a;font-size:36px}
+.release-notes h3{margin:28px 0 6px}
+.release-notes p{margin:0 0 14px}
+.release-notes ul{margin:0 0 14px;padding-left:24px}
+.release-notes li{margin:6px 0}
+.release-notes .plate{margin:32px 0 40px}
+.release-nav{display:grid;grid-template-columns:1fr auto 1fr;gap:8px 24px;margin-top:56px;padding-top:20px;border-top:2px solid #2b2118;font-size:19px}
+.release-nav a{display:inline-flex;align-items:center;min-height:44px}
+.release-nav a[rel="next"]{justify-self:end}
+@media (max-width:480px){.changelog{padding-left:20px;padding-right:20px}.release-nav{grid-template-columns:1fr}.release-nav a[rel="next"]{justify-self:start}.release-nav span{display:none}}

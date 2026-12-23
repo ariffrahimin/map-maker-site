@@ -7,12 +7,13 @@
     "node": ">=22"
   },
   "scripts": {
+    "predev": "node tools/build-changelog.mjs",
     "dev": "vite",
     "build": "vite build",
-    "test": "node tools/build-guide.mjs && vitest run",
+    "test": "node tools/build-guide.mjs && node tools/build-changelog.mjs && vitest run",
     "test:e2e": "playwright test --trace off",
-    "prebuild": "node tools/build-guide.mjs",
-    "typecheck": "node tools/build-guide.mjs && tsc --noEmit",
+    "prebuild": "node tools/build-guide.mjs && node tools/build-changelog.mjs",
+    "typecheck": "node tools/build-guide.mjs && node tools/build-changelog.mjs && tsc --noEmit",
     "make-codes": "node tools/make-codes.mjs"
   },
   "devDependencies": {
