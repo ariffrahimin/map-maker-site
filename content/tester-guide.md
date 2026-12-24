@@ -38,6 +38,8 @@ Work through these in order, ticking each one off. Note anything confusing, slow
 - [ ] **Build a house** (O). Drag a box to make a room, then draw a second one touching it. Pick a roof on the right. Add a door and a window with the Walls tool (W): pick Door or Window on the right, then click a wall. Hide the **Roofs** layer to see inside.
 - [ ] **Furnish it** (Select, V). Click a piece in the library on the left, then click the map to place it. Move, rotate (R), resize (`]` and `[`), flip (F) and delete a few. For trees, rocks, crates and barrels, try their other versions in the panel on the right.
 - [ ] **Copy the whole house.** With Select, drag a box around it, copy (Cmd+C) and paste (Cmd+V), then click where it should go. Did the floor, the furniture and the roof come along?
+- [ ] **Move and turn it.** Box a house and drag it somewhere else, then turn it (R, or Shift+R the other way) and mirror it (F). Is anything left behind, or in the wrong place?
+- [ ] **Make the map larger.** Choose **Edit → Map size…**, add ten squares on one side, and keep building there. Then try making it smaller and undo that.
 - [ ] **Dig a cave** (O, then **Cave** on the right). Drag to dig, Alt-drag to fill rock back in, and join the cave to a room with a door or an opening.
 - [ ] **Scatter a forest** (T). Paint an area with Forest, click it, and change the density or Reshuffle. Alt-drag a clearing through it.
 - [ ] **Draw a road or river** (P). Click a few points and press Enter. Drag a point to reshape it. Check that trees keep off it.
