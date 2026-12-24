@@ -47,6 +47,8 @@ article p{margin:0}
 .workshop-text{flex:1 1 300px;min-width:0}
 .workshop-text h2{margin-bottom:14px}
 .workshop-text p{margin:0}
+.workshop-text p+p{margin-top:16px}
+kbd{padding:1px 8px;background:#fbf5e6;border:1px solid #b59a6a;border-bottom-width:2px;border-radius:4px;font-family:inherit;font-size:.9em}
 .workshop img{flex:2 1 560px;min-width:0;width:100%;height:auto;border:2px solid #2b2118;box-shadow:0 20px 50px rgba(60,40,20,.3)}
 
 .gate{padding:64px 32px 96px}
@@ -88,12 +90,23 @@ article p{margin:0}
 
 .maps{max-width:1120px;margin:0 auto;padding:40px 32px 56px;text-align:center}
 .maps-lead{margin:-28px auto 40px;max-width:640px;font-style:italic;color:#4a3b2c}
-.maps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:40px 32px;align-items:start}
+.maps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:40px 32px;align-items:start}
 .plate-small{margin:0;padding:12px;transform:rotate(.5deg)}
-.plate-small:nth-child(2){transform:rotate(-.4deg)}
+.plate-small:nth-child(even){transform:rotate(-.4deg)}
 .plate-small figcaption{font-size:17px;line-height:1.4}
 .plate a{display:block}
 @media (max-width:480px){.maps{padding-left:20px;padding-right:20px}}
+
+/* the newest releases on the landing page */
+.latest{max-width:1120px;margin:0 auto;padding:40px 32px 24px;text-align:center}
+.latest-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:32px 48px;text-align:left}
+.latest-entry{padding-top:18px;border-top:1px solid #b59a6a}
+.latest-entry h3{margin:2px 0 6px}
+.latest-entry h3 a{text-decoration:none}
+.latest-entry h3 a:hover{text-decoration:underline}
+.latest-all{margin:32px 0 0}
+.latest-all a{display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:480px){.latest{padding-left:20px;padding-right:20px}}
 
 /* change log */
 .changelog{max-width:824px;margin:0 auto;padding:56px 32px 72px}

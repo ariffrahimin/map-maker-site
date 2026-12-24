@@ -1,4 +1,6 @@
 // Reads content/changelog/<version>.md and renders the change log pages.
+import { readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Marked } from 'marked';
 
 const FIELDS = ['title', 'date', 'summary'];
@@ -25,6 +27,9 @@ export function parseRelease(fileName, text) {
   }
   return { version, title: fields.title, date: fields.date, summary: fields.summary, body: m[2].trim() };
 }
+
+/** Every release in a folder of `<version>.md` files. */
+export const readReleases = (dir) => readdirSync(dir).map((f) => parseRelease(f, readFileSync(resolve(dir, f), 'utf8')));
 
 /** Newest first, comparing versions number by number. */
 export function sortReleases(releases) {
@@ -105,6 +110,15 @@ export function renderIndex(releases) {
 </header>
 ${entries.join('\n')}`,
   });
+}
+
+/** The newest `count` releases, for the landing page. */
+export function renderLatest(releases, count) {
+  return sortReleases(releases).slice(0, count).map((r) => `<article class="latest-entry">
+<p class="release-meta"><span class="release-version">${r.version}</span> · ${time(r.date)}</p>
+<h3><a href="/changelog/${r.version}/">${escapeHtml(r.title)}</a></h3>
+<p>${escapeHtml(r.summary)}</p>
+</article>`).join('\n');
 }
 
 /** One release's own page, with links to its neighbours in `releases`. */

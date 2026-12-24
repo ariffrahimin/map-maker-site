@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain JS build tool
-import { parseRelease, renderIndex, renderRelease, sortReleases } from '../../tools/changelog.mjs';
+import { parseRelease, renderIndex, renderLatest, renderRelease, sortReleases } from '../../tools/changelog.mjs';
 
 const file = (over: Record<string, string> = {}, body = '## New\n\n- A thing.') => {
   const f: Record<string, string> = { title: 'Map templates', date: '2026-12-21', summary: 'Start from a finished map.', ...over };
@@ -81,5 +81,21 @@ describe('the release notes in content/changelog', () => {
         expect(alt.length).toBeGreaterThan(0);
       }
     }
+  });
+});
+
+describe('renderLatest', () => {
+  const release = (version: string, title = `Title ${version}`) => ({ version, title, date: '2026-12-24', summary: `About ${version}`, body: '' });
+
+  it('lists the newest releases first, each linked to its page', () => {
+    const html = renderLatest([release('0.9.0'), release('0.10.0'), release('0.2.1'), release('0.8.0')], 3);
+    expect([...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(['/changelog/0.10.0/', '/changelog/0.9.0/', '/changelog/0.8.0/']);
+    expect(html).toContain('24 December 2026');
+    expect(html).toContain('About 0.10.0');
+    expect(html).not.toContain('0.2.1');
+  });
+
+  it('escapes the text', () => {
+    expect(renderLatest([release('1.0.0', 'Walls & <b>doors</b>')], 3)).toContain('Walls &amp; &lt;b&gt;doors&lt;/b&gt;');
   });
 });

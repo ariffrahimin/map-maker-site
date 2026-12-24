@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
@@ -7,12 +8,12 @@ test.beforeEach(async ({ page }) => {
 test('has the headline, sections, images and footer', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('h1')).toHaveText('Paint the battle map. Drop it into Roll20.');
-  for (const id of ['craft', 'maps', 'workshop', 'gate']) {
+  for (const id of ['craft', 'maps', 'workshop', 'latest', 'gate']) {
     await expect(page.locator(`section#${id}`)).toBeVisible();
   }
   const imgs = page.locator('img');
-  expect(await imgs.count()).toBe(5);
-  for (let i = 0; i < 5; i++) {
+  expect(await imgs.count()).toBe(8);
+  for (let i = 0; i < 8; i++) {
     expect(((await imgs.nth(i).getAttribute('alt')) ?? '').length).toBeGreaterThan(0);
   }
   const footer = page.locator('footer');
@@ -28,6 +29,16 @@ test('no request leaves the origin', async ({ page }) => {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   expect([...hosts]).toEqual(['localhost:4174']);
+});
+
+test('the newest releases show, straight from the change log', async ({ page }) => {
+  const versions = readdirSync('content/changelog').map((f) => f.replace('.md', '')).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).reverse();
+  await page.goto('/');
+  const entries = page.locator('#latest .latest-entry');
+  await expect(entries).toHaveCount(3);
+  await expect(page.locator('#latest .release-version')).toHaveText(versions.slice(0, 3));
+  await entries.first().getByRole('link').click();
+  await expect(page).toHaveURL(new RegExp(`/changelog/${versions[0].replaceAll('.', '\\.')}/$`));
 });
 
 test('every picture loads', async ({ page }) => {

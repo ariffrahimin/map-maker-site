@@ -2,9 +2,10 @@
 
 The landing page for Map Maker, a battle-map painter in early testing. It is a parchment-styled
 static page (Vite) plus Cloudflare Pages Functions that guard the downloads. The Mac and Windows
-installers stay in the private GitHub releases of the app repo (`ariffrahimin/roll20-map-maker`).
+installers come from the GitHub releases of the app repo (`ariffrahimin/roll20-map-maker`).
 A tester who enters a valid personal code gets a session cookie, and the site then redirects their
-download to GitHub's short-lived signed address. Nothing is ever public.
+download to GitHub's short-lived signed address. The app repo is public, so its releases page also offers
+the installers to anyone who finds it: the code gates this site, not the files.
 
 ## Local development
 
@@ -114,6 +115,9 @@ The app repo's build workflow runs when a release is published and attaches the 
    (YYYY-MM-DD) and `summary` between `---` lines, then the notes under **New**, **Changed** and
    **Fixed**. Merge it to `main` once the release is out. A picture on its own line,
    `![what it shows](/img/name.webp "Caption")`, is framed like the plates on the landing page.
+   The landing page's "Lately Added" shows the three newest releases from these files by itself.
+6. When a release changes what the app can do, read through `index.html` and `content/tester-guide.md`
+   too: their words and counts are written by hand. `tools/make-showcase.mjs` makes the pictures again.
 
 Draft and pre-release entries are ignored. `workflow_dispatch` runs of the build only produce
 workflow artifacts and are never offered to testers.
