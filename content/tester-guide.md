@@ -46,7 +46,7 @@ Work through these in order, ticking each one off. Note anything confusing, slow
 - [ ] **Add lights** (L). Click to add one or two.
 - [ ] **Undo and redo.** Cmd+Z and Cmd+Shift+Z through a few steps.
 - [ ] **Open Settings** (Cmd+,). Change something, and give one shortcut a key you like better. Was there a setting you looked for and didn't find?
-- [ ] **Save and reopen.** Save (Cmd+S), quit the app, start it again and open the project. Is everything still there, your settings too?
+- [ ] **Save and reopen.** Save (Cmd+S), quit the app, start it again and open the project. Is everything still there, your settings too? Then change something and close the window: does it offer to save?
 - [ ] **Export for Roll20** (Cmd+E). Export a `.uvtt` file at 70 pixels per square, then try 140 or 175 and compare. Next section: putting it into Roll20.
 - [ ] **Make a real one.** Build a map you'd actually use next session, at whatever size you like. This is the test that matters most.
 
