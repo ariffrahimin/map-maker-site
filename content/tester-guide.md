@@ -41,6 +41,8 @@ Work through these in order, ticking each one off. Note anything confusing, slow
 - [ ] **Copy the whole house.** With Select, drag a box around it, copy (Cmd+C) and paste (Cmd+V), then click where it should go. Did the floor, the furniture and the roof come along?
 - [ ] **Set down a ready-made room.** In the library, open the **Saved** tab, click the Tavern bar and click the map. Try others, and turn one (R) before you set it down. Which room did you look for and not find?
 - [ ] **Save a room of your own.** Double-click the floor of a room you furnished and press **Save to Library…** on the right. Then open another map, or another project, and set it down there. Is everything in it, in the right place?
+- [ ] **Download an art pack.** At the bottom of the library, press **Art packs…**, then **Download** beside Haunted Valley (13 MB). Its pieces get a button of their own above the library, its textures are with the others, its five rooms are in the **Saved** tab, and its two finished maps are under New map. Build a graveyard or a crypt with it. Which piece did you miss?
+- [ ] **Share a map made with a pack.** Send a project that uses Haunted Valley to a friend who has this version but not the pack, or press **Remove** in the Art packs window and open the project again. Does the map still look right?
 - [ ] **Move and turn it.** Box a house and drag it somewhere else, then turn it (R, or Shift+R the other way) and mirror it (F). Is anything left behind, or in the wrong place?
 - [ ] **Make the map larger.** Choose **Edit → Map size…**, add ten squares on one side, and keep building there. Then try making it smaller and undo that.
 - [ ] **Dig a cave** (O, then **Cave** on the right). Drag to dig, Alt-drag to fill rock back in, and join the cave to a room with a door or an opening.
@@ -95,10 +97,11 @@ No need to report these:
 
 - **Security warnings on first launch.** The app isn't signed yet (see Installing).
 - **Builds before 0.2.2 don't update themselves.** If you have an older build, download 0.2.2 once from the tester page; after that, updates come inside the app. Old `.battlemap` files still open.
-- **Your own art packs:** add them with **Add art folder…** on the left; you'll need the pack's pixels per square, usually 256 or 300.
+- **Your own art:** add a folder of it with **Add art folder…** on the left; you'll need its pixels per square, usually 256 or 300.
 - **Scatter areas can't be copied or saved with a room.** A copied house brings its floor, furniture and roof, but not a scattered forest beside it.
 - **Saved rooms live on one computer.** Updates keep them, but uninstalling Map Maker can remove them, and you can't send one as a file yet. A project holds its own copy of every room on its maps.
-- **Older versions can't show newer pieces.** Update before you open a map that someone shares with you.
+- **Older versions can't show newer pieces.** Update before you open a map that someone shares with you. A map with pieces from an art pack that is saved in 0.9.0 or older loses their pictures; installing the pack brings them back.
+- **Haunted Valley is the only art pack so far.** More are on their way.
 - **Maps go up to 100 × 100 squares.**
 - **Free Roll20 accounts take uploads up to 20 MB.** The export window warns you and offers WebP or 70 pixels per square when a file would be bigger.
 - **Diagonal one-square lines** of a ground texture show as a chain of blobs, because squares that touch only at a corner don't join. Paint diagonal roads and rivers with the Paths tool instead.
