@@ -1,32 +1,51 @@
-// The art packs the app downloads: public/packs/, made in the app's repository (docs/packs.md there).
-import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+// The art packs the app downloads. The files are in the R2 bucket map-maker-packs, not in this repository.
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { onRequestGet } from '../../functions/packs/[file]';
+import { fakeR2 } from './fakeR2';
 
-const dir = join(__dirname, '../../public/packs');
-const list = JSON.parse(readFileSync(join(dir, 'packs.json'), 'utf8')) as { format: number; packs: { id: string; version: number; file: string; picture: string; size: number; sha256: string }[] };
+const ZIP = new Uint8Array([80, 75, 3, 4, 0, 255]);
+const files = { 'packs.json': '{"format":1,"packs":[]}', 'haunted-valley-1.zip': ZIP, 'haunted-valley-1.webp': 'RIFF', 'notes.txt': 'not for everyone' };
+const ask = (file: string, PACKS: unknown = fakeR2(files)) => onRequestGet({ env: { PACKS }, params: { file } } as never);
+
+afterEach(() => vi.restoreAllMocks());
 
 describe('the art packs', () => {
-  it('lists Haunted Valley', () => {
-    expect(list.format).toBe(1);
-    expect(list.packs.map((p) => p.id)).toEqual(['haunted-valley']);
+  it.each([
+    ['packs.json', 'application/json', 23],
+    ['haunted-valley-1.zip', 'application/zip', 6],
+    ['haunted-valley-1.webp', 'image/webp', 4],
+  ])('%s comes from the bucket, and the app may read it', async (file, type, size) => {
+    const res = await ask(file);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Type')).toBe(type);
+    expect(res.headers.get('Content-Length')).toBe(String(size));
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
+    expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    expect((await res.arrayBuffer()).byteLength).toBe(size);
   });
 
-  it.each(list.packs.map((p) => [p.id, p] as const))('%s is there as listed, with its picture', (_id, p) => {
-    const zip = readFileSync(join(dir, p.file));
-    expect(zip.length).toBe(p.size);
-    expect(createHash('sha256').update(zip).digest('hex')).toBe(p.sha256);
-    const picture = readFileSync(join(dir, p.picture));
-    expect(picture.toString('latin1', 0, 4) + picture.toString('latin1', 8, 12)).toBe('RIFFWEBP');
+  it('gives the bytes as they are', async () => {
+    expect(new Uint8Array(await (await ask('haunted-valley-1.zip')).arrayBuffer())).toEqual(ZIP);
   });
 
-  it('has no file larger than Cloudflare Pages takes', () => {
-    for (const f of readdirSync(dir)) expect(statSync(join(dir, f)).size, f).toBeLessThanOrEqual(25_000_000);
+  it.each(['gone-1.zip', 'notes.txt', '../packs.json', 'HAUNTED.zip', ''])('has nothing at "%s"', async (file) => {
+    const res = await ask(file);
+    expect([res.status, res.headers.get('Access-Control-Allow-Origin')]).toEqual([404, '*']);
   });
 
-  it('may be read from the app, which is another origin', () => {
-    const headers = readFileSync(join(__dirname, '../../public/_headers'), 'utf8');
-    expect(headers).toMatch(/^\/packs\/\*\n(?: {2}.+\n)* {2}Access-Control-Allow-Origin: \*$/m);
+  it.each([
+    ['fails', { get: async () => { throw new Error('down'); } }],
+    ['is not connected', undefined],
+  ])('says so when the bucket %s', async (_how, bucket) => {
+    const said = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const res = await onRequestGet({ env: { PACKS: bucket }, params: { file: 'packs.json' } } as never);
+    expect([res.status, res.headers.get('Access-Control-Allow-Origin')]).toEqual([503, '*']);
+    expect(said).toHaveBeenCalledOnce();
+  });
+
+  it('are not in this public repository', () => {
+    expect(existsSync(join(__dirname, '../../public/packs'))).toBe(false);
   });
 });

@@ -24,7 +24,7 @@ To try the functions locally too, build and run Wrangler as a one-off (it is not
 
 ```sh
 npm run build
-npx wrangler pages dev dist --kv TESTERS \
+npx wrangler pages dev dist --kv TESTERS --r2 PACKS \
   --binding SESSION_KEY=local-test-key APP_REPO=ariffrahimin/roll20-map-maker GITHUB_TOKEN=invalid
 ```
 
@@ -48,6 +48,7 @@ With an invalid token the gate unlocks but shows "The downloads aren't ready yet
    `map-maker-testers` → Create. Then open the Pages project → **Settings → Bindings → Add → KV
    namespace**, variable name `TESTERS`, namespace `map-maker-testers`, for both Production and
    Preview. Redeploy afterwards.
+   In the same place add **R2 bucket**, variable name `PACKS`, bucket `map-maker-packs`; see Art packs.
 3. **Make the GitHub token.** GitHub → Settings → Developer settings → Personal access tokens →
    Fine-grained tokens → Generate new token:
    - Resource owner: you; Repository access: **Only select repositories** → `roll20-map-maker`.
@@ -96,6 +97,20 @@ Seeing usage: open the `use:<CODE>` key, for example `use:EMBER-WYVERN-4821`. It
 `{"first": "<iso time>", "last": "<iso time>", "downloads": 3}`. `fail:<ip>` keys hold the wrong-code
 counter for an address (`{"count": n, "until": epochSeconds}`); ten wrong codes from one address
 within ten minutes lock it out for the rest of that window. Delete a `fail:` key to lift a lockout early.
+
+## Art packs
+
+The app downloads its art packs from `/packs/`. The files are in the private R2 bucket `map-maker-packs`, not in this
+public repository; `functions/packs/[file].ts` hands them out. Anyone who knows an address can still download a pack.
+
+To put a pack online (how one is made is in the app repository's `docs/packs.md`):
+
+1. Cloudflare dashboard → **Storage & databases → R2 → map-maker-packs → Upload**: first the zip and its picture, and
+   `packs.json` last, because the app offers a pack as soon as the list names it.
+2. `node tools/check-packs.mjs` downloads everything the list names and compares sizes and checksums.
+
+Nothing has to be merged or deployed. A new version has a new file name; leave the previous zip there for a week.
+Each download counts towards the account's 100,000 free function requests a day, which all its projects share.
 
 ## Releasing a new app version
 
