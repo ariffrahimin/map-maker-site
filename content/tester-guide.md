@@ -39,6 +39,8 @@ Work through these in order, ticking each one off. Note anything confusing, slow
 - [ ] **Change a finished room.** With Select (V), double-click its floor and give it another floor or kind of wall on the right. Then drag one of its walls to make it larger. Did the doors, the floor and the roof come out right?
 - [ ] **Furnish it** (Select, V). Drag a piece from the library onto the map, or click it and then click the map. Search for something by another word, such as "fire" or "sleep": did it find what you meant? Turn (R), resize (`]` and `[`) and mirror (F) it before you place it, and try the same on a few that are already there. Pick several and change their angle or size together. Delete one. For trees, rocks, crates and barrels, try their other versions in the panel on the right.
 - [ ] **Copy the whole house.** With Select, drag a box around it, copy (Cmd+C) and paste (Cmd+V), then click where it should go. Did the floor, the furniture and the roof come along?
+- [ ] **Set down a ready-made room.** In the library, open the **Saved** tab, click the Tavern bar and click the map. Try others, and turn one (R) before you set it down. Which room did you look for and not find?
+- [ ] **Save a room of your own.** Double-click the floor of a room you furnished and press **Save to Library…** on the right. Then open another map, or another project, and set it down there. Is everything in it, in the right place?
 - [ ] **Move and turn it.** Box a house and drag it somewhere else, then turn it (R, or Shift+R the other way) and mirror it (F). Is anything left behind, or in the wrong place?
 - [ ] **Make the map larger.** Choose **Edit → Map size…**, add ten squares on one side, and keep building there. Then try making it smaller and undo that.
 - [ ] **Dig a cave** (O, then **Cave** on the right). Drag to dig, Alt-drag to fill rock back in, and join the cave to a room with a door or an opening.
@@ -94,7 +96,8 @@ No need to report these:
 - **Security warnings on first launch.** The app isn't signed yet (see Installing).
 - **Builds before 0.2.2 don't update themselves.** If you have an older build, download 0.2.2 once from the tester page; after that, updates come inside the app. Old `.battlemap` files still open.
 - **Your own art packs:** add them with **Add art folder…** on the left; you'll need the pack's pixels per square, usually 256 or 300.
-- **Scatter areas can't be copied.** A copied house brings its floor, furniture and roof, but not a scattered forest beside it.
+- **Scatter areas can't be copied or saved with a room.** A copied house brings its floor, furniture and roof, but not a scattered forest beside it.
+- **Saved rooms live on one computer.** Updates keep them, but uninstalling Map Maker can remove them, and you can't send one as a file yet. A project holds its own copy of every room on its maps.
 - **Older versions can't show newer pieces.** Update before you open a map that someone shares with you.
 - **Maps go up to 100 × 100 squares.**
 - **Free Roll20 accounts take uploads up to 20 MB.** The export window warns you and offers WebP or 70 pixels per square when a file would be bigger.
