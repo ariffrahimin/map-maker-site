@@ -37,14 +37,14 @@ Work through these in order, ticking each one off. Note anything confusing, slow
 - [ ] **Paint the ground** (B). Pick a texture on the left and try Pencil, Rectangle and Fill, then the Soft brush. Put two textures side by side and look at the border between them.
 - [ ] **Build a house** (O). Drag a box to make a room, then draw a second one touching it. Pick a roof on the right. Add a door and a window with the Walls tool (W): pick Door or Window on the right, then point at a wall and click where it shows. Hide the **Roofs** layer to see inside.
 - [ ] **Change a finished room.** With Select (V), double-click its floor and give it another floor or kind of wall on the right. Then drag one of its walls to make it larger. Did the doors, the floor and the roof come out right?
-- [ ] **Furnish it** (Select, V). Drag a piece from the library onto the map, or click it and then click the map. Turn (R), resize (`]` and `[`) and mirror (F) it before you place it, and try the same on a few that are already there. Delete one. For trees, rocks, crates and barrels, try their other versions in the panel on the right.
+- [ ] **Furnish it** (Select, V). Drag a piece from the library onto the map, or click it and then click the map. Search for something by another word, such as "fire" or "sleep": did it find what you meant? Turn (R), resize (`]` and `[`) and mirror (F) it before you place it, and try the same on a few that are already there. Pick several and change their angle or size together. Delete one. For trees, rocks, crates and barrels, try their other versions in the panel on the right.
 - [ ] **Copy the whole house.** With Select, drag a box around it, copy (Cmd+C) and paste (Cmd+V), then click where it should go. Did the floor, the furniture and the roof come along?
 - [ ] **Move and turn it.** Box a house and drag it somewhere else, then turn it (R, or Shift+R the other way) and mirror it (F). Is anything left behind, or in the wrong place?
 - [ ] **Make the map larger.** Choose **Edit → Map size…**, add ten squares on one side, and keep building there. Then try making it smaller and undo that.
 - [ ] **Dig a cave** (O, then **Cave** on the right). Drag to dig, Alt-drag to fill rock back in, and join the cave to a room with a door or an opening.
 - [ ] **Scatter a forest** (T). Paint an area with Forest, click it, and change the density or Reshuffle. Alt-drag a clearing through it.
 - [ ] **Draw a road or river** (P). Click a few points and press Enter. Drag a point to reshape it. Check that trees keep off it.
-- [ ] **Add lights** (L). Click to add one or two, then go back to Select and move one by its dot.
+- [ ] **Add lights** (L). Pick Torch, Candle, Campfire or Moonlight on the right, then click the map. Put a few close together: can you still see the floor? Then go back to Select and move one by its dot.
 - [ ] **Undo and redo.** Cmd+Z and Cmd+Shift+Z through a few steps, and Cmd+Z once while you're still drawing a wall or a road.
 - [ ] **Look closely.** Is the map sharp on your screen, and smooth when you move and zoom it? Does your computer stay cool and quiet when you leave Map Maker open? If it's slow, turn off **Sharp map** in Settings and tell us.
 - [ ] **Open Settings** (Cmd+,). Change something, and give one shortcut a key you like better. Was there a setting you looked for and didn't find?
