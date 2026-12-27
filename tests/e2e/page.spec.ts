@@ -8,12 +8,12 @@ test.beforeEach(async ({ page }) => {
 test('has the headline, sections, images and footer', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('h1')).toHaveText('Paint the battle map. Drop it into Roll20.');
-  for (const id of ['craft', 'maps', 'workshop', 'latest', 'gate']) {
+  for (const id of ['craft', 'maps', 'rooms', 'workshop', 'latest', 'gate']) {
     await expect(page.locator(`section#${id}`)).toBeVisible();
   }
   const imgs = page.locator('img');
-  expect(await imgs.count()).toBe(8);
-  for (let i = 0; i < 8; i++) {
+  expect(await imgs.count()).toBe(9);
+  for (let i = 0; i < 9; i++) {
     expect(((await imgs.nth(i).getAttribute('alt')) ?? '').length).toBeGreaterThan(0);
   }
   const footer = page.locator('footer');
@@ -71,7 +71,7 @@ test('fits a phone and keeps touch targets large', async ({ page }) => {
 
 test('header links point to their sections', async ({ page }) => {
   await page.goto('/');
-  for (const id of ['craft', 'maps', 'workshop', 'gate']) {
+  for (const id of ['craft', 'maps', 'rooms', 'workshop', 'gate']) {
     const link = page.locator(`nav a[href="#${id}"]`);
     await expect(link).toHaveCount(1);
     await link.click();
