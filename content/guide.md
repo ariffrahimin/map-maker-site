@@ -18,7 +18,7 @@ Map Maker is a desktop app for painting battle maps and sending them to Roll20 w
 4. Pick the light tool (**L**), choose a torch or a candle on the right, and click where it should burn.
 5. For a map of your own, choose **Blank** instead, and drag out rooms with the Rooms tool (**O**).
 
-Press **?** in the app to see every shortcut.
+Press **?** in the app to see every shortcut. **Help → How to use Map Maker** brings you back to this page.
 
 ## Into Roll20
 
@@ -38,6 +38,6 @@ Map Maker tells you when a new version is ready. Press **Update and restart**. Y
 
 If the app closes unexpectedly, start it again: it keeps a recovery copy while you work and offers to restore it.
 
-[Tell us](/report/) what you did and what happened, with a screenshot if you have one. Ideas and wishes are welcome there too.
+Choose **Help → Report something…** in the app, or go to [the report page](/report/), and tell us what you did and what happened, with a screenshot if you have one. Ideas and wishes are welcome there too.
 
 Want to help test? The [testers' checklist](/guide/testing/) goes through the whole app.

@@ -52,6 +52,7 @@ Work through these in order, ticking each one off. Note anything confusing, slow
 - [ ] **Undo and redo.** Cmd+Z and Cmd+Shift+Z through a few steps, and Cmd+Z once while you're still drawing a wall or a road.
 - [ ] **Look closely.** Is the map sharp on your screen, and smooth when you move and zoom it? Does your computer stay cool and quiet when you leave Map Maker open? If it's slow, turn off **Sharp map** in Settings and tell us.
 - [ ] **Open Settings** (Cmd+,). Change something, and give one shortcut a key you like better. Was there a setting you looked for and didn't find?
+- [ ] **Ask for help.** Open the **Help** menu and try all three. Does each page open in your browser, and does the report page know your version and system?
 - [ ] **Save and reopen.** Save (Cmd+S), quit the app, start it again and open the project. Is everything still there, your settings too? Then change something and close the window: does it offer to save?
 - [ ] **Export for Roll20** (Cmd+E). Export a `.uvtt` file at 70 pixels per square, then try 140 or 175 and compare. Next section: putting it into Roll20.
 - [ ] **Make a real one.** Build a map you'd actually use next session, at whatever size you like. This is the test that matters most.
@@ -77,7 +78,7 @@ Screenshots of anything that looks off help a lot.
 
 ## Reporting a problem
 
-**Where to send it:** use [the report page](/report/), or post in the Map Maker testing channel on the Discord server you were invited from. Project files and recordings can only go through Discord.
+**Where to send it:** choose **Help → Report something…** in the app or use [the report page](/report/), or post in the Map Maker testing channel on the Discord server you were invited from. Project files and recordings can only go through Discord.
 
 One message per problem is easiest to track. Include:
 
@@ -97,7 +98,7 @@ No need to report these:
 
 - **Security warnings on first launch.** The app isn't signed yet (see Installing).
 - **Builds before 0.2.2 don't update themselves.** If you have an older build, download the newest one once from [the website](/download/); after that, updates come inside the app. Old `.battlemap` files still open.
-- **Your own art:** add a folder of it with **Add art folder…** on the left; you'll need its pixels per square, usually 256 or 300.
+- **Your own art:** add a folder of it with **Add art folder…** on the left; you'll need its pixels per square, usually 256 or 300. If the size is wrong, add the folder again with another number.
 - **Scatter areas can't be copied or saved with a room.** A copied house brings its floor, furniture and roof, but not a scattered forest beside it.
 - **Saved rooms live on one computer.** Updates keep them, but uninstalling Map Maker can remove them, and you can't send one as a file yet. A project holds its own copy of every room on its maps.
 - **Older versions can't show newer pieces.** Update before you open a map that someone shares with you. A map with pieces from an art pack that is saved in 0.9.0 or older loses their pictures; installing the pack brings them back.
