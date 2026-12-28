@@ -104,7 +104,6 @@ kbd{padding:1px 8px;background:var(--card);border:1px solid var(--line);border-b
 .get{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .card{padding:28px;border:1px solid var(--line);box-shadow:0 14px 34px #3c281426}
 .card .btn{margin-top:18px}
-.card.yours{order:-1;border-color:var(--ink)}
 .card details{margin-top:14px}
 .card summary,.older summary{display:flex;align-items:center;min-height:44px;color:var(--link);text-decoration:underline;cursor:pointer}
 .card details p{margin:0 0 8px}
