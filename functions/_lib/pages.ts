@@ -1,13 +1,4 @@
-import type { Env } from './env';
-import { getReadyRelease } from './releases';
-
-export type GateBody = {
-  name: string;
-  version: string | null;
-  files: { platform: 'mac' | 'windows'; sizeBytes: number }[];
-};
-
-export const NOT_READY_MESSAGE = "The downloads aren't ready yet. Please try again later.";
+export const NOT_READY_MESSAGE = "The downloads aren't ready right now. Please try again in a few minutes.";
 
 export function json(body: unknown, status = 200, headers: HeadersInit = {}): Response {
   const h = new Headers(headers);
@@ -40,7 +31,7 @@ export function htmlPage(title: string, bodyHtml: string, status: number): Respo
 <main class="message-page">
 <h1>${safeTitle}</h1>
 ${bodyHtml}
-<p><a href="/#gate">Back to the tester gate</a></p>
+<p><a href="/download/">Back to the downloads</a></p>
 </main>
 </body>
 </html>`;
@@ -48,32 +39,4 @@ ${bodyHtml}
     status,
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
   });
-}
-
-/** True when an Origin header is present and names a different site than the request. */
-export function isCrossOrigin(request: Request): boolean {
-  const origin = request.headers.get('Origin');
-  return origin !== null && origin !== new URL(request.url).origin;
-}
-
-/** Release info for the gate; any GitHub failure yields an empty list rather than an error. */
-export async function gateBody(env: Env, name: string): Promise<GateBody> {
-  try {
-    const release = await getReadyRelease(env);
-    if (!release) {
-      console.error('gate: no release with both installers among the newest 10');
-      return { name, version: null, files: [] };
-    }
-    return {
-      name,
-      version: release.version,
-      files: [
-        { platform: 'mac', sizeBytes: release.mac.size },
-        { platform: 'windows', sizeBytes: release.windows.size },
-      ],
-    };
-  } catch (err) {
-    console.error('gate: release lookup failed:', err instanceof Error ? err.message : 'unknown error');
-    return { name, version: null, files: [] };
-  }
 }

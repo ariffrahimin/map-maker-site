@@ -10,12 +10,10 @@ import {
 import type { Env } from '../../functions/_lib/env';
 
 const TOKEN = 'ghp_secret_token_value';
-const env = {
-  TESTERS: {},
+const env: Env = {
   GITHUB_TOKEN: TOKEN,
-  SESSION_KEY: 'k',
   APP_REPO: 'ariffrahimin/roll20-map-maker',
-} as unknown as Env;
+};
 
 function rel(tag: string, names: string[], extra: Partial<GitHubRelease> = {}): GitHubRelease {
   return {
