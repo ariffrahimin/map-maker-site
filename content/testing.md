@@ -77,7 +77,7 @@ Screenshots of anything that looks off help a lot.
 
 ## Reporting a problem
 
-**Where to send it:** post in the Map Maker testing channel on the Discord server you were invited from.
+**Where to send it:** use [the report page](/report/), or post in the Map Maker testing channel on the Discord server you were invited from. Project files and recordings can only go through Discord.
 
 One message per problem is easiest to track. Include:
 

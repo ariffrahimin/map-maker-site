@@ -38,6 +38,6 @@ Map Maker tells you when a new version is ready. Press **Update and restart**. Y
 
 If the app closes unexpectedly, start it again: it keeps a recovery copy while you work and offers to restore it.
 
-Are you in our Discord server? Tell us there what you did and what happened, with a screenshot and, if you can, the project file.
+[Tell us](/report/) what you did and what happened, with a screenshot if you have one. Ideas and wishes are welcome there too.
 
 Want to help test? The [testers' checklist](/guide/testing/) goes through the whole app.

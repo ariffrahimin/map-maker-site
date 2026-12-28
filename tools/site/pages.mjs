@@ -5,6 +5,7 @@ import { marked } from 'marked';
 import { readReleases, renderIndex, renderLatest, renderRelease, sortReleases } from '../changelog.mjs';
 import { readMaps, readPacks } from './content.mjs';
 import { escapeHtml as e, page } from './layout.mjs';
+import { renderReport } from './report.mjs';
 
 /** What comes with the app besides maps and rooms. Change these by hand when a release adds art. */
 const APP = { pieces: 89, grounds: 12 };
@@ -219,6 +220,7 @@ export function allPages(root) {
     'download/index.html': renderDownload(site),
     'guide/index.html': renderGuide(text('guide.md'), site),
     'guide/testing/index.html': renderTesting(text('testing.md'), site),
+    'report/index.html': renderReport(),
     'changelog/index.html': renderIndex(site.releases),
     ...Object.fromEntries(site.releases.map((r) => [`changelog/${r.version}/index.html`, renderRelease(r, site.releases)])),
   };

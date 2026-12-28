@@ -136,8 +136,24 @@ kbd{padding:1px 8px;background:var(--card);border:1px solid var(--line);border-b
 .foot{border-top:2px solid var(--ink)}
 .foot .wide{display:flex;flex-wrap:wrap;gap:16px 48px;justify-content:space-between;padding-block:24px 36px}
 .foot p{margin:0;font-size:18px;color:var(--soft)}
-.foot nav{display:flex;flex-wrap:wrap;gap:0 18px;max-width:520px}
+.foot nav{display:flex;flex-wrap:wrap;gap:0 18px;max-width:660px}
 .foot nav a{display:inline-flex;align-items:center;min-height:44px}
+
+/* the report form */
+.report{margin-top:28px}
+.report fieldset{margin:0;padding:0;border:0}
+.report legend,.report label{padding:0;font:24px Fell,Georgia,serif}.report label{display:block;margin-top:26px}
+.report label i{margin-left:6px;font:italic 18px Crimson,Georgia,serif;color:var(--soft)}
+.report .pick{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font:inherit;cursor:pointer}
+.report input[type=radio]{width:20px;height:20px;margin:0;accent-color:var(--red)}
+.report textarea,.report select,.report input:not([type=radio]){width:100%;min-height:48px;margin-top:8px;padding:9px 12px;border:1px solid #7d6640;border-radius:2px;background:var(--card);color:var(--ink);font:inherit}
+.report textarea{display:block;resize:vertical}
+.report .note{margin-top:4px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.wrong{min-height:30px;margin:18px 0 6px;color:var(--link);font-weight:600}
+::file-selector-button{margin-right:10px;padding:2px 12px;border:1px solid var(--line);border-radius:2px;background:var(--page);color:var(--ink);font:inherit;cursor:pointer}
+button.btn{border:0;cursor:pointer}button.btn:disabled{opacity:.6;cursor:default}
+.thanks{margin-top:28px}.thanks h2:focus{outline:none}
 
 /* a map shown large */
 dialog{width:min(1180px,96vw);max-width:none;max-height:96dvh;padding:14px;border:2px solid var(--ink);color:var(--ink)}

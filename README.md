@@ -14,7 +14,7 @@ packs. Anyone can download; there are no accounts or codes.
 | `tools/site/` | The page frame, the pages, and the reader of the content files |
 | `tools/build-site.mjs` | Writes all pages to `public/`, where git ignores them |
 | `src/` | The one script: filters, large maps, versions, old links. Every page works without it |
-| `functions/` | `/api/version`, `/api/download/mac`, `/api/download/windows`, `/packs/…` |
+| `functions/` | `/api/version`, `/api/download/mac`, `/api/download/windows`, `/api/report`, `/packs/…` |
 | `docs/drafts/` | Drafts for later that are not on the site |
 
 ## Local development
@@ -67,6 +67,7 @@ makes the site's pictures from the exports. `tools/make-paper.py` makes the parc
    Production (and Preview, if you use preview deployments):
    - Secret `GITHUB_TOKEN`: the token from step 3.
    - Variable `APP_REPO`: `ariffrahimin/roll20-map-maker`.
+   - Secret `DISCORD_REPORTS`: see Reports.
 
    Redeploy (Deployments → Retry deployment, or push a commit) so the bindings take effect.
 5. **Publish the first release** (`v0.1.0`) in the app repo; see Releasing below.
@@ -101,6 +102,19 @@ To show a pack in the library on the site (`/art-packs/`):
 3. Make the pictures: `python3 tools/make-pictures.py <app checkout> <folder of exports>`; see the notes in that file.
 
 The build stops and names the file when a picture or a field is missing. Merge it once the pack can be downloaded.
+
+## Reports
+
+`/report/` sends what visitors write to a private Discord channel, through a webhook. The site keeps no copy.
+
+1. Discord → your server → make a private channel, for example `#reports` → **Edit Channel → Integrations → Webhooks →
+   New Webhook → Copy Webhook URL**.
+2. Cloudflare → the Pages project → **Settings → Variables and Secrets → Add**: type **Secret**, name `DISCORD_REPORTS`, value
+   the copied address, for Production (and Preview, to try it there). Redeploy afterwards.
+
+Anyone who has the address can post to the channel, so keep it out of this repository and out of chats. If it gets out, delete
+the webhook in Discord, make a new one and replace the secret. Without the secret the page tells visitors that their report
+couldn't be sent, and the function's log says why.
 
 ## Releasing a new app version
 
