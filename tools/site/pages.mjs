@@ -81,6 +81,77 @@ ${[
   });
 }
 
+/** What the script needs to show one part of a gallery at a time; the first one shows at the start. Without it, all show. */
+const chips = (label, all) => `<div class="chips" role="group" aria-label="${label}">
+${all.map((c, i) => `<button type="button" data-show="${c.show}"${c.only ? ` data-only="${c.only}"` : ''} aria-pressed="${i === 0}">${e(c.name)}</button>`).join('\n')}
+</div>`;
+const group = (id, name, body, first) => `<section data-group="${id}"${first ? ' data-on' : ''}>
+<h2>${e(name)}</h2>
+${body}
+</section>`;
+const grid = (cards) => `<div class="grid">\n${cards.join('\n')}\n</div>`;
+/** Opens the large picture by itself; the script shows it over the page, with the ones beside it. */
+const mapCard = (site) => (m) => `<a href="/img/maps/${m.id}.webp" data-map data-kind="${m.kind}" data-name="${e(m.name)}" data-line="${e(m.line)}">${mapPicture(m, { small: true, alt: m.line })}<b>${e(m.name)}</b> <span>${m.width} × ${m.height} squares${m.pack ? `, in ${e(packName(site, m.pack))}` : ''}</span></a>`;
+const roomCard = (site) => (r) => `<div class="room"><img src="/img/rooms/${r.id}.webp" loading="lazy" alt="${e(r.name)} seen from above"><b>${e(r.name)}</b> <span>${r.pack ? `In ${e(packName(site, r.pack))}` : 'Comes with the app'}</span></div>`;
+const packName = (site, id) => site.packs.find((p) => p.id === id).name;
+
+export function renderMaps(site) {
+  return page({
+    title: 'Maps and rooms - Map Maker',
+    description: `${capital(word(own(site.maps).length))} finished battle maps and ${word(own(site.rooms).length)} furnished rooms come with Map Maker, and more with its art packs. Start from one and change anything on it.`,
+    path: '/maps/',
+    main: `<div class="wide head"><h1>Maps and rooms</h1><p class="lede">Every one opens in the app, ready to change.</p></div>
+<div class="wide" data-filter>
+${chips('Show', [
+    { show: 'maps', name: 'All maps' }, { show: 'maps', only: 'buildings', name: 'Buildings' }, { show: 'maps', only: 'deep', name: 'Caves and crypts' },
+    { show: 'maps', only: 'wilds', name: 'Wilds' }, { show: 'rooms', name: 'Rooms' },
+  ])}
+${group('maps', 'Maps', grid(site.maps.map(mapCard(site))), true)}
+${group('rooms', 'Rooms', grid(site.rooms.map(roomCard(site))))}
+</div>`,
+  });
+}
+
+export function renderPackList(site) {
+  const card = (p) => `<a class="packcard" href="/art-packs/${p.id}/">${mapPicture(p.cover, { lazy: false })}<div><p class="kick">${e(p.kind)}</p><h2>${e(p.name)}</h2><p>${e(p.line)}</p>${facts(p)}<p class="price">Free</p></div></a>`;
+  return page({
+    title: 'Art packs - Map Maker',
+    description: 'Art packs bring a whole setting to Map Maker: pieces, grounds, finished maps and furnished rooms. Download only the ones you play.',
+    path: '/art-packs/',
+    main: `<div class="wide head"><h1>Art packs</h1><p class="lede">Download only the settings you play. They go straight into your library in the app.</p></div>
+<div class="wide">
+${site.packs.map(card).join('\n')}
+<h2 class="sub">Coming soon</h2>
+<div class="later">
+${site.soon.map((s) => `<div><h3>${e(s.name)}</h3><p>${e(s.line)}</p></div>`).join('\n')}
+</div>
+</div>`,
+  });
+}
+
+export function renderPack(p, site) {
+  const pieces = (g) => `<ul class="pieces">\n${g.pieces.map((x) => `<li><img src="/img/pieces/${p.id}/${x.id}.webp" loading="lazy" alt="">${e(x.name)}</li>`).join('\n')}\n</ul>`;
+  const parts = [
+    { show: 'maps', name: 'Maps and rooms', body: grid([...p.maps.map(mapCard(site)), ...p.rooms.map(roomCard(site))]) },
+    ...p.groups.map((g, i) => ({ show: `pieces-${i + 1}`, name: `${g.name} (${g.pieces.length})`, body: pieces(g) })),
+  ];
+  return page({
+    title: `${p.name} - Map Maker art pack`,
+    description: `${p.about} ${p.count} pieces, ${p.maps.length} finished maps and ${p.rooms.length} furnished rooms for Map Maker.`,
+    path: `/art-packs/${p.id}/`,
+    picture: `/img/maps/${p.banner.id}.webp`,
+    main: `<div class="night"><div class="wide">
+<div><p class="crumb"><a href="/art-packs/">Art packs</a></p><h1>${e(p.name)}</h1><p>${e(p.about)}</p>${facts(p)}<p class="price">Free <span>${p.sizeMB} MB, needs Map Maker ${p.needs} or newer</span></p></div>
+${mapPicture(p.banner, { lazy: false })}
+</div></div>
+<div class="wide" data-filter>
+<p class="how"><b>To get it:</b> open Map Maker, press <b>Art packs…</b> at the bottom of the Library, then <b>Download</b>. <a href="/download/">Don't have the app yet?</a></p>
+${chips('Show', parts)}
+${parts.map((x, i) => group(x.show, x.name, x.body, i === 0)).join('\n')}
+</div>`,
+  });
+}
+
 export function renderDownload(site) {
   const card = (platform, name, needs, warning, help) => `<div class="card" data-platform="${platform}"><h2>${name}</h2><p class="note">${needs}<span data-size="${platform}"></span></p><a class="btn" href="/api/download/${platform}">Download for ${name}</a>
 <details><summary>${warning}</summary><p>${help}</p></details></div>`;
@@ -131,6 +202,9 @@ export function allPages(root) {
     'index.html': renderHome(site),
     '404.html': renderNotFound(),
     'features/index.html': renderFeatures(site),
+    'maps/index.html': renderMaps(site),
+    'art-packs/index.html': renderPackList(site),
+    ...Object.fromEntries(site.packs.map((p) => [`art-packs/${p.id}/index.html`, renderPack(p, site)])),
     'download/index.html': renderDownload(site),
     'guide/index.html': renderGuide(text('guide.md'), site),
     'guide/testing/index.html': renderTesting(text('testing.md'), site),
