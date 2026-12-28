@@ -1,6 +1,7 @@
 // Reads content/changelog/<version>.md and renders the change log pages.
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { isDay } from './site/content.mjs';
 import { Marked } from 'marked';
 import { escapeHtml, page } from './site/layout.mjs';
 
@@ -20,10 +21,7 @@ export function parseRelease(fileName, text) {
     if (at > 0) fields[line.slice(0, at).trim()] = line.slice(at + 1).trim();
   }
   for (const f of FIELDS) if (!fields[f]) fail(`${f} is missing`);
-  const day = new Date(`${fields.date}T00:00:00Z`);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(fields.date) || Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== fields.date) {
-    fail(`the date "${fields.date}" is not a real YYYY-MM-DD date`);
-  }
+  if (!isDay(fields.date)) fail(`the date "${fields.date}" is not a real YYYY-MM-DD date`);
   return { version, title: fields.title, date: fields.date, summary: fields.summary, body: m[2].trim() };
 }
 

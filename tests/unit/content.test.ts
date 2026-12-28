@@ -13,7 +13,7 @@ const PACK: Data = {
 const made: string[] = [];
 
 /** A site folder with one map of its own, one of the pack's, and every picture they need except `missing`. */
-function site(o: { maps?: Data[]; rooms?: Data[]; packs?: Record<string, Data>; missing?: string } = {}) {
+function site(o: { maps?: Data[]; rooms?: Data[]; packs?: Record<string, Data | string>; later?: unknown; missing?: string } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'site-'));
   made.push(root);
   const put = (path: string, data: unknown = '') => {
@@ -24,11 +24,11 @@ function site(o: { maps?: Data[]; rooms?: Data[]; packs?: Record<string, Data>; 
   const maps = o.maps ?? [map('keep'), map('dell', { pack: 'dark-wood' })], rooms = o.rooms ?? [{ id: 'den', name: 'Den', pack: 'dark-wood' }];
   const packs = o.packs ?? { 'dark-wood': PACK };
   put('content/maps.json', { maps, rooms });
-  put('content/art-packs/later.json', [{ name: 'Jungle tombs', line: 'Traps.' }]);
+  put('content/art-packs/later.json', o.later ?? [{ name: 'Jungle tombs', line: 'Traps.' }]);
   for (const [file, p] of Object.entries(packs)) put(`content/art-packs/${file}.json`, p);
   for (const m of maps) for (const s of ['', '-s']) put(`public/img/maps/${m.id}${s}.webp`);
   for (const r of rooms) put(`public/img/rooms/${r.id}.webp`);
-  for (const p of ['oak', 'elm']) put(`public/img/pieces/dark-wood/${p}.webp`);
+  for (const p of ['dark-wood/oak', 'dark-wood/elm', 'a-wood/moss']) put(`public/img/pieces/${p}.webp`);
   return root;
 }
 const read = (root: string) => ({ ...readMaps(root), ...readPacks(root) });
@@ -47,7 +47,7 @@ describe('the content files', () => {
   it('puts the newest pack first', () => {
     const { packs } = read(site({
       maps: [map('dell', { pack: 'dark-wood' }), map('glen', { pack: 'a-wood' })],
-      packs: { 'dark-wood': PACK, 'a-wood': { ...PACK, id: 'a-wood', date: '2025-01-01', groups: [], cover: 'glen', banner: 'glen' } },
+      packs: { 'dark-wood': PACK, 'a-wood': { ...PACK, id: 'a-wood', date: '2025-01-01', groups: [{ name: 'Grounds', pieces: [{ id: 'moss', name: 'Moss' }] }], cover: 'glen', banner: 'glen' } },
     }));
     expect(packs.map((p: Data) => p.id)).toEqual(['dark-wood', 'a-wood']);
   });
@@ -68,23 +68,42 @@ describe('the content files', () => {
     ['a pack without what it needs', pack({ needs: '' }), /dark-wood\.json: needs is missing/],
     ['a cover that is none of its maps', pack({ cover: 'keep' }), /dark-wood\.json: .*keep/],
     ['a date that is none', pack({ date: 'soon' }), /dark-wood\.json: .*date/],
+    ['a date in words', pack({ date: '27 December 2026' }), /dark-wood\.json: .*date/],
+    ['a day that does not exist', pack({ date: '2026-02-31' }), /dark-wood\.json: .*date/],
+    ['a file with a comma missing', { packs: { 'dark-wood': '{"id": "dark-wood" "name": "x"}' } }, /content\/art-packs\/dark-wood\.json: .*JSON/],
+    ['a pack without groups', pack({ groups: undefined }), /dark-wood\.json: groups/],
+    ['a pack with no groups in its list', pack({ groups: [] }), /dark-wood\.json: groups/],
+    ['a group without a name', pack({ groups: [{ pieces: PACK.groups[0].pieces }] }), /dark-wood\.json: group 1: name is missing/],
+    ['a group without pieces', pack({ groups: [...PACK.groups, { name: 'Stones' }] }), /dark-wood\.json: Stones: .*pieces/],
+    ['a coming pack without its line', { later: [{ name: 'Jungle tombs' }] }, /later\.json: Jungle tombs: line is missing/],
+    ['a coming pack without a name', { later: [{ line: 'Traps.' }] }, /later\.json: pack 1: name is missing/],
+    ['a list of coming packs that is none', { later: {} }, /later\.json: .*list/],
   ])('refuses %s, naming the file', (_, change, message) => {
     expect(() => read(site(change))).toThrow(message);
   });
 });
 
+it('refuses a list of maps that is none, naming the file', () => {
+  const root = site();
+  writeFileSync(join(root, 'content/maps.json'), '{"maps": []}');
+  expect(() => readMaps(root)).toThrow(/content\/maps\.json: rooms must be a list/);
+});
+
 describe('the site itself', () => {
-  const { maps, rooms, packs, soon } = read('.');
-  it('has every map and room of the app and of Haunted Valley', () => {
-    expect([maps.length, rooms.length]).toEqual([14, 15]);
-    expect([maps, rooms].map((l) => l.filter((x: Data) => !x.pack).length)).toEqual([12, 10]);
+  const { maps, rooms, packs } = read('.');
+  it('has the maps and rooms that came with the app when this was written', () => {
+    const own = (l: Data[]) => l.filter((x) => !x.pack).length;
+    expect(own(maps)).toBeGreaterThanOrEqual(12);
+    expect(own(rooms)).toBeGreaterThanOrEqual(10);
   });
-  it("has all of Haunted Valley's pieces", () => {
-    expect(packs[0]).toMatchObject({ name: 'Haunted Valley', count: 100, needs: '0.10.0', sizeMB: 12.9 });
-    expect(Object.fromEntries(packs[0].groups.map((g: Data) => [g.name, g.pieces.length])))
+  it('has all of Haunted Valley', () => {
+    const p = packs.find((x: Data) => x.id === 'haunted-valley');
+    expect(p).toMatchObject({ name: 'Haunted Valley', count: 100, needs: '0.10.0', sizeMB: 12.9 });
+    expect([p.maps.length, p.rooms.length]).toEqual([2, 5]);
+    expect(Object.fromEntries(p.groups.map((g: Data) => [g.name, g.pieces.length])))
       .toEqual({ Grounds: 9, Graveyard: 16, Castle: 22, Crypt: 14, Ritual: 8, Village: 17, Wilds: 14 });
   });
-  it('names the packs that are coming soon', () => {
-    expect(soon.map((s: Data) => s.name)).toEqual(['Jungle tombs', 'Frozen north', 'Grand city']);
+  it('calls the rooms what the app calls them', () => {
+    expect(rooms.map((r: Data) => r.name)).toEqual(expect.arrayContaining(['Cells', "The lord's hall"]));
   });
 });

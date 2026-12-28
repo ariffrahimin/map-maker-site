@@ -12,6 +12,10 @@ it('every picture in public/img is used, and every picture used is there', () =>
   expect([...used].filter((f) => !existsSync(`public${f}`))).toEqual([]);
 });
 
+it('asks search engines to leave the downloads alone', () => {
+  expect(readFileSync('public/robots.txt', 'utf8')).toBe('User-agent: *\nDisallow: /api/\n');
+});
+
 const shown = Object.keys(pages).filter((f) => !f.startsWith('changelog/') && f !== 'guide/testing/index.html');
 it.each(shown)('%s mentions no artists, AI, selling or tester code', (file) => {
   const text = pages[file].replace(/<[^>]+>/g, ' ');

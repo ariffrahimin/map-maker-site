@@ -4,6 +4,8 @@ import { readSite, renderDownload, renderFeatures, renderGuide, renderHome, rend
 
 const site = readSite('.');
 const newest = site.releases[0];
+const valley = site.packs.find((p: { id: string }) => p.id === 'haunted-valley')!;
+const soon = site.soon.map((s: { name: string }) => s.name);
 const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 describe('home', () => {
@@ -11,16 +13,21 @@ describe('home', () => {
   it('names the newest release and the newest pack', () => {
     expect(html).toContain(`Version ${newest.version}`);
     expect(html).toContain(`href="/changelog/${newest.version}/"`);
-    expect(html).toContain('href="/art-packs/haunted-valley/"');
-    expect(html).toContain('Haunted Valley');
+    expect(html).toContain(`href="/art-packs/${site.packs[0].id}/"`);
     expect(renderHome({ ...site, packs: [{ ...site.packs[0], id: 'new-one', name: 'New One' }, ...site.packs] })).toContain('href="/art-packs/new-one/"');
   });
   it('lists what is coming soon', () => {
-    expect(text(html)).toContain('Coming soon');
-    expect(text(html)).toContain('Jungle tombs, Frozen north and Grand city');
+    const html = renderHome({ ...site, soon: ['Jungle tombs', 'Frozen north', 'Grand city'].map((name) => ({ name, line: 'x' })) });
+    expect(text(html)).toContain('Coming soon More art packs: Jungle tombs, Frozen north and Grand city');
   });
   it('counts the maps and rooms that come with the app', () => {
-    expect(text(html)).toContain('twelve finished maps and ten furnished rooms');
+    const [m, r] = [site.maps, site.rooms].map((l) => l.filter((x: { pack?: string }) => !x.pack));
+    expect(text(renderHome({ ...site, maps: m.slice(0, 12), rooms: r.slice(0, 10) }))).toContain('twelve finished maps and ten furnished rooms');
+  });
+  it('names the map it cannot find when one it shows is gone', () => {
+    const without = { ...site, maps: site.maps.filter((m: { id: string }) => m.id !== 'greywatch-keep' && m.id !== 'ashdown-manor') };
+    expect(() => renderHome(without)).toThrow(/ashdown-manor.*maps\.json/);
+    expect(() => renderFeatures(without)).toThrow(/greywatch-keep.*maps\.json/);
   });
 });
 
@@ -38,7 +45,7 @@ describe('download', () => {
     expect(html).toContain('href="/api/download/mac"');
   });
   it('helps past the warning of each system', () => {
-    for (const s of ['More info', 'Run anyway', 'Open Anyway']) expect(html).toContain(s);
+    for (const s of ['More info', 'Run anyway', 'Applications', 'Open it once', 'Open Anyway', 'href="/guide/#install-it"']) expect(html).toContain(s);
   });
   it('shows the last three releases', () => {
     expect([...html.matchAll(/href="\/changelog\/([\d.]+)\/"/g)].map((m) => m[1])).toEqual(site.releases.slice(0, 3).map((r) => r.version));
@@ -50,6 +57,9 @@ describe('the guides', () => {
   it('show the newest version', () => {
     for (const html of [guide, testing]) expect(html).not.toContain('{{');
     expect(text(testing)).toContain(`version ${newest.version}`);
+  });
+  it('can be opened at the part about installing', () => {
+    expect(guide).toContain('<h2 id="install-it">Install it</h2>');
   });
   it('start with their own title, once', () => {
     for (const html of [guide, testing]) expect(html.match(/<h1/g)).toHaveLength(1);
@@ -69,13 +79,18 @@ const groups = (html: string) => [...html.matchAll(/<section data-group="([^"]+)
 
 describe('the maps page', () => {
   const html = renderMaps(site);
-  it('lists all 14 maps and 15 rooms, and says which come with a pack', () => {
+  it('lists every map and room, and says which come with a pack', () => {
     const cards = [...html.matchAll(/<a href="\/img\/maps\/([^"]+)\.webp" data-map data-kind="(\w+)" data-name="([^"]+)" data-line="([^"]+)">([\s\S]*?)<\/a>/g)];
     expect(cards.map((c) => c[1])).toEqual(site.maps.map((m: { id: string }) => m.id));
-    expect(html.match(/<div class="room">/g)).toHaveLength(15);
+    expect(html.match(/<div class="room">/g)).toHaveLength(site.rooms.length);
     const castle = cards.find((c) => c[1] === 'castle-nightfall')!;
     expect(text(castle[5])).toContain('Castle Nightfall 40 × 32 squares, in Haunted Valley');
     expect(html.match(/In Haunted Valley/g)).toHaveLength(5);
+  });
+  it('sets the cards closer together once there are many', () => {
+    const some = (n: number) => renderMaps({ ...site, maps: Array.from({ length: n }, () => site.maps[0]), rooms: [] });
+    expect(some(15)).not.toContain('grid many');
+    expect(some(16)).toContain('grid many');
   });
   it('has a chip for each kind of map and for the rooms, the first one on', () => {
     expect(chips(html)).toEqual([
@@ -91,18 +106,19 @@ it('says nothing of packs to come when there are none', () => {
   for (const html of [renderHome({ ...site, soon: [] }), renderPackList({ ...site, soon: [] })]) expect(html).not.toMatch(/coming soon|undefined/i);
 });
 it('counts one map as one', () => {
-  const one = { ...site.packs[0], maps: site.packs[0].maps.slice(0, 1), rooms: [] };
+  const one = { ...valley, maps: valley.maps.slice(0, 1), rooms: [] };
   expect(text(renderPack(one, site))).toContain('100 pieces 1 map Free');
   expect(text(renderHome({ ...site, packs: [one] }))).toContain('One finished map comes with it.');
 });
 
 describe('the art packs', () => {
-  const [pack] = site.packs, html = renderPack(pack, site);
+  const pack = valley, html = renderPack(pack, site);
   it('the library has a card for each pack and the coming ones', () => {
     const library = renderPackList(site), said = text(library);
     expect(library).toContain('<a class="packcard" href="/art-packs/haunted-valley/">');
     expect(said).toContain('100 pieces 2 maps 5 rooms Free');
-    expect(said).toMatch(/Coming soon .*Jungle tombs .*Frozen north .*Grand city/);
+    expect(said).toContain('Coming soon');
+    for (const name of soon) expect(said).toContain(name);
   });
   it("a pack's page shows every piece under its group, with counts", () => {
     expect(html.match(/<li>/g)).toHaveLength(100);

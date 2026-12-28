@@ -1,20 +1,25 @@
 import { test, expect, type Page } from '@playwright/test';
+import { readMaps } from '../../tools/site/content.mjs';
+
+type Card = { name: string; kind: string };
+const site: { maps: Card[]; rooms: Card[] } = readMaps('.');
+const [MAPS, ROOMS] = [site.maps.length, site.rooms.length], deep = site.maps.filter((m) => m.kind === 'deep').map((m) => m.name);
 
 const chip = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const count = (page: Page, what: string) => page.locator(`${what}:visible`).count();
 
 test('the maps page shows one kind at a time', async ({ page }) => {
   await page.goto('/maps/');
-  expect(await count(page, '[data-map]')).toBe(14);
+  expect(await count(page, '[data-map]')).toBe(MAPS);
   expect(await count(page, '.room')).toBe(0);
   await chip(page, 'Caves and crypts').click();
-  expect(await count(page, '[data-map]')).toBe(3);
+  expect(await count(page, '[data-map]')).toBe(deep.length);
   await expect(chip(page, 'Caves and crypts')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[aria-pressed="true"]')).toHaveCount(1);
   await chip(page, 'Rooms').click();
-  expect([await count(page, '[data-map]'), await count(page, '.room')]).toEqual([0, 15]);
+  expect([await count(page, '[data-map]'), await count(page, '.room')]).toEqual([0, ROOMS]);
   await chip(page, 'All maps').click();
-  expect(await count(page, '[data-map]')).toBe(14);
+  expect(await count(page, '[data-map]')).toBe(MAPS);
 });
 
 test("the pack's page shows one group of pieces at a time", async ({ page }) => {
@@ -31,7 +36,7 @@ test("the pack's page shows one group of pieces at a time", async ({ page }) => 
 test('everything shows when the script is blocked, broken or switched off', async ({ page, browser }) => {
   const whole = async (p: Page) => {
     await p.goto('http://localhost:4174/maps/');
-    await expect.poll(async () => [await count(p, '[data-map]'), await count(p, '.room'), await count(p, '.chips')]).toEqual([14, 15, 0]);
+    await expect.poll(async () => [await count(p, '[data-map]'), await count(p, '.room'), await count(p, '.chips')]).toEqual([MAPS, ROOMS, 0]);
     await p.goto('http://localhost:4174/art-packs/haunted-valley/');
     await expect.poll(() => count(p, '.pieces li')).toBe(100);
   };
@@ -53,20 +58,20 @@ test.describe('a large map', () => {
   test('opens over the page, and steps through what is shown', async ({ page }) => {
     await page.goto('/maps/');
     await chip(page, 'Caves and crypts').click();
-    await card(page, 'The Sunken Crypt').click();
-    await expect(title(page)).toHaveText('The Sunken Crypt');
+    const [first, second] = deep, last = deep.at(-1)!;
+    await card(page, first).click();
+    await expect(title(page)).toHaveText(first);
     await expect(dialog(page)).toContainText('Old tombs under the hill');
     await expect.poll(() => dialog(page).locator('img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(1200);
     await dialog(page).getByRole('button', { name: 'Next map' }).click();
-    await expect(title(page)).toHaveText('The Glimmer Cave');
-    await page.keyboard.press('ArrowRight');
-    await expect(title(page)).toHaveText('The Under-Hollow');
-    await page.keyboard.press('ArrowRight');
-    await expect(title(page)).toHaveText('The Sunken Crypt');
+    await expect(title(page)).toHaveText(second);
     await page.keyboard.press('ArrowLeft');
-    await expect(title(page)).toHaveText('The Under-Hollow');
+    await page.keyboard.press('ArrowLeft');
+    await expect(title(page)).toHaveText(last);
+    await page.keyboard.press('ArrowRight');
+    await expect(title(page)).toHaveText(first);
     await dialog(page).getByRole('button', { name: 'Previous map' }).click();
-    await expect(title(page)).toHaveText('The Glimmer Cave');
+    await expect(title(page)).toHaveText(last);
   });
 
   const ways: [string, (page: Page) => Promise<unknown>][] = [
@@ -75,7 +80,7 @@ test.describe('a large map', () => {
     ['a click outside', (page) => page.mouse.click(4, 4)],
     ['the Back button', (page) => page.goBack()],
   ];
-  for (const [name, size] of [['computer', { width: 1280, height: 800 }], ['phone', { width: 390, height: 844 }]] as const) {
+  for (const [name, size] of [['computer', { width: 1280, height: 800 }], ['phone', { width: 390, height: 844 }], ['phone held sideways', { width: 740, height: 360 }]] as const) {
     test(`closes in four ways on a ${name} without losing the place`, async ({ page }) => {
       await page.setViewportSize(size);
       await page.goto('/features/');
@@ -97,6 +102,20 @@ test.describe('a large map', () => {
       await page.waitForTimeout(100);
       await page.goBack();
       await expect(page).toHaveURL(/\/features\/$/);
+    });
+  }
+
+  for (const [width, height] of [[667, 375], [740, 360], [844, 390], [1024, 600], [360, 560], [768, 1024]]) {
+    test(`fits a ${width} x ${height} screen, and the map is still large`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/maps/');
+      await card(page, 'Millbrook').click();
+      expect(await dialog(page).evaluate((d) => d.scrollHeight - d.clientHeight)).toBeLessThanOrEqual(0);
+      for (const name of ['Close', 'Previous map', 'Next map']) await expect(dialog(page).getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+      await expect(title(page)).toBeInViewport({ ratio: 1 });
+      const box = (await dialog(page).locator('img').boundingBox())!;
+      expect(box.width > width * 0.6 || box.height > height * 0.6).toBe(true);
+      expect(box.height).toBeGreaterThan(height * 0.25);
     });
   }
 

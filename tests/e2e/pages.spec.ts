@@ -1,7 +1,10 @@
 import { readdirSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
+import { readPacks } from '../../tools/site/content.mjs';
 
-const PAGES = ['/', '/features/', '/maps/', '/art-packs/', '/art-packs/haunted-valley/', '/download/', '/guide/', '/guide/testing/', '/changelog/', '/changelog/0.10.0/'];
+const packs = readPacks('.').packs.map((p: { id: string }) => `/art-packs/${p.id}/`);
+
+const PAGES = ['/', '/features/', '/maps/', '/art-packs/', ...packs, '/download/', '/guide/', '/guide/testing/', '/changelog/', '/changelog/0.10.0/'];
 /** Read from top to bottom rather than browsed, so these may be longer. */
 const LONG = ['/guide/', '/guide/testing/', '/changelog/0.10.0/'];
 const SIZES = { computer: { width: 1280, height: 800 }, phone: { width: 390, height: 844 } };

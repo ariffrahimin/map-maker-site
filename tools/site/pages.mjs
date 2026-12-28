@@ -16,6 +16,8 @@ const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eig
 const word = (n) => WORDS[n] ?? String(n);
 const capital = (s) => s[0].toUpperCase() + s.slice(1);
 const list = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]);
+/** One of the maps by its id, for the pages that show a certain one. */
+const mapOf = (site, id) => site.maps.find((m) => m.id === id) ?? (() => { throw new Error(`tools/site/pages.mjs shows the map "${id}", which is not in content/maps.json`); })();
 const own = (things) => things.filter((t) => !t.pack);
 
 /** A map's picture; the small one is made for cards, the large one for half a page or more. */
@@ -35,7 +37,7 @@ const latest = (site) => `<div class="later">\n${renderLatest(site.releases, 3)}
 
 export function renderHome(site) {
   const [newest] = site.releases, [pack] = site.packs;
-  const map = (id) => site.maps.find((m) => m.id === id);
+  const map = (id) => mapOf(site, id);
   return page({
     title: 'Map Maker: battle maps for Roll20',
     description: 'Map Maker is a battle-map painter for Mac and Windows. Paint houses, dungeons, caves and wilds, or start from a finished map, then export one file with the grid, walls, doors and lights for Roll20.',
@@ -67,7 +69,7 @@ ${site.soon.length ? `<div><h2>Coming soon</h2><p>More art packs: ${e(list(site.
 
 export function renderFeatures(site) {
   const craft = (picture, name, words) => `<article>${picture}<h2>${name}</h2><p>${words}</p></article>`;
-  const map = (id) => mapPicture(site.maps.find((m) => m.id === id), { small: true });
+  const map = (id) => mapPicture(mapOf(site, id), { small: true });
   return page({
     title: 'Features - Map Maker',
     description: 'What Map Maker does: paint the ground, raise houses and castles, dig caves, furnish and light them, save rooms to use again, and send it all to Roll20 in one file.',
@@ -96,7 +98,8 @@ const group = (id, name, body, first) => `<section data-group="${id}"${first ? '
 <h2>${e(name)}</h2>
 ${body}
 </section>`;
-const grid = (cards) => `<div class="grid">\n${cards.join('\n')}\n</div>`;
+/** With many cards they stand closer together, so that the page stays short. */
+const grid = (cards) => `<div class="grid${cards.length > 15 ? ' many' : ''}">\n${cards.join('\n')}\n</div>`;
 /** Opens the large picture by itself; the script shows it over the page, with the ones beside it. */
 const mapCard = (site) => (m) => `<a href="/img/maps/${m.id}.webp" data-map data-kind="${m.kind}" data-name="${e(m.name)}" data-line="${e(m.line)}">${mapPicture(m, { small: true, alt: m.line })}<b>${e(m.name)}</b> <span>${m.width} × ${m.height} squares${m.pack ? `, in ${e(packName(site, m.pack))}` : ''}</span></a>`;
 const roomCard = (site) => (r) => `<div class="room"><img src="/img/rooms/${r.id}.webp" loading="lazy" alt="${e(r.name)} seen from above"><b>${e(r.name)}</b> <span>${r.pack ? `In ${e(packName(site, r.pack))}` : 'Comes with the app'}</span></div>`;
@@ -169,7 +172,7 @@ export function renderDownload(site) {
     main: `<div class="wide head"><h1>Download Map Maker</h1><p class="lede">Free. No account, no code.</p></div>
 <div class="wide get">
 ${card('windows', 'Windows', 'Windows 10 or 11', 'Windows shows a warning', "We haven't paid for Microsoft's certificate yet. Press <b>More info</b>, then <b>Run anyway</b>. You only do this once.")}
-${card('mac', 'Mac', 'macOS 11 or later', "Mac says it can't check the app", "We haven't paid for Apple's certificate yet. Open <b>System Settings</b>, then <b>Privacy &amp; Security</b>, scroll down and press <b>Open Anyway</b>.")}
+${card('mac', 'Mac', 'macOS 11 or later', "Mac says it can't check the app", "We haven't paid for Apple's certificate yet. Drag Map Maker into <b>Applications</b>. Open it once and close the message. Then open <b>System Settings</b>, then <b>Privacy &amp; Security</b>, scroll down and press <b>Open Anyway</b>. If it still won't open, <a href=\"/guide/#install-it\">see the guide</a>.")}
 </div>
 <p class="wide center note">Version <span data-version>${site.releases[0].version}</span>. The app tells you when a new version is ready. New here? <a href="/guide/">Read the guide</a></p>
 <div class="wide"><h2 class="sub">Last releases</h2>
@@ -181,7 +184,8 @@ ${latest(site)}
 /** A Markdown file that starts with its own title, as a page. `{{version}}` becomes the newest release's. */
 function article(markdown, site, about) {
   const html = marked.parse(markdown.replaceAll('{{version}}', site.releases[0].version), { gfm: true, async: false })
-    .replaceAll('<input disabled="" type="checkbox">', '<input type="checkbox" aria-label="Done">');
+    .replaceAll('<input disabled="" type="checkbox">', '<input type="checkbox" aria-label="Done">')
+    .replace(/<h2>([^<]+)<\/h2>/g, (_, name) => `<h2 id="${name.toLowerCase().replace(/&[^;]+;/g, '').replace(/[^a-z0-9]+/g, '-')}">${name}</h2>`);
   return page({ ...about, main: `<div class="column prose">\n${html}</div>` });
 }
 
