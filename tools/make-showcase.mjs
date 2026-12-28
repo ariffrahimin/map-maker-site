@@ -8,7 +8,7 @@
 import { writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
-const MAPS = ['ashdown-manor', 'sunken-crypt', 'glimmer-cave', 'alder-bridge', 'greywatch-keep', 'millbrook', 'oasis-ruins'];
+const MAPS = ['ashdown-manor', 'sunken-crypt', 'glimmer-cave', 'alder-bridge', 'greywatch-keep', 'millbrook', 'oasis-ruins', 'bog-hut', 'crossing-inn', 'forest-crossroads', 'snowbound-watchtower', 'under-hollow'];
 const out = process.argv[2];
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: 'light' });

@@ -1,0 +1,35 @@
+{
+  "maps": [
+    {"id": "ashdown-manor", "name": "Ashdown Manor", "line": "A furnished manor: great hall, kitchen, study, bedrooms and a forge in the yard.", "width": 30, "height": 22, "kind": "buildings"},
+    {"id": "castle-nightfall", "name": "Castle Nightfall", "line": "The lord's hall, his private rooms, and the crypt under the towers.", "width": 40, "height": 32, "kind": "buildings", "pack": "haunted-valley"},
+    {"id": "sunken-crypt", "name": "The Sunken Crypt", "line": "Old tombs under the hill, with a trapped corridor, side tombs and a burial chamber.", "width": 28, "height": 20, "kind": "deep"},
+    {"id": "millbrook", "name": "Millbrook", "line": "A village on a river: tavern, barn, windmill, cottages and two roofed houses.", "width": 32, "height": 22, "kind": "buildings"},
+    {"id": "glimmer-cave", "name": "The Glimmer Cave", "line": "A winding cave with a stream, a camp on its bank and a side cave full of glowing crystals.", "width": 28, "height": 20, "kind": "deep"},
+    {"id": "alder-bridge", "name": "Alder Bridge", "line": "A road crosses a river by an old stone bridge, with a travellers' camp on the bank.", "width": 28, "height": 20, "kind": "wilds"},
+    {"id": "hollow-chapel", "name": "The Hollow Chapel", "line": "A ruined chapel, its graveyard, and a circle drawn where nobody prays any more.", "width": 36, "height": 30, "kind": "buildings", "pack": "haunted-valley"},
+    {"id": "greywatch-keep", "name": "Greywatch Keep", "line": "A walled keep: battlements, four towers, a gatehouse and a flat-roofed hall.", "width": 32, "height": 22, "kind": "buildings"},
+    {"id": "crossing-inn", "name": "The Crossing Inn", "line": "An inn shown inside, by a river, a forest and a road.", "width": 24, "height": 16, "kind": "buildings"},
+    {"id": "forest-crossroads", "name": "Forest Crossroads", "line": "Two roads cross in thick woods: cover, spilled cargo and a campfire. Good for an ambush.", "width": 28, "height": 20, "kind": "wilds"},
+    {"id": "under-hollow", "name": "The Under-Hollow", "line": "Stone chambers cut into a cave, with passages, torches and a stream.", "width": 26, "height": 16, "kind": "deep"},
+    {"id": "snowbound-watchtower", "name": "Snowbound Watchtower", "line": "A lone tower and a hut in the snow, by a cold stream.", "width": 24, "height": 24, "kind": "wilds"},
+    {"id": "oasis-ruins", "name": "Oasis Ruins", "line": "Broken walls of an old temple beside a desert pool.", "width": 28, "height": 20, "kind": "wilds"},
+    {"id": "bog-hut", "name": "Bog Hut", "line": "A timber hut on a rise of dry ground in a misty bog.", "width": 26, "height": 18, "kind": "wilds"}
+  ],
+  "rooms": [
+    {"id": "tavern-bar", "name": "Tavern bar"},
+    {"id": "bedroom", "name": "Bedroom"},
+    {"id": "kitchen", "name": "Kitchen"},
+    {"id": "study", "name": "Study"},
+    {"id": "guard-post", "name": "Guard post"},
+    {"id": "chapel", "name": "Chapel"},
+    {"id": "crypt", "name": "Crypt"},
+    {"id": "cells", "name": "Prison cells"},
+    {"id": "stable", "name": "Stable"},
+    {"id": "campsite", "name": "Campsite"},
+    {"id": "lords-hall", "name": "Lord's hall", "pack": "haunted-valley"},
+    {"id": "family-crypt", "name": "Family crypt", "pack": "haunted-valley"},
+    {"id": "mad-laboratory", "name": "Mad laboratory", "pack": "haunted-valley"},
+    {"id": "ritual-chamber", "name": "Ritual chamber", "pack": "haunted-valley"},
+    {"id": "seers-parlour", "name": "Seer's parlour", "pack": "haunted-valley"}
+  ]
+}
