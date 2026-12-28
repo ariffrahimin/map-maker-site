@@ -39,6 +39,34 @@ for (const [name, arrange, said] of [
   });
 }
 
+test("the app's version and system are filled in, also for a second report", async ({ page }) => {
+  let sent = '';
+  await page.route('**/api/report', (route) => {
+    sent = route.request().postDataBuffer()!.toString();
+    return route.fulfill({ json: { ok: true } });
+  });
+  await page.goto('/report/?version=0.10.1&system=Mac');
+  const version = page.getByLabel('App version'), system = page.getByLabel('Your system');
+  await expect(version).toHaveValue('0.10.1');
+  await expect(system).toHaveValue('Mac');
+  await page.getByLabel('Tell us about it').fill('The map is upside down');
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await page.getByRole('button', { name: 'Report something else' }).click();
+  expect(sent).toMatch(/name="version"\r\n\r\n0\.10\.1\r\n/);
+  expect(sent).toMatch(/name="system"\r\n\r\nMac\r\n/);
+  await expect(page.getByLabel('Tell us about it')).toHaveValue('');
+  await expect(version).toHaveValue('0.10.1');
+  await expect(system).toHaveValue('Mac');
+});
+
+for (const query of ['', '?version=%3Cb%3E1%3C%2Fb%3E&system=Amiga', '?version=0.10.1.2.3&system=mac', '?version=0.10&system=']) {
+  test(`nothing is filled in from "${query}"`, async ({ page }) => {
+    await page.goto(`/report/${query}`);
+    await expect(page.getByLabel('App version')).toHaveValue('');
+    await expect(page.getByLabel('Your system')).toHaveValue('');
+  });
+}
+
 test('one press sends one report', async ({ page }) => {
   let sent = 0;
   await page.route('**/api/report', async (r) => { sent++; await new Promise((f) => setTimeout(f, 300)); await r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });

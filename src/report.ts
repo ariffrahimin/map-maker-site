@@ -1,9 +1,10 @@
-import { LIMITS, NOT_SENT, TOO_LARGE } from '../tools/site/report.mjs';
+import { LIMITS, NOT_SENT, SYSTEMS, TOO_LARGE } from '../tools/site/report.mjs';
 
 /** Sends the report without leaving the page, so that nothing written is lost when that fails. */
 export function startReport(): void {
   const form = document.querySelector<HTMLFormElement>('form.report');
   if (!form) return;
+  fillIn(form);
   const button = form.querySelector('button')!, wrong = form.querySelector<HTMLElement>('.wrong')!, thanks = document.querySelector<HTMLElement>('.thanks')!;
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -33,6 +34,14 @@ export function startReport(): void {
     form.hidden = false;
     form.querySelector('textarea')!.focus();
   });
+}
+
+/** The app's Help menu names its version and system in the address. As the fields' defaults they are there for a second report too. */
+function fillIn(form: HTMLFormElement): void {
+  const said = new URLSearchParams(location.search), version = said.get('version') ?? '', system = said.get('system') ?? '';
+  if (/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(version)) form.querySelector<HTMLInputElement>('[name=version]')!.defaultValue = version;
+  if (!SYSTEMS.includes(system)) return;
+  for (const option of form.querySelectorAll<HTMLOptionElement>('[name=system] option')) option.defaultSelected = option.value === system;
 }
 
 /** What went wrong, or null when it has arrived. */
