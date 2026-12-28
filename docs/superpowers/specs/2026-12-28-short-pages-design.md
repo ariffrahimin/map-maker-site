@@ -32,6 +32,10 @@ All share one header (Features, Maps, Art packs, For artists, Download) and one 
 change log. On a phone the header is the name, a Menu button and Download. The parchment look, its fonts and colours stay;
 one dark band marks an art pack.
 
+The parchment gets a real surface: paper grain with fibres, soft stains and darker edges round the whole sheet, from two
+small repeating pictures (under 60 KB together) made by a script in `tools/`. The edges lie behind the content. Text and
+links keep a contrast of at least 4.5 on the darkest stain.
+
 | Address | Holds |
 |---|---|
 | `/` | The promise with one map, three reasons, the newest pack, a line for artists and one for the newest release |
