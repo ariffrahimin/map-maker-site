@@ -50,7 +50,7 @@ describe('renderIndex', () => {
 
 it('the list folds away all but the newest eight releases', () => {
   const html = renderIndex(Array.from({ length: 10 }, (_, i) => rel(`0.${i}.0`)));
-  const [open, folded] = html.split('<details');
+  const [open, folded] = html.split('<details class="older">');
   expect(open.match(/release-entry/g)).toHaveLength(8);
   expect(folded).toContain('<summary>Older releases</summary>');
   expect(folded.match(/release-entry/g)).toHaveLength(2);
