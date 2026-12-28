@@ -26,9 +26,9 @@ export class ReleaseError extends Error {
   }
 }
 
-const FETCH_TIMEOUT_MS = 8000;
+export const FETCH_TIMEOUT_MS = 8000;
 const CACHE_MS = 5 * 60 * 1000;
-let cache: { atMs: number; value: ReadyRelease | null } | null = null;
+let cache: { atMs: number; value: GitHubRelease[] } | null = null;
 
 export function resetReleaseCache(): void {
   cache = null;
@@ -43,15 +43,18 @@ function githubHeaders(env: Env, accept: string): Record<string, string> {
   };
 }
 
+export const isOut = (r: GitHubRelease): boolean => !r.draft && !r.prerelease;
+export const versionOf = (r: GitHubRelease): string => r.tag_name.replace(/^v/, '');
+
 export function pickRelease(releases: GitHubRelease[]): ReadyRelease | null {
   for (const release of releases) {
-    if (release.draft || release.prerelease) continue;
+    if (!isOut(release)) continue;
     const mac = release.assets.find((a) => a.name.toLowerCase().endsWith('.dmg'));
     const windows = release.assets.find((a) => /-setup\.exe$/i.test(a.name));
     if (!mac || !windows) continue;
     const pick = ({ id, name, size }: Installer): Installer => ({ id, name, size });
     return {
-      version: release.tag_name.replace(/^v/, ''),
+      version: versionOf(release),
       mac: pick(mac),
       windows: pick(windows),
     };
@@ -59,11 +62,12 @@ export function pickRelease(releases: GitHubRelease[]): ReadyRelease | null {
   return null;
 }
 
-export async function getReadyRelease(
+/** The newest 10 releases, asked for at most every five minutes. */
+export async function listReleases(
   env: Env,
   fetchImpl: typeof fetch = fetch,
   nowMs: number = Date.now(),
-): Promise<ReadyRelease | null> {
+): Promise<GitHubRelease[]> {
   if (cache && nowMs - cache.atMs < CACHE_MS) return cache.value;
 
   let res: Response;
@@ -87,9 +91,12 @@ export async function getReadyRelease(
   if (!Array.isArray(releases)) {
     throw new ReleaseError('GitHub release list had an unexpected shape');
   }
-  const value = pickRelease(releases);
-  cache = { atMs: nowMs, value };
-  return value;
+  cache = { atMs: nowMs, value: releases };
+  return releases;
+}
+
+export async function getReadyRelease(env: Env, fetchImpl: typeof fetch = fetch, nowMs: number = Date.now()): Promise<ReadyRelease | null> {
+  return pickRelease(await listReleases(env, fetchImpl, nowMs));
 }
 
 export async function assetRedirect(

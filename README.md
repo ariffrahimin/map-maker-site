@@ -14,7 +14,7 @@ packs. Anyone can download; there are no accounts or codes.
 | `tools/site/` | The page frame, the pages, and the reader of the content files |
 | `tools/build-site.mjs` | Writes all pages to `public/`, where git ignores them |
 | `src/` | The one script: filters, large maps, versions, old links. Every page works without it |
-| `functions/` | `/api/version`, `/api/download/mac`, `/api/download/windows`, `/api/report`, `/packs/…` |
+| `functions/` | `/api/version`, `/api/download/mac`, `/api/download/windows`, `/api/update`, `/api/report`, `/packs/…` |
 | `docs/drafts/` | Drafts for later that are not on the site |
 
 ## Local development
@@ -62,7 +62,7 @@ makes the site's pictures from the exports. `tools/make-paper.py` makes the parc
    - Resource owner: you; Repository access: **Only select repositories** → `roll20-map-maker`.
    - Permissions: Repository → **Contents: Read-only** (Metadata read-only is added automatically).
    - Expiration: choose a date and note it somewhere. When it expires the downloads say they
-     aren't ready until you make a new token and replace the secret.
+     aren't ready, and the app gets its updates from GitHub alone, until you make a new token and replace the secret.
 4. **Add the secrets and variable.** Pages project → Settings → Variables and Secrets, for
    Production (and Preview, if you use preview deployments):
    - Secret `GITHUB_TOKEN`: the token from step 3.
@@ -78,6 +78,15 @@ Until December 2026 the downloads needed a tester code. The KV binding `TESTERS`
 secret `SESSION_KEY` are left from that: nothing uses them, and they can be removed in the dashboard.
 
 Do not add a `wrangler.toml`: it would override the bindings set in the dashboard.
+
+## Updates for the app
+
+From 0.10.1 the app asks `/api/update` for updates, and GitHub only when that fails. The answer is the newest release's
+`latest.json`, with download addresses at `/api/update/<version>/windows` and `/mac`, which send the app on to GitHub's files.
+
+- A release counts once its `latest.json` has Windows and both kinds of Mac. Until then the one before it is offered.
+- Whatever goes wrong must be answered with an error status. After a 200 that is no update file the app doesn't ask GitHub.
+- When the app's repository is private, GitHub answers only this site's token. Check first that the token is valid and covers it.
 
 ## Art packs
 
