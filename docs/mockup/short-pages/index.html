@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map Maker website mockup</title>
+<meta name="claude:search" content="A clickable mockup of the reworked Map Maker website, a battle-map painter for Roll20. Short pages replace one long page: home, features, a map gallery with filters, an art pack library with a page per pack and a download page. Parchment look with old-style lettering.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<p class="mock">Mockup to click through. The downloads don't work here.</p>
+<header class="top">
+<a class="brand" href="#home">Map Maker</a>
+<button id="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+<nav id="links" aria-label="Main">
+<a href="#features">Features</a><a href="#maps">Maps</a><a href="#packs">Art packs</a>
+</nav>
+<a class="btn small" href="#download">Download</a>
+</header>
+
+<main>
+<section class="view" id="v-home" data-title="Home">
+<div class="hero">
+<div>
+<h1>Paint the battle map. Drop it into Roll20.</h1>
+<p class="lede">Raise houses, dig caves, light the torches. One file carries the grid, walls, doors and lights into your game.</p>
+<p class="cta"><a class="btn" href="#download">Download free</a> <a class="quiet" href="#maps">See the maps</a></p>
+<p class="note">For Mac and Windows. Early access.</p>
+</div>
+<figure class="plate"><img src="img/ashdown-manor.webp" width="1200" height="880" alt="Ashdown Manor seen from above: a great hall, bedrooms, a study, a kitchen and a forge"></figure>
+</div>
+<div class="three">
+<article><img src="img/crop-tavern-bar.webp" alt="A furnished tavern bar seen from above"><h2>Build it in minutes</h2><p>Drag out a room and its walls go up. Start from twelve finished maps and ten furnished rooms, or a blank page.</p></article>
+<article><img src="img/glimmer-cave-s.webp" alt="A winding cave with a stream and glowing crystals"><h2>Make any place</h2><p>Villages, keeps, caves, crypts, roads and rivers, with 89 pieces to furnish them.</p></article>
+<article><img src="img/editor.webp" alt="The Map Maker editor with a lit manor open"><h2>Play it tonight</h2><p>Walls block sight, doors open and torches glow in Roll20. You don't draw a line twice.</p></article>
+</div>
+<div class="night"><div class="wide">
+<div><p class="kick">New art pack</p><h2>Haunted Valley</h2><p>A hundred pieces for graveyards, crypts, a dark castle and a dead forest. Two finished maps and five rooms come with it.</p><p class="cta"><a class="btn" href="#haunted-valley">See the pack</a> <a class="quiet" href="#packs">All art packs</a></p></div>
+<img src="img/castle-nightfall.webp" alt="Castle Nightfall: a moated castle with a throne hall, a crypt and a laboratory">
+</div></div>
+<div class="wide lastrow">
+<div><h2>What's new</h2><p>Version 0.10.0 brought art packs. <a href="#download">See the last releases</a></p></div>
+<div><h2>Coming soon</h2><p>More art packs: jungle tombs, the frozen north and a grand city. <a href="#packs">See the art packs</a></p></div>
+</div>
+</section>
+
+<section class="view" id="v-features" data-title="Features" hidden>
+<div class="wide head"><h1>What you can do with it</h1><p class="lede">Six crafts, one desk.</p></div>
+<div class="wide"><figure class="plate flat"><img src="img/editor.webp" alt="The editor: tools and the library on the left, the map in the middle, layers and settings on the right"><figcaption>Tools and art on the left, your map in the middle, layers and settings on the right.</figcaption></figure></div>
+<div class="wide six">
+<article><img src="img/forest-crossroads-s.webp" alt="Two dirt roads crossing in a thick wood"><h2>The land</h2><p>Twelve grounds to paint with. Scatter a wood, then cut a road and a river through it.</p></article>
+<article><img src="img/greywatch-keep-s.webp" alt="A walled keep with four towers"><h2>The house</h2><p>Four kinds of wall and four kinds of roof. Drag a wall and the room grows with it.</p></article>
+<article><img src="img/sunken-crypt-s.webp" alt="A crypt with side tombs and a trapped corridor"><h2>The deep</h2><p>Dig caves with a brush. Pillars and rock block sight without extra work.</p></article>
+<article><img src="img/crossing-inn-s.webp" alt="An inn seen inside, beside a river"><h2>The furnishing</h2><p>89 pieces with torches, candles and moonlight. Bring your own art too.</p></article>
+<article><img src="img/crop-kitchen.webp" alt="A furnished kitchen"><h2>The repeating</h2><p>Save a room you furnished and set it down on any map with one click.</p></article>
+<article><img src="img/alder-bridge-s.webp" alt="A stone bridge over a river"><h2>The sending</h2><p>One Universal VTT file with picture, grid, walls, doors, windows and lights.</p></article>
+</div>
+<p class="wide center"><a class="btn" href="#download">Download free</a></p>
+</section>
+
+<section class="view" id="v-maps" data-title="Maps" hidden>
+<div class="wide head"><h1>Maps and rooms</h1><p class="lede">Every one opens in the app, ready to change.</p></div>
+<div class="wide chips" id="mapchips" role="group" aria-label="Show"></div>
+<div class="wide grid" id="mapgrid"></div>
+</section>
+
+<section class="view" id="v-packs" data-title="Art packs" hidden>
+<div class="wide head"><h1>Art packs</h1><p class="lede">Download only the settings you play. They go straight into your library in the app.</p></div>
+<div class="wide">
+<a class="packcard" href="#haunted-valley"><img src="img/hollow-chapel.webp" alt="The Hollow Chapel: a ruined chapel in a graveyard"><div><p class="kick">Gothic horror</p><h2>Haunted Valley</h2><p>Graveyards, a dark castle, crypts and a dead forest.</p><p class="facts"><b>100</b> pieces <b>2</b> maps <b>5</b> rooms</p><p class="price">Free</p></div></a>
+<h2 class="sub">Coming soon</h2>
+<div class="later"><div><h3>Jungle tombs</h3><p>Overgrown temples, traps and idols.</p></div><div><h3>Frozen north</h3><p>Ice caves, longhouses and wrecked ships.</p></div><div><h3>Grand city</h3><p>Harbours, sewers, markets and rooftops.</p></div></div>
+</div>
+</section>
+
+<section class="view" id="v-haunted-valley" data-title="Haunted Valley" hidden>
+<div class="night packhead"><div class="wide">
+<div><p class="crumb"><a href="#packs">Art packs</a></p><h1>Haunted Valley</h1><p>Graveyards, a dark castle, crypts and a dead forest, made to match the art you already have.</p><p class="facts"><b>100</b> pieces <b>2</b> maps <b>5</b> rooms</p><p class="price">Free <span>12.9 MB, needs Map Maker 0.10.0 or newer</span></p></div>
+<img src="img/castle-nightfall.webp" alt="Castle Nightfall seen from above">
+</div></div>
+<div class="wide"><p class="how"><b>To get it:</b> open Map Maker, press <b>Art packs…</b> at the bottom of the Library, then <b>Download</b>. <a href="#download">Don't have the app yet?</a></p>
+<div class="chips" id="packchips" role="group" aria-label="Show"></div><div id="packbody"></div>
+</div>
+</section>
+
+
+<section class="view" id="v-download" data-title="Download" hidden>
+<div class="wide head"><h1>Download Map Maker</h1><p class="lede">Free. No account, no code.</p></div>
+<div class="wide get">
+<div class="card"><h2>Windows</h2><p class="note">Windows 10 or 11</p><a class="btn" href="#download">Download for Windows</a>
+<details><summary>Windows shows a warning</summary><p>We haven't paid for Microsoft's certificate yet. Press <b>More info</b>, then <b>Run anyway</b>. You only do this once.</p></details></div>
+<div class="card"><h2>Mac</h2><p class="note">macOS 11 or later</p><a class="btn" href="#download">Download for Mac</a>
+<details><summary>Mac says it can't check the app</summary><p>We haven't paid for Apple's certificate yet. Open <b>System Settings</b>, then <b>Privacy &amp; Security</b>, scroll down and press <b>Open Anyway</b>.</p></details></div>
+</div>
+<p class="wide center note">Version 0.10.0. The app tells you when a new version is ready.</p>
+<div class="wide rel"><h2 class="sub">Last releases</h2>
+<div class="later"><div><p class="note">0.10.0, 27 December 2026</p><h3>Haunted Valley</h3><p>Download art packs from inside the app.</p></div><div><p class="note">0.9.0, 27 December 2026</p><h3>Saved rooms</h3><p>Save a room once and set it down on any map.</p></div><div><p class="note">0.8.1, 27 December 2026</p><h3>Tidier panels</h3><p>The Library finds things by other words.</p></div></div></div>
+</section>
+</main>
+
+<footer class="foot"><div class="wide">
+<div><b class="brand">Map Maker</b><p>A battle-map painter in early access. Not affiliated with Roll20.</p></div>
+<nav aria-label="More"><a href="#features">Features</a><a href="#maps">Maps</a><a href="#packs">Art packs</a><a href="#download">Download</a><a href="#download">Guide</a><a href="#download">Change log</a></nav>
+</div></footer>
+
+<dialog id="big"><button id="bx" type="button">Close</button><img id="bi" alt=""><div class="bcap"><button id="bp" type="button" aria-label="Previous map">‹</button><div><h2 id="bn"></h2><p id="bb"></p></div><button id="bq" type="button" aria-label="Next map">›</button></div></dialog>
+<script src="data.js"></script>
+<script src="mock.js"></script>
+</body>
+</html>
