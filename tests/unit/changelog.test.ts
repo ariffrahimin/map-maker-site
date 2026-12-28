@@ -1,6 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error plain JS build tool
 import { parseRelease, renderIndex, renderLatest, renderRelease, sortReleases } from '../../tools/changelog.mjs';
 
 const file = (over: Record<string, string> = {}, body = '## New\n\n- A thing.') => {
@@ -47,6 +46,15 @@ describe('renderIndex', () => {
     expect(html).toContain('Fish &amp; &lt;chips&gt;');
     expect(html).not.toContain('<chips>');
   });
+});
+
+it('the list folds away all but the newest eight releases', () => {
+  const html = renderIndex(Array.from({ length: 10 }, (_, i) => rel(`0.${i}.0`)));
+  const [open, folded] = html.split('<details');
+  expect(open.match(/release-entry/g)).toHaveLength(8);
+  expect(folded).toContain('<summary>Older releases</summary>');
+  expect(folded.match(/release-entry/g)).toHaveLength(2);
+  expect(renderIndex([rel('0.1.0')])).not.toContain('Older releases');
 });
 
 describe('renderRelease', () => {

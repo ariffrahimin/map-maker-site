@@ -9,6 +9,7 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "resolveJsonModule": true,
+    "allowJs": true,
     "types": ["@cloudflare/workers-types", "node"]
   },
   "include": ["functions", "src", "tests", "tools"]

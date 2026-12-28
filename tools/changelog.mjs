@@ -2,11 +2,10 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Marked } from 'marked';
+import { escapeHtml, page } from './site/layout.mjs';
 
 const FIELDS = ['title', 'date', 'summary'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
-const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** One release from its file. Throws, naming the file, when something is missing or malformed. */
 export function parseRelease(fileName, text) {
@@ -39,7 +38,7 @@ export function sortReleases(releases) {
 
 const markdown = new Marked({ gfm: true, async: false }, {
   renderer: {
-    // A picture on its own line becomes a plate, as on the landing page; its title is the caption.
+    // A picture on its own line becomes a plate, its title is the caption.
     paragraph({ tokens }) {
       if (tokens.length !== 1 || tokens[0].type !== 'image') return false;
       const { href, title, text } = tokens[0];
@@ -54,71 +53,38 @@ function time(date) {
   return `<time datetime="${date}">${d} ${MONTHS[m - 1]} ${y}</time>`;
 }
 
-function page({ title, description, main }) {
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(title)}</title>
-<meta name="description" content="${escapeHtml(description)}">
-<meta property="og:type" content="website">
-<meta property="og:title" content="${escapeHtml(title)}">
-<meta property="og:description" content="${escapeHtml(description)}">
-<meta property="og:image" content="/og.jpg">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/site.css">
-</head>
-<body>
-<div class="page">
+const SHOWN = 8;
 
-<nav class="nav">
-<a href="/" class="brand">Map Maker</a>
-<div class="nav-links">
-<a href="/changelog/">Change Log</a>
-<a href="/#gate">Tester Gate</a>
-</div>
-</nav>
-
-<main class="changelog">
-${main}
-</main>
-
-<footer class="footer">
-<span>Map Maker, a battle-map painter in early testing.</span>
-<span>Not affiliated with Roll20.</span>
-</footer>
-</div>
-</body>
-</html>
-`;
-}
-
-/** The list of every release. */
+/** The list of every release, the older ones folded away. */
 export function renderIndex(releases) {
   const entries = sortReleases(releases).map((r) => `<article class="release-entry">
 <p class="release-meta"><span class="release-version">${r.version}</span> · ${time(r.date)}</p>
 <h2><a href="/changelog/${r.version}/">${escapeHtml(r.title)}</a></h2>
 <p>${escapeHtml(r.summary)}</p>
 </article>`);
+  const older = entries.slice(SHOWN);
   return page({
     title: 'Change log - Map Maker',
     description: 'What each release of Map Maker added, changed and fixed.',
-    main: `<header class="changelog-head">
-<h1>The Change Log</h1>
+    path: '/changelog/',
+    main: `<div class="column">
+<header class="changelog-head">
+<h1>Change log</h1>
 <p class="lede">What each release added, changed and fixed, newest first.</p>
 </header>
-${entries.join('\n')}`,
+${entries.slice(0, SHOWN).join('\n')}
+${older.length ? `<details class="older"><summary>Older releases</summary>\n${older.join('\n')}\n</details>` : ''}
+</div>`,
   });
 }
 
-/** The newest `count` releases, for the landing page. */
+/** The newest `count` releases, for the download page. */
 export function renderLatest(releases, count) {
-  return sortReleases(releases).slice(0, count).map((r) => `<article class="latest-entry">
-<p class="release-meta"><span class="release-version">${r.version}</span> · ${time(r.date)}</p>
+  return sortReleases(releases).slice(0, count).map((r) => `<div>
+<p class="note">${r.version}, ${time(r.date)}</p>
 <h3><a href="/changelog/${r.version}/">${escapeHtml(r.title)}</a></h3>
 <p>${escapeHtml(r.summary)}</p>
-</article>`).join('\n');
+</div>`).join('\n');
 }
 
 /** One release's own page, with links to its neighbours in `releases`. */
@@ -129,16 +95,19 @@ export function renderRelease(release, releases) {
   return page({
     title: `${release.version}: ${release.title} - Map Maker`,
     description: release.summary,
-    main: `<header class="changelog-head">
+    path: `/changelog/${release.version}/`,
+    main: `<div class="column">
+<header class="changelog-head">
 <p class="release-meta">${time(release.date)}</p>
 <h1>${release.version}: ${escapeHtml(release.title)}</h1>
 </header>
-<div class="release-notes">
+<div class="prose">
 ${markdown.parse(release.body)}</div>
 <nav class="release-nav" aria-label="Other releases">
 ${link(sorted[i + 1], 'prev', 'Older:')}
 <a href="/changelog/">All releases</a>
 ${link(sorted[i - 1], 'next', 'Newer:')}
-</nav>`,
+</nav>
+</div>`,
   });
 }
