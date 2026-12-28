@@ -145,6 +145,7 @@ dialog::backdrop{background:#120e0dcc}
 dialog>img{width:100%;height:min(70dvh,760px);object-fit:contain;background:var(--frame)}
 dialog button{min-width:48px;min-height:44px;padding:0 14px;background:none;border:1px solid var(--line);color:var(--ink);font:inherit;cursor:pointer}
 dialog button:hover{border-color:var(--ink)}
+.caption button{font-size:28px;line-height:1}
 dialog>button{display:block;margin:0 0 8px auto}
 .caption{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;margin-top:12px;text-align:center}.caption p{margin:2px 0 0}
 
@@ -179,7 +180,7 @@ body::after{box-shadow:inset 0 0 60px #6b431a4d,inset 0 0 14px #5a371433}
 .later{grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:44px}
 .pieces{grid-template-columns:repeat(3,minmax(0,1fr))}
 .price span{display:block;margin:4px 0 0}
-.caption{gap:8px}
+.caption{gap:8px}dialog>img{height:auto;aspect-ratio:5/4}
 .prose h2{margin-top:30px;font-size:29px}
 .release-nav{grid-template-columns:1fr}.release-nav a[rel=next]{justify-self:start}.release-nav span{display:none}
 }

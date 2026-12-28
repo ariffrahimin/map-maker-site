@@ -87,6 +87,15 @@ describe('the maps page', () => {
   });
 });
 
+it('says nothing of packs to come when there are none', () => {
+  for (const html of [renderHome({ ...site, soon: [] }), renderPackList({ ...site, soon: [] })]) expect(html).not.toMatch(/coming soon|undefined/i);
+});
+it('counts one map as one', () => {
+  const one = { ...site.packs[0], maps: site.packs[0].maps.slice(0, 1), rooms: [] };
+  expect(text(renderPack(one, site))).toContain('100 pieces 1 map Free');
+  expect(text(renderHome({ ...site, packs: [one] }))).toContain('One finished map comes with it.');
+});
+
 describe('the art packs', () => {
   const [pack] = site.packs, html = renderPack(pack, site);
   it('the library has a card for each pack and the coming ones', () => {

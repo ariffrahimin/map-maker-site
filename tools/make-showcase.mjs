@@ -1,10 +1,9 @@
-// Makes the landing page's pictures from Map Maker itself: finished maps that come with the app, exported at
+// Makes the site's pictures from Map Maker itself: finished maps that come with the app, exported at
 // 70 px per square (<id>.png), and the editor with Ashdown Manor open (editor.png, 1440 x 900 at twice the detail).
 // Run from a checkout of roll20-map-maker (it uses that repo's Playwright), with its test preview running:
 //   npx vite build --mode test && npx vite preview --mode test --port 4173 &
 //   cp <this file> tools/_showcase.mjs && node tools/_showcase.mjs <out dir> && rm tools/_showcase.mjs
-// The site's images are those PNGs as WebP: the manor 1680 px wide and the other maps 1200 at quality 82, the
-// editor 1920 at 84. public/og.jpg is the top of the manor, 1200 x 630.
+// tools/make-pictures.py makes the site's WebP pictures from these PNGs. public/og.jpg is the top of the manor, 1200 x 630.
 import { writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 

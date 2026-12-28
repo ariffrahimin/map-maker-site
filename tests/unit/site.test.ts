@@ -1,0 +1,23 @@
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import { allPages } from '../../tools/site/pages.mjs';
+
+const pages: Record<string, string> = allPages('.');
+const css = readFileSync('public/site.css', 'utf8');
+
+it('every picture in public/img is used, and every picture used is there', () => {
+  const files = readdirSync('public/img', { recursive: true, encoding: 'utf8' }).filter((f) => /\.\w+$/.test(f)).map((f) => `/img/${f.replaceAll('\\', '/')}`);
+  const used = new Set([...Object.values(pages), css].flatMap((t) => t.match(/\/img\/[\w./-]+\.\w+/g) ?? []));
+  expect(files.filter((f) => !used.has(f))).toEqual([]);
+  expect([...used].filter((f) => !existsSync(`public${f}`))).toEqual([]);
+});
+
+const shown = Object.keys(pages).filter((f) => !f.startsWith('changelog/') && f !== 'guide/testing/index.html');
+it.each(shown)('%s mentions no artists, AI, selling or tester code', (file) => {
+  const text = pages[file].replace(/<[^>]+>/g, ' ');
+  expect(text).not.toMatch(/\b(artists?|AI|sell|sale|buy|price|paid plan|tester code|Coming later)\b/i);
+  expect(text).not.toMatch(/hand-?\s?(painted|drawn)/i);
+});
+it('no page at all calls the art hand-painted', () => {
+  for (const [file, html] of Object.entries(pages)) expect(html, file).not.toMatch(/hand-?\s?(painted|drawn)/i);
+});

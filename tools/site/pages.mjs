@@ -23,7 +23,14 @@ function mapPicture(m, { small = false, lazy = true, alt = `${m.name} seen from 
   const w = small ? 640 : 1200;
   return `<img src="/img/maps/${m.id}${small ? '-s' : ''}.webp" width="${w}" height="${Math.round((w * m.height) / m.width)}"${lazy ? ' loading="lazy"' : ''} alt="${e(alt)}">`;
 }
-const facts = (p) => `<p class="facts"><b>${p.count}</b> pieces <b>${p.maps.length}</b> maps <b>${p.rooms.length}</b> rooms</p>`;
+/** What a pack holds, without what it hasn't: [100, 'pieces'], [2, 'maps'], [5, 'rooms']. */
+const holds = (p) => [[p.count, 'piece'], [p.maps.length, 'map'], [p.rooms.length, 'room']].filter(([n]) => n).map(([n, what]) => [n, n === 1 ? what : `${what}s`]);
+const facts = (p) => `<p class="facts">${holds(p).map(([n, what]) => `<b>${n}</b> ${what}`).join(' ')}</p>`;
+/** "Two finished maps and five rooms come with it." */
+function extras(p) {
+  const rest = holds(p).slice(1).map(([n, what]) => `${word(n)} ${what.replace(/^map/, 'finished map')}`);
+  return rest.length ? `${capital(list(rest))} ${p.maps.length + p.rooms.length === 1 ? 'comes' : 'come'} with it.` : '';
+}
 const latest = (site) => `<div class="later">\n${renderLatest(site.releases, 3)}\n</div>`;
 
 export function renderHome(site) {
@@ -48,12 +55,12 @@ export function renderHome(site) {
 <article><img src="/img/editor.webp" width="1600" height="1000" loading="lazy" alt="The Map Maker editor with a lit manor open"><h2>Play it tonight</h2><p>Walls block sight, doors open and torches glow in Roll20. You don't draw a line twice.</p></article>
 </div>
 <div class="night"><div class="wide">
-<div><p class="kick">New art pack</p><h2>${e(pack.name)}</h2><p>${e(pack.about)} ${capital(word(pack.maps.length))} finished maps and ${word(pack.rooms.length)} rooms come with it.</p><p class="cta"><a class="btn" href="/art-packs/${pack.id}/">See the pack</a> <a class="quiet" href="/art-packs/">All art packs</a></p></div>
+<div><p class="kick">New art pack</p><h2>${e(pack.name)}</h2><p>${e(pack.about)} ${extras(pack)}</p><p class="cta"><a class="btn" href="/art-packs/${pack.id}/">See the pack</a> <a class="quiet" href="/art-packs/">All art packs</a></p></div>
 ${mapPicture(pack.banner)}
 </div></div>
 <div class="wide lastrow">
 <div><h2>What's new</h2><p>Version ${newest.version}: ${e(newest.title)}. <a href="/changelog/${newest.version}/">Read what changed</a></p></div>
-<div><h2>Coming soon</h2><p>More art packs: ${e(list(site.soon.map((s) => s.name)))}. <a href="/art-packs/">See the art packs</a></p></div>
+${site.soon.length ? `<div><h2>Coming soon</h2><p>More art packs: ${e(list(site.soon.map((s) => s.name)))}. <a href="/art-packs/">See the art packs</a></p></div>` : ''}
 </div>`,
   });
 }
@@ -121,10 +128,10 @@ export function renderPackList(site) {
     main: `<div class="wide head"><h1>Art packs</h1><p class="lede">Download only the settings you play. They go straight into your library in the app.</p></div>
 <div class="wide">
 ${site.packs.map(card).join('\n')}
-<h2 class="sub">Coming soon</h2>
+${site.soon.length ? `<h2 class="sub">Coming soon</h2>
 <div class="later">
 ${site.soon.map((s) => `<div><h3>${e(s.name)}</h3><p>${e(s.line)}</p></div>`).join('\n')}
-</div>
+</div>` : ''}
 </div>`,
   });
 }
@@ -137,7 +144,7 @@ export function renderPack(p, site) {
   ];
   return page({
     title: `${p.name} - Map Maker art pack`,
-    description: `${p.about} ${p.count} pieces, ${p.maps.length} finished maps and ${p.rooms.length} furnished rooms for Map Maker.`,
+    description: `${p.about} ${extras(p)} Free, for Map Maker.`,
     path: `/art-packs/${p.id}/`,
     picture: `/img/maps/${p.banner.id}.webp`,
     main: `<div class="night"><div class="wide">

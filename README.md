@@ -1,11 +1,21 @@
 # Map Maker site
 
-The landing page for Map Maker, a battle-map painter in early testing. It is a parchment-styled
-static page (Vite) plus Cloudflare Pages Functions that guard the downloads. The Mac and Windows
-installers come from the GitHub releases of the app repo (`ariffrahimin/roll20-map-maker`).
-A tester who enters a valid personal code gets a session cookie, and the site then redirects their
-download to GitHub's short-lived signed address. The app repo is public, so its releases page also offers
-the installers to anyone who finds it: the code gates this site, not the files.
+The website of Map Maker, a battle-map painter in early access: https://map-maker-site.pages.dev. Its pages are plain
+HTML, written by Node scripts from the files in `content/`, on a paper background. Cloudflare Pages Functions do the
+rest: they send a download to the newest release of the app repo (`ariffrahimin/roll20-map-maker`), and hand out the art
+packs. Anyone can download; there are no accounts or codes.
+
+| Where | What |
+|---|---|
+| `content/maps.json` | The finished maps and furnished rooms, for `/maps/` |
+| `content/art-packs/` | A file for each art pack, and `later.json` for the ones coming soon |
+| `content/changelog/` | A file for each release |
+| `content/guide.md`, `content/testing.md` | `/guide/`, and the testers' checklist at `/guide/testing/` |
+| `tools/site/` | The page frame, the pages, and the reader of the content files |
+| `tools/build-site.mjs` | Writes all pages to `public/`, where git ignores them |
+| `src/` | The one script: filters, large maps, versions, old links. Every page works without it |
+| `functions/` | `/api/version`, `/api/download/mac`, `/api/download/windows`, `/packs/…` |
+| `docs/drafts/` | Drafts for later that are not on the site |
 
 ## Local development
 
@@ -13,23 +23,24 @@ Needs Node 22.
 
 ```sh
 npm install
-npm run dev          # Vite dev server (the page only; the /api functions do not run here)
+npm run dev          # the pages, without the functions; start it again after changing content/ or tools/
 npm test             # unit tests (vitest)
 npm run typecheck
-npm run build        # builds dist/ (first generates functions/_lib/guide-html.ts from content/tester-guide.md)
+npm run build        # writes the pages and builds dist/
 npm run test:e2e     # Playwright; first run: npx playwright install chromium
 ```
 
-To try the functions locally too, build and run Wrangler as a one-off (it is not a dependency):
+To try the functions too, build and run Wrangler as a one-off (it is not a dependency):
 
 ```sh
 npm run build
-npx wrangler pages dev dist --kv TESTERS --r2 PACKS \
-  --binding SESSION_KEY=local-test-key APP_REPO=ariffrahimin/roll20-map-maker GITHUB_TOKEN=invalid
+npx wrangler pages dev dist --r2 PACKS --binding APP_REPO=ariffrahimin/roll20-map-maker GITHUB_TOKEN=invalid
 ```
 
-With an invalid token the gate unlocks but shows "The downloads aren't ready yet". Local KV lives in
-`.wrangler/` (git-ignored).
+With an invalid token a download answers "The downloads aren't ready right now".
+
+A map is added in `content/maps.json`; `tools/make-showcase.mjs` exports the app's own maps and `tools/make-pictures.py`
+makes the site's pictures from the exports. `tools/make-paper.py` makes the parchment.
 
 ## One-time Cloudflare setup
 
@@ -44,59 +55,28 @@ With an invalid token the gate unlocks but shows "The downloads aren't ready yet
      honours `.node-version`.
 
    The site address starts as `<project>.pages.dev`. A custom domain is optional and can come later.
-2. **Create the KV namespace.** Go to the **Workers KV** page → **Create instance** → name it
-   `map-maker-testers` → Create. Then open the Pages project → **Settings → Bindings → Add → KV
-   namespace**, variable name `TESTERS`, namespace `map-maker-testers`, for both Production and
-   Preview. Redeploy afterwards.
-   In the same place add **R2 bucket**, variable name `PACKS`, bucket `map-maker-packs`; see Art packs.
+2. **Bind the art packs.** Pages project → **Settings → Bindings → Add → R2 bucket**, variable name `PACKS`, bucket
+   `map-maker-packs`, for both Production and Preview. Redeploy afterwards. See Art packs.
 3. **Make the GitHub token.** GitHub → Settings → Developer settings → Personal access tokens →
    Fine-grained tokens → Generate new token:
    - Resource owner: you; Repository access: **Only select repositories** → `roll20-map-maker`.
    - Permissions: Repository → **Contents: Read-only** (Metadata read-only is added automatically).
-   - Expiration: choose a date and note it somewhere. When it expires the downloads show "not ready"
-     until you make a new token and replace the secret.
+   - Expiration: choose a date and note it somewhere. When it expires the downloads say they
+     aren't ready until you make a new token and replace the secret.
 4. **Add the secrets and variable.** Pages project → Settings → Variables and Secrets, for
    Production (and Preview, if you use preview deployments):
    - Secret `GITHUB_TOKEN`: the token from step 3.
-   - Secret `SESSION_KEY`: any long random string. Make one with `openssl rand -base64 48`.
-     Changing it later signs every tester out.
    - Variable `APP_REPO`: `ariffrahimin/roll20-map-maker`.
 
    Redeploy (Deployments → Retry deployment, or push a commit) so the bindings take effect.
 5. **Publish the first release** (`v0.1.0`) in the app repo; see Releasing below.
-6. **Make codes and invite testers**; see Managing testers.
-7. **Check the live site.** Do one real unlock with a code, download each installer once (this
-   confirms the GitHub redirect works on Cloudflare), open `/guide`, and press Seal it again.
+6. **Check the live site.** Download each installer once (this confirms the GitHub redirect works on Cloudflare), and
+   open an art pack's page.
+
+Until December 2026 the downloads needed a tester code. The KV binding `TESTERS`, its namespace `map-maker-testers` and the
+secret `SESSION_KEY` are left from that: nothing uses them, and they can be removed in the dashboard.
 
 Do not add a `wrangler.toml`: it would override the bindings set in the dashboard.
-
-## Managing testers
-
-Make codes (default 5, or pass a count):
-
-```sh
-npm run make-codes -- 5
-```
-
-Each looks like `EMBER-WYVERN-4821`. Codes are matched ignoring case, spaces and dashes, so testers
-can type `ember wyvern 4821`.
-
-Adding a tester: **Workers KV** page → `map-maker-testers` → add an entry. Key `code:EMBER-WYVERN-4821`,
-value the friend's name (plain text; it is shown in their welcome line). Then send them the site
-address and their code.
-
-Revoking: delete that `code:` entry. Workers KV is eventually consistent, so a deleted code can keep
-working for up to about a minute. After that the tester's open page gets the 401 page, never a file,
-even if they already have a session cookie.
-
-Usage counters are best-effort. The free plan allows 1,000 KV writes a day; once that is spent,
-downloads still work but usage is not recorded, and wrong codes are no longer counted toward the
-lockout until the allowance resets.
-
-Seeing usage: open the `use:<CODE>` key, for example `use:EMBER-WYVERN-4821`. Its value is JSON:
-`{"first": "<iso time>", "last": "<iso time>", "downloads": 3}`. `fail:<ip>` keys hold the wrong-code
-counter for an address (`{"count": n, "until": epochSeconds}`); ten wrong codes from one address
-within ten minutes lock it out for the rest of that window. Delete a `fail:` key to lift a lockout early.
 
 ## Art packs
 
@@ -109,8 +89,18 @@ To put a pack online (how one is made is in the app repository's `docs/packs.md`
    `packs.json` last, because the app offers a pack as soon as the list names it.
 2. `node tools/check-packs.mjs` downloads everything the list names and compares sizes and checksums.
 
-Nothing has to be merged or deployed. A new version has a new file name; leave the previous zip there for a week.
+The app needs nothing merged or deployed for that. A new version has a new file name; leave the previous zip there for a week.
 Each download counts towards the account's 100,000 free function requests a day, which all its projects share.
+
+To show a pack in the library on the site (`/art-packs/`):
+
+1. Write `content/art-packs/<id>.json`, like `haunted-valley.json`: its name, words, size, the app version it needs, the
+   maps for its two pictures, and its groups of pieces. The newest `date` is the one the front page shows.
+2. Add its maps and rooms to `content/maps.json` with `"pack": "<id>"`, and take its line out of
+   `content/art-packs/later.json`, which lists the packs that are coming soon.
+3. Make the pictures: `python3 tools/make-pictures.py <app checkout> <folder of exports>`; see the notes in that file.
+
+The build stops and names the file when a picture or a field is missing. Merge it once the pack can be downloaded.
 
 ## Releasing a new app version
 
@@ -123,28 +113,18 @@ The app repo's build workflow runs when a release is published and attaches the 
 3. The workflow builds both installers (about 20 minutes) and attaches the `.dmg` and the
    `-setup.exe` to that release.
 4. The site offers a release only once it has both installers. Until then it keeps serving the
-   previous complete release (or "not ready" if there is none). Release lookups are cached for up to
-   5 minutes, so the new version appears within about 5 minutes of the second installer landing. The
-   page and the guide show the version from the release tag.
+   previous complete release (or says the downloads aren't ready if there is none). Release lookups are
+   cached for up to 5 minutes, so the new version appears within about 5 minutes of the second
+   installer landing. The download page shows the version and sizes that are really there.
 5. Add the release to the change log: `content/changelog/X.Y.Z.md`, with `title`, `date`
    (YYYY-MM-DD) and `summary` between `---` lines, then the notes under **New**, **Changed** and
    **Fixed**. Merge it to `main` once the release is out. A picture on its own line,
-   `![what it shows](/img/name.webp "Caption")`, is framed like the plates on the landing page.
-   The landing page's "Lately Added" shows the three newest releases from these files by itself.
-6. When a release changes what the app can do, read through `index.html` and `content/tester-guide.md`
-   too: their words and counts are written by hand. `tools/make-showcase.mjs` makes the pictures again.
+   `![what it shows](/img/name.webp "Caption")`, is framed as a plate. The front page, the download page and
+   the testers' checklist name the newest release from these files by themselves.
+6. When a release changes what the app can do, read through `tools/site/pages.mjs` (home, features and the
+   `APP` numbers at its top), `content/guide.md` and `content/testing.md`: their words are written by hand.
 
 Draft and pre-release entries are ignored. `workflow_dispatch` runs of the build only produce
-workflow artifacts and are never offered to testers.
-
-## What testers see
-
-A parchment page with a "Break the seal" box. Typing a valid code shows "Welcome, <name>" with
-Download for Mac and Download for Windows buttons (sizes shown) and a link to the tester guide
-(`/guide`, also code-protected). "Seal it again" signs out. A wrong code shows "That code isn't
-known here. Check it and try again."; too many wrong tries shows "Too many tries. Wait ten minutes
-and try again."; if the installers are not available the page says "The downloads aren't ready yet.
-Please try again later." Without a code they are told to ask the game master who invited them.
-The session cookie lasts 30 days.
+workflow artifacts and are never offered.
 
 Map Maker is not affiliated with Roll20.
