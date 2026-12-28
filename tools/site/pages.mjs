@@ -1,0 +1,140 @@
+// The site's pages, from what content/ holds. Every render function gives a whole page as text.
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { marked } from 'marked';
+import { readReleases, renderIndex, renderLatest, renderRelease, sortReleases } from '../changelog.mjs';
+import { readMaps, readPacks } from './content.mjs';
+import { escapeHtml as e, page } from './layout.mjs';
+
+/** What comes with the app besides maps and rooms. Change these by hand when a release adds art. */
+const APP = { pieces: 89, grounds: 12 };
+
+/** Everything the pages show: the releases, newest first, the maps, the rooms, and the packs, newest first. */
+export const readSite = (root) => ({ releases: sortReleases(readReleases(resolve(root, 'content/changelog'))), ...readMaps(root), ...readPacks(root) });
+
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+const word = (n) => WORDS[n] ?? String(n);
+const capital = (s) => s[0].toUpperCase() + s.slice(1);
+const list = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]);
+const own = (things) => things.filter((t) => !t.pack);
+
+/** A map's picture; the small one is made for cards, the large one for half a page or more. */
+function mapPicture(m, { small = false, lazy = true, alt = `${m.name} seen from above. ${m.line}` } = {}) {
+  const w = small ? 640 : 1200;
+  return `<img src="/img/maps/${m.id}${small ? '-s' : ''}.webp" width="${w}" height="${Math.round((w * m.height) / m.width)}"${lazy ? ' loading="lazy"' : ''} alt="${e(alt)}">`;
+}
+const facts = (p) => `<p class="facts"><b>${p.count}</b> pieces <b>${p.maps.length}</b> maps <b>${p.rooms.length}</b> rooms</p>`;
+const latest = (site) => `<div class="later">\n${renderLatest(site.releases, 3)}\n</div>`;
+
+export function renderHome(site) {
+  const [newest] = site.releases, [pack] = site.packs;
+  const map = (id) => site.maps.find((m) => m.id === id);
+  return page({
+    title: 'Map Maker: battle maps for Roll20',
+    description: 'Map Maker is a battle-map painter for Mac and Windows. Paint houses, dungeons, caves and wilds, or start from a finished map, then export one file with the grid, walls, doors and lights for Roll20.',
+    path: '/',
+    main: `<div class="wide hero">
+<div>
+<h1>Paint the battle map. Drop it into Roll20.</h1>
+<p class="lede">Raise houses, dig caves, light the torches. One file carries the grid, walls, doors and lights into your game.</p>
+<p class="cta"><a class="btn" href="/download/">Download free</a> <a class="quiet" href="/maps/">See the maps</a></p>
+<p class="note">For Mac and Windows. Early access.</p>
+</div>
+<figure class="plate tilt">${mapPicture(map('ashdown-manor'), { lazy: false })}</figure>
+</div>
+<div class="wide three">
+<article><img src="/img/tavern-bar.webp" width="520" height="392" alt="A furnished tavern bar seen from above"><h2>Build it in minutes</h2><p>Drag out a room and its walls go up. Start from ${word(own(site.maps).length)} finished maps and ${word(own(site.rooms).length)} furnished rooms, or a blank page.</p></article>
+<article>${mapPicture(map('glimmer-cave'), { small: true })}<h2>Make any place</h2><p>Villages, keeps, caves, crypts, roads and rivers, with ${APP.pieces} pieces to furnish them.</p></article>
+<article><img src="/img/editor.webp" width="1600" height="1000" loading="lazy" alt="The Map Maker editor with a lit manor open"><h2>Play it tonight</h2><p>Walls block sight, doors open and torches glow in Roll20. You don't draw a line twice.</p></article>
+</div>
+<div class="night"><div class="wide">
+<div><p class="kick">New art pack</p><h2>${e(pack.name)}</h2><p>${e(pack.about)} ${capital(word(pack.maps.length))} finished maps and ${word(pack.rooms.length)} rooms come with it.</p><p class="cta"><a class="btn" href="/art-packs/${pack.id}/">See the pack</a> <a class="quiet" href="/art-packs/">All art packs</a></p></div>
+${mapPicture(pack.banner)}
+</div></div>
+<div class="wide lastrow">
+<div><h2>What's new</h2><p>Version ${newest.version}: ${e(newest.title)}. <a href="/changelog/${newest.version}/">Read what changed</a></p></div>
+<div><h2>Coming soon</h2><p>More art packs: ${e(list(site.soon.map((s) => s.name)))}. <a href="/art-packs/">See the art packs</a></p></div>
+</div>`,
+  });
+}
+
+export function renderFeatures(site) {
+  const craft = (picture, name, words) => `<article>${picture}<h2>${name}</h2><p>${words}</p></article>`;
+  const map = (id) => mapPicture(site.maps.find((m) => m.id === id), { small: true });
+  return page({
+    title: 'Features - Map Maker',
+    description: 'What Map Maker does: paint the ground, raise houses and castles, dig caves, furnish and light them, save rooms to use again, and send it all to Roll20 in one file.',
+    path: '/features/',
+    main: `<div class="wide head"><h1>What you can do with it</h1><p class="lede">Six crafts, one desk.</p></div>
+<div class="wide"><figure class="plate"><img src="/img/editor.webp" width="1600" height="1000" alt="The Map Maker editor with Ashdown Manor open and its lights glowing"><figcaption>Tools and art on the left, your map in the middle, layers and settings on the right.</figcaption></figure></div>
+<div class="wide six">
+${[
+    craft(map('forest-crossroads'), 'The land', `${capital(word(APP.grounds))} grounds to paint with. Scatter a wood, then cut a road and a river through it.`),
+    craft(map('greywatch-keep'), 'The house', 'Stone, timber or battlements, under four kinds of roof. Drag a wall and the room grows with it.'),
+    craft(map('sunken-crypt'), 'The deep', 'Dig caves with a brush. Pillars and rock block sight without extra work.'),
+    craft(map('crossing-inn'), 'The furnishing', `${APP.pieces} pieces, with torches, candles and moonlight. Bring your own art too.`),
+    craft('<img src="/img/kitchen.webp" width="392" height="328" loading="lazy" alt="A furnished kitchen seen from above">', 'The repeating', 'Save a room you furnished and set it down on any map with one click.'),
+    craft(map('alder-bridge'), 'The sending', 'One Universal VTT file with picture, grid, walls, doors, windows and lights.'),
+  ].join('\n')}
+</div>
+<p class="wide center end"><a class="btn" href="/download/">Download free</a></p>`,
+  });
+}
+
+export function renderDownload(site) {
+  const card = (platform, name, needs, warning, help) => `<div class="card" data-platform="${platform}"><h2>${name}</h2><p class="note">${needs}<span data-size="${platform}"></span></p><a class="btn" href="/api/download/${platform}">Download for ${name}</a>
+<details><summary>${warning}</summary><p>${help}</p></details></div>`;
+  return page({
+    title: 'Download - Map Maker',
+    description: 'Download Map Maker for Mac and Windows. It is free, and needs no account.',
+    path: '/download/',
+    main: `<div class="wide head"><h1>Download Map Maker</h1><p class="lede">Free. No account, no code.</p></div>
+<div class="wide get">
+${card('windows', 'Windows', 'Windows 10 or 11', 'Windows shows a warning', "We haven't paid for Microsoft's certificate yet. Press <b>More info</b>, then <b>Run anyway</b>. You only do this once.")}
+${card('mac', 'Mac', 'macOS 11 or later', "Mac says it can't check the app", "We haven't paid for Apple's certificate yet. Open <b>System Settings</b>, then <b>Privacy &amp; Security</b>, scroll down and press <b>Open Anyway</b>.")}
+</div>
+<p class="wide center note">Version <span data-version>${site.releases[0].version}</span>. The app tells you when a new version is ready. New here? <a href="/guide/">Read the guide</a></p>
+<div class="wide"><h2 class="sub">Last releases</h2>
+${latest(site)}
+</div>`,
+  });
+}
+
+/** A Markdown file that starts with its own title, as a page. `{{version}}` becomes the newest release's. */
+function article(markdown, site, about) {
+  const html = marked.parse(markdown.replaceAll('{{version}}', site.releases[0].version), { gfm: true, async: false })
+    .replaceAll('<input disabled="" type="checkbox">', '<input type="checkbox" aria-label="Done">');
+  return page({ ...about, main: `<div class="column prose">\n${html}</div>` });
+}
+
+export const renderGuide = (markdown, site) => article(markdown, site, {
+  title: 'Guide - Map Maker', description: 'Install Map Maker, make your first battle map and put it into Roll20.', path: '/guide/',
+});
+export const renderTesting = (markdown, site) => article(markdown, site, {
+  title: "Testers' checklist - Map Maker", description: 'What to try in Map Maker, and how to report what you find.', path: '/guide/testing/',
+});
+
+export const renderNotFound = () => page({
+  title: 'Not found - Map Maker',
+  description: 'There is no such page.',
+  path: '/',
+  main: `<div class="column">
+<h1>This place isn't on the map</h1>
+<p>The page you asked for doesn't exist, or it has moved. <a href="/">Go to the front page</a></p>
+</div>`,
+});
+
+/** Every page of the site: its file under public/, and its text. */
+export function allPages(root) {
+  const site = readSite(root), text = (file) => readFileSync(resolve(root, 'content', file), 'utf8');
+  return {
+    'index.html': renderHome(site),
+    '404.html': renderNotFound(),
+    'features/index.html': renderFeatures(site),
+    'download/index.html': renderDownload(site),
+    'guide/index.html': renderGuide(text('guide.md'), site),
+    'guide/testing/index.html': renderTesting(text('testing.md'), site),
+    'changelog/index.html': renderIndex(site.releases),
+    ...Object.fromEntries(site.releases.map((r) => [`changelog/${r.version}/index.html`, renderRelease(r, site.releases)])),
+  };
+}

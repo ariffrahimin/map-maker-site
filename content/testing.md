@@ -26,7 +26,7 @@ The app isn't signed by Apple or Microsoft yet, so your computer will warn you t
 
 If you can't get it open at all, stop there and report it: that's a useful finding too.
 
-**Updates:** From 0.2.2 on, Map Maker tells you when a new version is ready. Press **Update and restart**; if your map has unsaved changes, it asks whether to save first. Updates don't need the tester page or your code.
+**Updates:** From 0.2.2 on, Map Maker tells you when a new version is ready. Press **Update and restart**; if your map has unsaved changes, it asks whether to save first.
 
 ## What to try
 
@@ -96,7 +96,7 @@ If the app closes unexpectedly, start it again: it keeps a recovery copy, saved 
 No need to report these:
 
 - **Security warnings on first launch.** The app isn't signed yet (see Installing).
-- **Builds before 0.2.2 don't update themselves.** If you have an older build, download 0.2.2 once from the tester page; after that, updates come inside the app. Old `.battlemap` files still open.
+- **Builds before 0.2.2 don't update themselves.** If you have an older build, download the newest one once from [the website](/download/); after that, updates come inside the app. Old `.battlemap` files still open.
 - **Your own art:** add a folder of it with **Add art folder…** on the left; you'll need its pixels per square, usually 256 or 300.
 - **Scatter areas can't be copied or saved with a room.** A copied house brings its floor, furniture and roof, but not a scattered forest beside it.
 - **Saved rooms live on one computer.** Updates keep them, but uninstalling Map Maker can remove them, and you can't send one as a file yet. A project holds its own copy of every room on its maps.

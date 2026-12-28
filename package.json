@@ -7,13 +7,13 @@
     "node": ">=22"
   },
   "scripts": {
-    "predev": "node tools/build-changelog.mjs",
+    "predev": "node tools/build-site.mjs",
     "dev": "vite",
     "build": "vite build",
-    "test": "node tools/build-guide.mjs && node tools/build-changelog.mjs && vitest run",
+    "test": "vitest run",
     "test:e2e": "playwright test --trace off",
-    "prebuild": "node tools/build-guide.mjs && node tools/build-changelog.mjs",
-    "typecheck": "node tools/build-guide.mjs && node tools/build-changelog.mjs && tsc --noEmit"
+    "prebuild": "node tools/build-site.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "latest",
