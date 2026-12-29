@@ -54,7 +54,8 @@ Work through these in order, ticking each one off. Note anything confusing, slow
 - [ ] **Open Settings** (Cmd+,). Change something, and give one shortcut a key you like better. Was there a setting you looked for and didn't find?
 - [ ] **Ask for help.** Open the **Help** menu and try all three. Does each page open in your browser, and does the report page know your version and system?
 - [ ] **Save and reopen.** Save (Cmd+S), quit the app, start it again and open the project. Is everything still there, your settings too? Then change something and close the window: does it offer to save?
-- [ ] **Export for Roll20** (Cmd+E). Export a `.uvtt` file at 70 pixels per square, then try 140 or 175 and compare. Next section: putting it into Roll20.
+- [ ] **Hide something.** Put a secret door in a wall (W, then **Secret door**), and a trap on the floor. Pick the trap and press **Only for the GM**. Copy the room to another map: are both still secret there?
+- [ ] **Export for Roll20** (Cmd+E). With secrets on the map, does the window say what it hides, and do you get two files? Export a `.uvtt` file at 70 pixels per square, then try 140 or 175 and compare. Next section: putting it into Roll20.
 - [ ] **Make a real one.** Build a map you'd actually use next session, at whatever size you like. This is the test that matters most.
 
 ## Putting it into Roll20
@@ -73,6 +74,7 @@ Once the map is in, check:
 4. **Windows:** did windows come in as windows, or as doors or walls?
 5. **Lights:** drop a token with vision into a room. Does it light up where you put lights?
 6. **Look:** does the map look as sharp and the same colour as in the app?
+7. **Secrets:** open the page as a player. Can you find a trace of the secret door or the trap? Then, as GM, lay the picture that ends in "(GM only)" on the GM Info Overlay layer: does it fit the map? Delete the piece of wall at the secret door on the Dynamic Lighting layer: is the way open then, and was the piece easy to pick?
 
 Screenshots of anything that looks off help a lot.
 

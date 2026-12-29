@@ -26,6 +26,23 @@ Press **?** in the app to see every shortcut. **Help → How to use Map Maker** 
 2. In your Roll20 game, open the **Page Menu** and upload that file as a **Universal VTT** file. The walls, doors, windows and lights come with it.
 3. No such option on your account? Export as **Image only**, upload the picture to the map layer, and set the page to the size the app shows.
 
+## Secrets
+
+Draw secret doors and traps on the map itself. Your players' map leaves them out.
+
+1. **A secret door:** with the Walls tool (**W**), pick **Secret door** on the right and click a wall. It shows a violet frame and an **S**, for you alone.
+2. **A trap, or anything only you should see:** pick it and press **Only for the GM** on the right.
+3. Export the **Roll20 map file**. The window lists what it hides from players. Leave **Also save the GM's picture** on, and you get two files.
+
+Then, in Roll20:
+
+1. Upload the map file as always. Secret doors are solid wall there. When your players find one, go to the Dynamic Lighting layer and delete that piece of wall.
+2. Choose the **GM Info Overlay** layer, drop the picture that ends in "(GM only)" on the page, and size it to fill the page. Only you see it.
+
+Would you rather open secret doors with a click? Choose **Roll20 door** in the export window. Then right-click each one in Roll20 and turn on **Secret** before your players come to the page: until you do, they can see it.
+
+Send a map with secrets only to people who may know them: the project file holds them all.
+
 ## Art packs
 
 At the bottom of the Library press **Art packs…**, then **Download** beside a pack. Its pieces, maps and rooms are there when it's done, also without the internet. [See the art packs](/art-packs/)
