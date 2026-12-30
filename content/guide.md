@@ -56,7 +56,7 @@ To have your notes at hand in Roll20:
 1. Press **Copy notes** under the list of notes, or in the window that comes after an export.
 2. In Roll20 make a new handout, and paste them into its **GM Notes**. Only you see what is there.
 
-Your players' map leaves the notes out: number, title and text. But a project or a saved room that you give to someone has them in it. In versions before 0.12.0 names and notes don't show, and they stay behind when you move a house.
+Your players' map leaves the notes out: number, title and text. But a project that you give to someone has them in it. In versions before 0.12.0 names and notes don't show, and they stay behind when you move a house.
 
 ## Art packs
 
