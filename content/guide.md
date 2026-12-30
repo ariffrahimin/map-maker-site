@@ -58,6 +58,22 @@ To have your notes at hand in Roll20:
 
 Your players' map leaves the notes out: number, title and text. But a project that you give to someone has them in it. In versions before 0.12.0 names and notes don't show, and they stay behind when you move a house.
 
+## Upstairs and cellars
+
+A house can have as many floors as you need. Each is a map of its own, exactly over the one beneath.
+
+1. **Add one:** choose **Edit → Floor above** or **Floor below**. An upper floor starts with the outer walls and windows of the house. A cellar starts as solid rock: draw rooms and caves in it.
+2. **Go up and down:** click a floor in the list in the corner of the map, or press **Page Up** and **Page Down**.
+3. **Join them with stairs:** set down stairs or a trapdoor, and press **Put stairs there** on the right. The other end is now on the next floor, in the right place.
+
+Around an upper floor you see the floor beneath, a little darker, and so do your players. Would you rather paint there? Choose **Own ground** on the right.
+
+Then, in Roll20:
+
+1. Press **Export for Roll20**, leave **Which floors** on all of them, and choose a folder. You get a file for each floor.
+2. Make a page for each floor and upload its file there.
+3. When someone takes the stairs, copy their token, open the other page and paste it. The squares lie the same on every page.
+
 ## Art packs
 
 At the bottom of the Library press **Art packs…**, then **Download** beside a pack. Its pieces, maps and rooms are there when it's done, also without the internet. [See the art packs](/art-packs/)

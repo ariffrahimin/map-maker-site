@@ -8,7 +8,7 @@
     {"id": "alder-bridge", "name": "Alder Bridge", "line": "A road crosses a river by an old stone bridge, with a travellers' camp on the bank.", "width": 28, "height": 20, "kind": "wilds"},
     {"id": "hollow-chapel", "name": "The Hollow Chapel", "line": "A ruined chapel, its graveyard, and a circle drawn where nobody prays any more.", "width": 36, "height": 30, "kind": "buildings", "pack": "haunted-valley"},
     {"id": "greywatch-keep", "name": "Greywatch Keep", "line": "A walled keep: battlements, four towers, a gatehouse and a flat-roofed hall.", "width": 32, "height": 22, "kind": "buildings"},
-    {"id": "crossing-inn", "name": "The Crossing Inn", "line": "An inn shown inside, by a river, a forest and a road.", "width": 24, "height": 16, "kind": "buildings"},
+    {"id": "crossing-inn", "name": "The Crossing Inn", "line": "An inn with bedrooms upstairs and a cellar, by a river, a forest and a road.", "width": 24, "height": 16, "kind": "buildings"},
     {"id": "forest-crossroads", "name": "Forest Crossroads", "line": "Two roads cross in thick woods: cover, spilled cargo and a campfire. Good for an ambush.", "width": 28, "height": 20, "kind": "wilds"},
     {"id": "under-hollow", "name": "The Under-Hollow", "line": "Stone chambers cut into a cave, with passages, torches and a stream.", "width": 26, "height": 16, "kind": "deep"},
     {"id": "snowbound-watchtower", "name": "Snowbound Watchtower", "line": "A lone tower and a hut in the snow, by a cold stream.", "width": 24, "height": 24, "kind": "wilds"},

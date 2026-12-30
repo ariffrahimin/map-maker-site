@@ -57,6 +57,9 @@ Work through these in order, ticking each one off. Note anything confusing, slow
 - [ ] **Hide something.** Put a secret door in a wall (W, then **Secret door**), and a trap on the floor. Pick the trap and press **Only for the GM**. Copy the room to another map: are both still secret there?
 - [ ] **Name your map.** Take the Text tool (N) and write a name on the map. Try the five kinds of letters, another size and an angle. Then choose **Note**, click three rooms and write what is in each. Are the letters easy to read? Did you miss a kind of letter?
 - [ ] **Move it all.** Box a house with a name and notes, then drag, turn and copy it. Did they come along? Which numbers did the copies get?
+- [ ] **Go upstairs.** Start a project from **The Crossing Inn** and go through its three floors with Page Up and Page Down. Then build a house of your own and choose **Edit → Floor above**. Are the walls and windows where you expected them? Furnish it, and add a cellar.
+- [ ] **Join the floors.** Set down stairs, and press **Put stairs there** on the right. Then **Go there**. Do both ends fit? Try a trapdoor too.
+- [ ] **Export all floors.** Export the house with three floors into one folder, then once more into the same folder. Does it ask before it replaces the files? Tell us whether you're on Windows or a Mac.
 - [ ] **Export for Roll20** (Cmd+E). With secrets on the map, does the window say what it hides, and do you get two files? Export a `.uvtt` file at 70 pixels per square, then try 140 or 175 and compare. Next section: putting it into Roll20.
 - [ ] **Make a real one.** Build a map you'd actually use next session, at whatever size you like. This is the test that matters most.
 
@@ -78,6 +81,7 @@ Once the map is in, check:
 6. **Look:** does the map look as sharp and the same colour as in the app?
 7. **Secrets:** open the page as a player. Can you find a trace of the secret door or the trap? Then, as GM, lay the picture that ends in "(GM only)" on the GM Info Overlay layer: does it fit the map? Delete the piece of wall at the secret door on the Dynamic Lighting layer: is the way open then, and was the piece easy to pick?
 8. **Notes:** press **Copy notes** in Map Maker, make a handout in Roll20 and paste them into its **GM Notes**. Are the numbers and titles still headings? Look as a player: can you find any note? Then try to drag one of the headings from the handout onto its number on the map. Tell us whether that works, and whether you're on Windows or a Mac.
+9. **Floors:** make a page for each of the three floors and upload its file there. Copy a token that stands on the stairs, open the other page and paste it. Is it on the same square there?
 
 Screenshots of anything that looks off help a lot.
 
@@ -107,6 +111,7 @@ No need to report these:
 - **Scatter areas can't be copied or saved with a room.** A copied house brings its floor, furniture and roof, but not a scattered forest beside it.
 - **Saved rooms live on one computer.** Updates keep them, but uninstalling Map Maker can remove them, and you can't send one as a file yet. A project holds its own copy of every room on its maps.
 - **Notes are plain text.** No bold words, links or pictures in them yet, and in Roll20 they are a copy: change one in Map Maker, and you copy them again.
+- **A token doesn't climb by itself.** In Roll20 each floor is a page, and you copy the token from one to the other. In Map Maker a house is moved one floor at a time.
 - **Older versions can't show newer pieces.** Update before you open a map that someone shares with you. A map with pieces from an art pack that is saved in 0.9.0 or older loses their pictures; installing the pack brings them back.
 - **Haunted Valley is the only art pack so far.** More are on their way.
 - **Maps go up to 100 × 100 squares.**
