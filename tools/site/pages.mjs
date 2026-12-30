@@ -82,9 +82,9 @@ ${[
     craft(map('forest-crossroads'), 'The land', `${capital(word(APP.grounds))} grounds to paint with. Scatter a wood, then cut a road and a river through it.`),
     craft(map('greywatch-keep'), 'The house', 'Stone, timber or battlements, under four kinds of roof. Drag a wall and the room grows with it.'),
     craft(map('sunken-crypt'), 'The deep', 'Dig caves with a brush. Pillars and rock block sight without extra work.'),
-    craft(map('crossing-inn'), 'The furnishing', `${APP.pieces} pieces, with torches, candles and moonlight. Bring your own art too.`),
+    craft(map('crossing-inn'), 'The furnishing', `${APP.pieces} pieces, with torches, candles and moonlight. Bring your own art too, and write names over it all.`),
     craft('<img src="/img/kitchen.webp" width="392" height="328" loading="lazy" alt="A furnished kitchen seen from above">', 'The repeating', 'Save a room you furnished and set it down on any map with one click.'),
-    craft(map('alder-bridge'), 'The sending', 'One Universal VTT file with picture, grid, walls, doors, windows and lights. Traps and secret doors stay with you.'),
+    craft(map('alder-bridge'), 'The sending', 'One Universal VTT file with picture, grid, walls, doors, windows and lights. Traps, secret doors and your notes stay with you.'),
   ].join('\n')}
 </div>
 <p class="wide center end"><a class="btn" href="/download/">Download free</a></p>`,

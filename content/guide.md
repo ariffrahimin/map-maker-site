@@ -43,6 +43,21 @@ Would you rather open secret doors with a click? Choose **Roll20 door** in the e
 
 Send a map with secrets only to people who may know them: the project file holds them all.
 
+## Names and notes
+
+Press **N** for the Text tool.
+
+1. **A name everyone sees:** choose **Name** on the right, click the map and type. Pick the letters, size, colour and angle on the right.
+2. **A note only you see:** choose **Note** and click a room. A number appears there. Write its title and text on the right.
+3. Click a name or a note to change it, and drag it to move it.
+
+To have your notes at hand in Roll20:
+
+1. Press **Copy notes** under the list of notes, or in the window that comes after an export.
+2. In Roll20 make a new handout, and paste them into its **GM Notes**. Only you see what is there.
+
+Your players' map leaves the notes out: number, title and text. But a project or a saved room that you give to someone has them in it. In versions before 0.12.0 names and notes don't show, and they stay behind when you move a house.
+
 ## Art packs
 
 At the bottom of the Library press **Art packs…**, then **Download** beside a pack. Its pieces, maps and rooms are there when it's done, also without the internet. [See the art packs](/art-packs/)
