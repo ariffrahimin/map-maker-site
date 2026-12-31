@@ -68,11 +68,21 @@ A house can have as many floors as you need. Each is a map of its own, exactly o
 
 Around an upper floor you see the floor beneath, a little darker, and so do your players. Would you rather paint there? Choose **Own ground** on the right.
 
+**Move the whole house:** draw a box around it with Select. On the right, **All its floors** says which floors go along when you drag, turn, copy or save it. Untick it to move only the floor you're looking at.
+
 Then, in Roll20:
 
 1. Press **Export for Roll20**, leave **Which floors** on all of them, and choose a folder. You get a file for each floor.
 2. Make a page for each floor and upload its file there.
 3. When someone takes the stairs, copy their token, open the other page and paste it. The squares lie the same on every page.
+
+## Rooms to keep and to send
+
+1. **Keep it:** pick a room, a house or a group and press **Save to Library…** on the right. It's in the Library's **Saved** tab, for every map you make. A house keeps all its floors.
+2. **Send it:** open the menu on its picture and choose **Save as file…**. The file has everything in it, also your own art.
+3. **Add one you were sent:** press **Add from file…** at the bottom of the Saved tab.
+
+A room that you send holds its secrets and notes too, so send it to other GMs, not to your players.
 
 ## Art packs
 

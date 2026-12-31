@@ -61,6 +61,10 @@ Work through these in order, ticking each one off. Note anything confusing, slow
 - [ ] **Move it all.** Box a house with a name and notes, then drag, turn and copy it. Did they come along? Which numbers did the copies get?
 - [ ] **Go upstairs.** Start a project from **The Crossing Inn** and go through its three floors with Page Up and Page Down. Then build a house of your own and choose **Edit → Floor above**. Are the walls and windows where you expected them? Furnish it, and add a cellar.
 - [ ] **Join the floors.** Set down stairs, and press **Put stairs there** on the right. Then **Go there**. Do both ends fit? Try a trapdoor too.
+- [ ] **Move the inn.** In The Crossing Inn, draw a box around the house on the ground floor and drag it, then turn it (R). Look at the other two floors: did they come along, and do the stairs still match? Undo from the cellar. Then export all floors to Roll20 and check them there.
+- [ ] **Set down a house.** Start a blank map, open the **Saved** tab and set down The Crossing Inn. Are its upper floor and its cellar there? Would you use it next to a street of your own?
+- [ ] **Send a room.** Save a house to the Library, choose **Save as file…** in the menu on its picture, and send it to another tester, best from Windows to a Mac or back. They press **Add from file…** in the Saved tab. Is it whole, with its floors and your own art?
+- [ ] **Move a forest.** Scatter some trees, go back to Select and drag them. Is it still the same forest? Copy it with a house beside it.
 - [ ] **Export all floors.** Export the house with three floors, or the temple, into one folder, then once more into the same folder. Does it ask before it replaces the files? Tell us whether you're on Windows or a Mac.
 - [ ] **Export for Roll20** (Cmd+E). With secrets on the map, does the window say what it hides, and do you get two files? Export a `.uvtt` file at 70 pixels per square, then try 140 or 175 and compare. Next section: putting it into Roll20.
 - [ ] **Make a real one.** Build a map you'd actually use next session, at whatever size you like. This is the test that matters most.
@@ -110,10 +114,9 @@ No need to report these:
 - **Security warnings on first launch.** The app isn't signed yet (see Installing).
 - **Builds before 0.2.2 don't update themselves.** If you have an older build, download the newest one once from [the website](/download/); after that, updates come inside the app. Old `.battlemap` files still open.
 - **Your own art:** add a folder of it with **Add art folder…** on the left; you'll need its pixels per square, usually 256 or 300. If the size is wrong, add the folder again with another number.
-- **Scatter areas can't be copied or saved with a room.** A copied house brings its floor, furniture and roof, but not a scattered forest beside it.
-- **Saved rooms live on one computer.** Updates keep them, but uninstalling Map Maker can remove them, and you can't send one as a file yet. A project holds its own copy of every room on its maps.
+- **Saved rooms live on one computer.** Updates keep them, but uninstalling Map Maker can remove them. Keep the ones you care about with **Save as file…**. A project holds its own copy of every room on its maps.
 - **Notes are plain text.** No bold words, links or pictures in them yet, and in Roll20 they are a copy: change one in Map Maker, and you copy them again.
-- **A token doesn't climb by itself.** In Roll20 each floor is a page, and you copy the token from one to the other. In Map Maker a house is moved one floor at a time.
+- **A token doesn't climb by itself.** In Roll20 each floor is a page, and you copy the token from one to the other.
 - **Older versions can't show newer pieces.** Update before you open a map that someone shares with you. A map with pieces from an art pack that is saved in 0.9.0 or older loses their pictures; installing the pack brings them back. To download Swallowed Temples you need 0.14.0; a project made with it opens in 0.13.0 too.
 - **Maps go up to 100 × 100 squares.**
 - **Free Roll20 accounts take uploads up to 20 MB.** The export window warns you and offers WebP or 70 pixels per square when a file would be bigger.
