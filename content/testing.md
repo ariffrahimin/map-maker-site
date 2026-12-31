@@ -117,7 +117,7 @@ No need to report these:
 - **Saved rooms live on one computer.** Updates keep them, but uninstalling Map Maker can remove them. Keep the ones you care about with **Save as file…**. A project holds its own copy of every room on its maps.
 - **Notes are plain text.** No bold words, links or pictures in them yet, and in Roll20 they are a copy: change one in Map Maker, and you copy them again.
 - **A token doesn't climb by itself.** In Roll20 each floor is a page, and you copy the token from one to the other.
-- **Older versions can't show newer pieces.** Update before you open a map that someone shares with you. A map with pieces from an art pack that is saved in 0.9.0 or older loses their pictures; installing the pack brings them back. To download Swallowed Temples you need 0.14.0; a project made with it opens in 0.13.0 too.
+- **Older versions can't show newer pieces.** Update before you open a map that someone shares with you. A map with pieces from an art pack that is saved in 0.9.0 or older loses their pictures; installing the pack brings them back. To download Swallowed Temples you need 0.14.0; a project made with it opens in 0.13.0 too. Before you swap saved rooms, both of you need 0.15.0: an older version shows a house with several floors as newer, and leaves woods out of a room.
 - **Maps go up to 100 × 100 squares.**
 - **Free Roll20 accounts take uploads up to 20 MB.** The export window warns you and offers WebP or 70 pixels per square when a file would be bigger.
 - **Diagonal one-square lines** of a ground texture show as a chain of blobs, because squares that touch only at a corner don't join. Paint diagonal roads and rivers with the Paths tool instead.
