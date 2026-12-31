@@ -1,11 +1,13 @@
 {
   "maps": [
     {"id": "ashdown-manor", "name": "Ashdown Manor", "line": "A furnished manor: great hall, kitchen, study, bedrooms and a forge in the yard.", "width": 30, "height": 22, "kind": "buildings"},
+    {"id": "drowned-sun", "name": "The Drowned Sun", "line": "A temple the jungle has swallowed, on three floors: an altar on its roof, trapped halls, and a flooded tomb.", "width": 40, "height": 32, "kind": "buildings", "pack": "swallowed-temples"},
     {"id": "castle-nightfall", "name": "Castle Nightfall", "line": "The lord's hall, his private rooms, and the crypt under the towers.", "width": 40, "height": 32, "kind": "buildings", "pack": "haunted-valley"},
     {"id": "sunken-crypt", "name": "The Sunken Crypt", "line": "Old tombs under the hill, with a trapped corridor, side tombs and a burial chamber.", "width": 28, "height": 20, "kind": "deep"},
     {"id": "millbrook", "name": "Millbrook", "line": "A village on a river: tavern, barn, windmill, cottages and two roofed houses.", "width": 32, "height": 22, "kind": "buildings"},
     {"id": "glimmer-cave", "name": "The Glimmer Cave", "line": "A winding cave with a stream, a camp on its bank and a side cave full of glowing crystals.", "width": 28, "height": 20, "kind": "deep"},
     {"id": "alder-bridge", "name": "Alder Bridge", "line": "A road crosses a river by an old stone bridge, with a travellers' camp on the bank.", "width": 28, "height": 20, "kind": "wilds"},
+    {"id": "heron-crossing", "name": "Heron Crossing", "line": "An expedition's camp on both banks of a jungle river, and the tracks of something large.", "width": 36, "height": 26, "kind": "wilds", "pack": "swallowed-temples"},
     {"id": "hollow-chapel", "name": "The Hollow Chapel", "line": "A ruined chapel, its graveyard, and a circle drawn where nobody prays any more.", "width": 36, "height": 30, "kind": "buildings", "pack": "haunted-valley"},
     {"id": "greywatch-keep", "name": "Greywatch Keep", "line": "A walled keep: battlements, four towers, a gatehouse and a flat-roofed hall.", "width": 32, "height": 22, "kind": "buildings"},
     {"id": "crossing-inn", "name": "The Crossing Inn", "line": "An inn with bedrooms upstairs and a cellar, by a river, a forest and a road.", "width": 24, "height": 16, "kind": "buildings"},
@@ -30,6 +32,11 @@
     {"id": "family-crypt", "name": "Family crypt", "pack": "haunted-valley"},
     {"id": "mad-laboratory", "name": "Mad laboratory", "pack": "haunted-valley"},
     {"id": "ritual-chamber", "name": "Ritual chamber", "pack": "haunted-valley"},
-    {"id": "seers-parlour", "name": "Seer's parlour", "pack": "haunted-valley"}
+    {"id": "seers-parlour", "name": "Seer's parlour", "pack": "haunted-valley"},
+    {"id": "idol-chamber", "name": "Idol chamber", "pack": "swallowed-temples"},
+    {"id": "trapped-corridor", "name": "Trapped corridor", "pack": "swallowed-temples"},
+    {"id": "flooded-tomb", "name": "Flooded tomb", "pack": "swallowed-temples"},
+    {"id": "snake-shrine", "name": "Snake shrine", "pack": "swallowed-temples"},
+    {"id": "expedition-camp", "name": "Expedition camp", "pack": "swallowed-temples"}
   ]
 }

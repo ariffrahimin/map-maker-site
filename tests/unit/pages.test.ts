@@ -130,6 +130,12 @@ describe('the art packs', () => {
   it("a pack's page tells how to get it", () => {
     for (const s of ['Art packs…', 'Download', '12.9 MB', 'Map Maker 0.10.0 or newer']) expect(text(html)).toContain(s);
   });
+  it('shows Swallowed Temples first, as the new one, and Haunted Valley after it', () => {
+    expect([...renderPackList(site).matchAll(/class="packcard" href="\/art-packs\/([^/]+)\//g)].map((m) => m[1])).toEqual(['swallowed-temples', 'haunted-valley']);
+    expect(text(renderHome(site))).toMatch(/New art pack Swallowed Temples .* Two finished maps and five rooms come with it\./);
+    expect(soon).toEqual(['Frozen north', 'Grand city']);
+    expect(text(renderPack(site.packs[0], site))).toContain('Map Maker 0.14.0 or newer');
+  });
   it('a name with an apostrophe or & shows right', () => {
     const odd = { ...pack, name: 'Fish & Chips', groups: [{ name: "Cook's", pieces: [{ id: 'x', name: 'Pots & <pans>' }] }] };
     const page = renderPack(odd, site);

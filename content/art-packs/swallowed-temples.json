@@ -1,0 +1,86 @@
+{
+  "id": "swallowed-temples",
+  "name": "Swallowed Temples",
+  "kind": "Jungle adventure",
+  "line": "Jungle, a temple it has swallowed, and an expedition that went looking for it.",
+  "about": "Sixty pieces for a jungle, an old temple full of traps, and the camp of the people who came looking for it. One of its maps goes from a rooftop altar down to a flooded tomb.",
+  "date": "2026-12-31",
+  "needs": "0.14.0",
+  "sizeMB": 9.7,
+  "cover": "drowned-sun",
+  "banner": "heron-crossing",
+  "groups": [
+    {"name": "Grounds", "pieces": [
+      {"id": "jungle-floor", "name": "Jungle floor"},
+      {"id": "jungle-mud", "name": "Jungle mud"},
+      {"id": "river-green", "name": "Green river water"},
+      {"id": "overgrown-flagstone", "name": "Overgrown flagstone"},
+      {"id": "golden-sandstone", "name": "Golden sandstone"},
+      {"id": "sun-tiles", "name": "Old clay tiles"},
+      {"id": "bamboo-matting", "name": "Bamboo matting"}
+    ]},
+    {"name": "Jungle", "pieces": [
+      {"id": "palm", "name": "Palm"},
+      {"id": "jungle-tree", "name": "Jungle tree"},
+      {"id": "giant-fern", "name": "Giant fern"},
+      {"id": "banana-plant", "name": "Banana plant"},
+      {"id": "bamboo-clump", "name": "Bamboo clump"},
+      {"id": "giant-roots", "name": "Giant tree roots"},
+      {"id": "hanging-vines", "name": "Hanging vines"},
+      {"id": "elephant-ear", "name": "Elephant-ear plant"},
+      {"id": "jungle-flowers", "name": "Jungle flowers"},
+      {"id": "mossy-trunk", "name": "Mossy fallen trunk"},
+      {"id": "snapping-plant", "name": "Meat-eating plant"},
+      {"id": "overgrown-boulder", "name": "Overgrown boulder"},
+      {"id": "lily-pads", "name": "Lily pads"},
+      {"id": "coiled-snake", "name": "Coiled snake"}
+    ]},
+    {"name": "Temple", "pieces": [
+      {"id": "stone-head", "name": "Fallen stone head"},
+      {"id": "jaguar-idol", "name": "Jaguar idol"},
+      {"id": "golden-idol", "name": "Golden idol"},
+      {"id": "sun-altar", "name": "Sun altar"},
+      {"id": "serpent-pillar", "name": "Feathered serpent pillar"},
+      {"id": "overgrown-pillar", "name": "Fallen pillar"},
+      {"id": "sun-disc", "name": "Sun disc"},
+      {"id": "temple-steps", "name": "Temple steps"},
+      {"id": "kings-coffin", "name": "King's coffin"},
+      {"id": "painted-urns", "name": "Painted urns"},
+      {"id": "offering-bowl", "name": "Offering bowl"},
+      {"id": "treasure-heap", "name": "Treasure heap"},
+      {"id": "burial-shelf", "name": "Burial niches"},
+      {"id": "slab-door", "name": "Stone slab door"},
+      {"id": "wall-mask", "name": "Stone mask"},
+      {"id": "vine-rubble", "name": "Overgrown rubble"}
+    ]},
+    {"name": "Traps", "pieces": [
+      {"id": "stake-pit", "name": "Stake pit"},
+      {"id": "covered-pit", "name": "Hidden pit"},
+      {"id": "dart-wall", "name": "Dart trap wall"},
+      {"id": "rolling-boulder", "name": "Rolling boulder"},
+      {"id": "swinging-blade", "name": "Swinging blade"},
+      {"id": "snake-pit", "name": "Snake pit"},
+      {"id": "fire-face", "name": "Fire-breathing face"},
+      {"id": "stone-dial", "name": "Stone puzzle dial"}
+    ]},
+    {"name": "Expedition", "pieces": [
+      {"id": "rope-bridge", "name": "Rope bridge"},
+      {"id": "snapped-bridge", "name": "Snapped bridge"},
+      {"id": "expedition-tent", "name": "Expedition tent"},
+      {"id": "hammock", "name": "Hammock"},
+      {"id": "canoe", "name": "Canoe"},
+      {"id": "map-table", "name": "Explorer's map table"},
+      {"id": "supply-heap", "name": "Expedition supplies"},
+      {"id": "bamboo-fence", "name": "Bamboo palisade"},
+      {"id": "bamboo-hut", "name": "Bamboo hut"},
+      {"id": "lookout-platform", "name": "Lookout platform"}
+    ]},
+    {"name": "Beasts", "pieces": [
+      {"id": "lizard-skeleton", "name": "Giant lizard skeleton"},
+      {"id": "huge-skull", "name": "Huge horned skull"},
+      {"id": "egg-nest", "name": "Nest with giant eggs"},
+      {"id": "crocodile", "name": "Crocodile"},
+      {"id": "giant-footprints", "name": "Giant footprints"}
+    ]}
+  ]
+}

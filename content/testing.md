@@ -41,8 +41,10 @@ Work through these in order, ticking each one off. Note anything confusing, slow
 - [ ] **Copy the whole house.** With Select, drag a box around it, copy (Cmd+C) and paste (Cmd+V), then click where it should go. Did the floor, the furniture and the roof come along?
 - [ ] **Set down a ready-made room.** In the library, open the **Saved** tab, click the Tavern bar and click the map. Try others, and turn one (R) before you set it down. Which room did you look for and not find?
 - [ ] **Save a room of your own.** Double-click the floor of a room you furnished and press **Save to Library…** on the right. Then open another map, or another project, and set it down there. Is everything in it, in the right place?
-- [ ] **Download an art pack.** At the bottom of the library, press **Art packs…**, then **Download** beside Haunted Valley (13 MB). Its pieces get a button of their own above the library, its textures are with the others, its five rooms are in the **Saved** tab, and its two finished maps are under New map. Build a graveyard or a crypt with it. Which piece did you miss?
-- [ ] **Share a map made with a pack.** Send a project that uses Haunted Valley to a friend who has this version but not the pack, or press **Remove** in the Art packs window and open the project again. Does the map still look right?
+- [ ] **Download an art pack.** At the bottom of the library, press **Art packs…**, then **Download** beside Swallowed Temples (10 MB). Its pieces get a button of their own above the library, its textures are with the others, its five rooms are in the **Saved** tab, and its two finished maps are under New map. Build a piece of jungle, or a room full of traps, with it. Which piece did you miss?
+- [ ] **Walk through a temple.** Start a new map from **The Drowned Sun** and go through its three floors with Page Up and Page Down. Traps and secret doors are only for you. Would you run it as it is? What would you change first?
+- [ ] **Use two packs together.** Download Haunted Valley too (13 MB) and put pieces of both on one map. Then press **Remove** beside one of them: is the map still whole?
+- [ ] **Share a map made with a pack.** Send a project that uses a pack to a friend who has this version but not the pack. Does the map still look right?
 - [ ] **Move and turn it.** Box a house and drag it somewhere else, then turn it (R, or Shift+R the other way) and mirror it (F). Is anything left behind, or in the wrong place?
 - [ ] **Make the map larger.** Choose **Edit → Map size…**, add ten squares on one side, and keep building there. Then try making it smaller and undo that.
 - [ ] **Dig a cave** (O, then **Cave** on the right). Drag to dig, Alt-drag to fill rock back in, and join the cave to a room with a door or an opening.
@@ -59,7 +61,7 @@ Work through these in order, ticking each one off. Note anything confusing, slow
 - [ ] **Move it all.** Box a house with a name and notes, then drag, turn and copy it. Did they come along? Which numbers did the copies get?
 - [ ] **Go upstairs.** Start a project from **The Crossing Inn** and go through its three floors with Page Up and Page Down. Then build a house of your own and choose **Edit → Floor above**. Are the walls and windows where you expected them? Furnish it, and add a cellar.
 - [ ] **Join the floors.** Set down stairs, and press **Put stairs there** on the right. Then **Go there**. Do both ends fit? Try a trapdoor too.
-- [ ] **Export all floors.** Export the house with three floors into one folder, then once more into the same folder. Does it ask before it replaces the files? Tell us whether you're on Windows or a Mac.
+- [ ] **Export all floors.** Export the house with three floors, or the temple, into one folder, then once more into the same folder. Does it ask before it replaces the files? Tell us whether you're on Windows or a Mac.
 - [ ] **Export for Roll20** (Cmd+E). With secrets on the map, does the window say what it hides, and do you get two files? Export a `.uvtt` file at 70 pixels per square, then try 140 or 175 and compare. Next section: putting it into Roll20.
 - [ ] **Make a real one.** Build a map you'd actually use next session, at whatever size you like. This is the test that matters most.
 
@@ -112,8 +114,7 @@ No need to report these:
 - **Saved rooms live on one computer.** Updates keep them, but uninstalling Map Maker can remove them, and you can't send one as a file yet. A project holds its own copy of every room on its maps.
 - **Notes are plain text.** No bold words, links or pictures in them yet, and in Roll20 they are a copy: change one in Map Maker, and you copy them again.
 - **A token doesn't climb by itself.** In Roll20 each floor is a page, and you copy the token from one to the other. In Map Maker a house is moved one floor at a time.
-- **Older versions can't show newer pieces.** Update before you open a map that someone shares with you. A map with pieces from an art pack that is saved in 0.9.0 or older loses their pictures; installing the pack brings them back.
-- **Haunted Valley is the only art pack so far.** More are on their way.
+- **Older versions can't show newer pieces.** Update before you open a map that someone shares with you. A map with pieces from an art pack that is saved in 0.9.0 or older loses their pictures; installing the pack brings them back. To download Swallowed Temples you need 0.14.0; a project made with it opens in 0.13.0 too.
 - **Maps go up to 100 × 100 squares.**
 - **Free Roll20 accounts take uploads up to 20 MB.** The export window warns you and offers WebP or 70 pixels per square when a file would be bigger.
 - **Diagonal one-square lines** of a ground texture show as a chain of blobs, because squares that touch only at a corner don't join. Paint diagonal roads and rivers with the Paths tool instead.

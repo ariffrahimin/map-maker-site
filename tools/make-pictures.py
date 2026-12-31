@@ -43,9 +43,10 @@ for file in (root / 'content/art-packs').glob('*.json'):
     if file.name == 'later.json':
         continue
     pack = json.loads(file.read_text())
+    # In the app's checkout, or in its private-packs/ where the private repository of packs is cloned.
+    folders = [app / 'packs' / pack['id'], app / 'private-packs' / pack['id'] / 'pictures']
     for piece in (p for g in pack['groups'] for p in g['pieces']):
-        art = app / 'packs' / pack['id']
-        jobs.append(([art / f"{piece['id']}.webp", art / f"{piece['id']}-1.webp"], f"pieces/{pack['id']}/{piece['id']}.webp", 150, 78))
+        jobs.append(([art / f"{piece['id']}{n}.webp" for art in folders for n in ('', '-1')], f"pieces/{pack['id']}/{piece['id']}.webp", 150, 78))
 for room in ('tavern-bar', 'kitchen'):
     jobs.append(([app / f'src/assets/rooms/{room}.webp'], f'{room}.webp', 560, 82, 60))
 jobs.append(([exports / 'editor.png'], 'editor.webp', 1600, 80))

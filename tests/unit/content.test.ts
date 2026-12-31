@@ -103,6 +103,13 @@ describe('the site itself', () => {
     expect(Object.fromEntries(p.groups.map((g: Data) => [g.name, g.pieces.length])))
       .toEqual({ Grounds: 9, Graveyard: 16, Castle: 22, Crypt: 14, Ritual: 8, Village: 17, Wilds: 14 });
   });
+  it('has all of Swallowed Temples', () => {
+    const p = packs.find((x: Data) => x.id === 'swallowed-temples');
+    expect(p).toMatchObject({ name: 'Swallowed Temples', count: 60, needs: '0.14.0', sizeMB: 9.7 });
+    expect([p.maps.map((m: Data) => m.name), p.rooms.length]).toEqual([['The Drowned Sun', 'Heron Crossing'], 5]);
+    expect(Object.fromEntries(p.groups.map((g: Data) => [g.name, g.pieces.length])))
+      .toEqual({ Grounds: 7, Jungle: 14, Temple: 16, Traps: 8, Expedition: 10, Beasts: 5 });
+  });
   it('calls the rooms what the app calls them', () => {
     expect(rooms.map((r: Data) => r.name)).toEqual(expect.arrayContaining(['Cells', "The lord's hall"]));
   });
