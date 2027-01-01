@@ -1,8 +1,10 @@
 {
   "maps": [
     {"id": "ashdown-manor", "name": "Ashdown Manor", "line": "A furnished manor: great hall, kitchen, study, bedrooms and a forge in the yard.", "width": 30, "height": 22, "kind": "buildings"},
+    {"id": "ice-held-ship", "name": "The Ice-Held Ship", "line": "A great ship frozen into a glacier, on two floors: its deck, and its hold with the caves under the ice.", "width": 36, "height": 26, "kind": "deep", "pack": "wolfwinter"},
     {"id": "drowned-sun", "name": "The Drowned Sun", "line": "A temple the jungle has swallowed, on three floors: an altar on its roof, trapped halls, and a flooded tomb.", "width": 40, "height": 32, "kind": "buildings", "pack": "swallowed-temples"},
     {"id": "castle-nightfall", "name": "Castle Nightfall", "line": "The lord's hall, his private rooms, and the crypt under the towers.", "width": 40, "height": 32, "kind": "buildings", "pack": "haunted-valley"},
+    {"id": "stillfjord", "name": "Stillfjord", "line": "A longhouse village on a frozen bay, its barrows, and something dark under the ice.", "width": 40, "height": 28, "kind": "buildings", "pack": "wolfwinter"},
     {"id": "sunken-crypt", "name": "The Sunken Crypt", "line": "Old tombs under the hill, with a trapped corridor, side tombs and a burial chamber.", "width": 28, "height": 20, "kind": "deep"},
     {"id": "millbrook", "name": "Millbrook", "line": "A village on a river: tavern, barn, windmill, cottages and two roofed houses.", "width": 32, "height": 22, "kind": "buildings"},
     {"id": "glimmer-cave", "name": "The Glimmer Cave", "line": "A winding cave with a stream, a camp on its bank and a side cave full of glowing crystals.", "width": 28, "height": 20, "kind": "deep"},
@@ -38,6 +40,11 @@
     {"id": "trapped-corridor", "name": "Trapped corridor", "pack": "swallowed-temples"},
     {"id": "flooded-tomb", "name": "Flooded tomb", "pack": "swallowed-temples"},
     {"id": "snake-shrine", "name": "Snake shrine", "pack": "swallowed-temples"},
-    {"id": "expedition-camp", "name": "Expedition camp", "pack": "swallowed-temples"}
+    {"id": "expedition-camp", "name": "Expedition camp", "pack": "swallowed-temples"},
+    {"id": "mead-hall", "name": "Mead hall", "pack": "wolfwinter"},
+    {"id": "ships-hold", "name": "Ship's hold", "pack": "wolfwinter"},
+    {"id": "kings-barrow", "name": "King's barrow", "pack": "wolfwinter"},
+    {"id": "hunters-hut", "name": "Hunters' hut", "pack": "wolfwinter"},
+    {"id": "frost-shrine", "name": "Frost shrine", "pack": "wolfwinter"}
   ]
 }

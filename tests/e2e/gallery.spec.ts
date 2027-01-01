@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readMaps } from '../../tools/site/content.mjs';
 
-type Card = { name: string; kind: string };
+type Card = { name: string; kind: string; line: string };
 const site: { maps: Card[]; rooms: Card[] } = readMaps('.');
 const [MAPS, ROOMS] = [site.maps.length, site.rooms.length], deep = site.maps.filter((m) => m.kind === 'deep').map((m) => m.name);
 
@@ -61,7 +61,7 @@ test.describe('a large map', () => {
     const [first, second] = deep, last = deep.at(-1)!;
     await card(page, first).click();
     await expect(title(page)).toHaveText(first);
-    await expect(dialog(page)).toContainText('Old tombs under the hill');
+    await expect(dialog(page)).toContainText(site.maps.find((m) => m.name === first)!.line);
     await expect.poll(() => dialog(page).locator('img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(1200);
     await dialog(page).getByRole('button', { name: 'Next map' }).click();
     await expect(title(page)).toHaveText(second);

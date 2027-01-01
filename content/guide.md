@@ -88,7 +88,7 @@ A room that you send holds its secrets and notes too, so send it to other GMs, n
 
 At the bottom of the Library press **Art packs…**, then **Download** beside a pack. Its pieces, maps and rooms are there when it's done, also without the internet. [See the art packs](/art-packs/)
 
-A pack's maps are under **New project** and **New map**. Some have several floors, like The Drowned Sun in Swallowed Temples: all of them are in your project at once, and each goes [to its own page in Roll20](#upstairs-and-cellars).
+A pack's maps are under **New project** and **New map**. Some have several floors, like The Drowned Sun in Swallowed Temples and The Ice-Held Ship in Wolfwinter: all of them are in your project at once, and each goes [to its own page in Roll20](#upstairs-and-cellars).
 
 ## Updates
 

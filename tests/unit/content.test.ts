@@ -110,6 +110,13 @@ describe('the site itself', () => {
     expect(Object.fromEntries(p.groups.map((g: Data) => [g.name, g.pieces.length])))
       .toEqual({ Grounds: 7, Jungle: 14, Temple: 16, Traps: 8, Expedition: 10, Beasts: 5 });
   });
+  it('has all of Wolfwinter', () => {
+    const p = packs.find((x: Data) => x.id === 'wolfwinter');
+    expect(p).toMatchObject({ name: 'Wolfwinter', count: 60, needs: '0.14.0', sizeMB: 10.1 });
+    expect([p.maps.map((m: Data) => m.name), p.rooms.length]).toEqual([['The Ice-Held Ship', 'Stillfjord'], 5]);
+    expect(Object.fromEntries(p.groups.map((g: Data) => [g.name, g.pieces.length])))
+      .toEqual({ Grounds: 7, 'Winter wilds': 13, Longhouse: 14, 'Ships and hunters': 10, Barrows: 10, Beasts: 6 });
+  });
   it('calls the rooms what the app calls them', () => {
     expect(rooms.map((r: Data) => r.name)).toEqual(expect.arrayContaining(['Cells', "The lord's hall"]));
   });

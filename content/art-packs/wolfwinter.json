@@ -1,0 +1,86 @@
+{
+  "id": "wolfwinter",
+  "name": "Wolfwinter",
+  "kind": "Winter adventure",
+  "line": "A frozen coast, its longhouses and ships, and the dead under the snow.",
+  "about": "Sixty pieces for a hard winter by the sea: snowed-in longhouses, longships, a hunters' camp, burial mounds, and things that are better left in the ice. One of its maps goes from the deck of a ship stuck in a glacier down to a throne of ice.",
+  "date": "2027-01-01",
+  "needs": "0.14.0",
+  "sizeMB": 10.1,
+  "cover": "stillfjord",
+  "banner": "ice-held-ship",
+  "groups": [
+    {"name": "Grounds", "pieces": [
+      {"id": "trodden-snow", "name": "Trodden snow"},
+      {"id": "clear-ice", "name": "Clear ice"},
+      {"id": "cracked-ice", "name": "Cracked ice"},
+      {"id": "glacier-ice", "name": "Blue glacier ice"},
+      {"id": "winter-water", "name": "Black winter water"},
+      {"id": "frozen-earth", "name": "Frozen earth"},
+      {"id": "straw-floor", "name": "Straw-strewn floor"}
+    ]},
+    {"name": "Winter wilds", "pieces": [
+      {"id": "snowy-pine", "name": "Snowy pine"},
+      {"id": "bare-winter-tree", "name": "Bare winter tree"},
+      {"id": "snowy-boulder", "name": "Snowy boulder"},
+      {"id": "snowy-bush", "name": "Snowy bush"},
+      {"id": "snowdrift", "name": "Snowdrift"},
+      {"id": "snowy-log", "name": "Snowy fallen trunk"},
+      {"id": "ice-floe", "name": "Ice floe"},
+      {"id": "ice-pillar", "name": "Ice pillar"},
+      {"id": "ice-spikes", "name": "Ice spikes"},
+      {"id": "ice-blocks", "name": "Cut blocks of ice"},
+      {"id": "ice-wall", "name": "Wall of ice blocks"},
+      {"id": "frozen-waterfall", "name": "Frozen waterfall"},
+      {"id": "ice-hole", "name": "Hole in the ice"}
+    ]},
+    {"name": "Longhouse", "pieces": [
+      {"id": "snowy-longhouse", "name": "Snowed-in longhouse"},
+      {"id": "snowy-hut", "name": "Snowed-in hut"},
+      {"id": "fire-pit", "name": "Long fire pit"},
+      {"id": "high-seat", "name": "High seat"},
+      {"id": "mead-table", "name": "Mead table"},
+      {"id": "fur-bed", "name": "Fur bed"},
+      {"id": "shield-rack", "name": "Shield rack"},
+      {"id": "fish-rack", "name": "Fish-drying rack"},
+      {"id": "loom", "name": "Loom"},
+      {"id": "ale-vat", "name": "Ale vat"},
+      {"id": "carved-post", "name": "Carved wolf post"},
+      {"id": "bearskin", "name": "Bearskin"},
+      {"id": "winter-stores", "name": "Winter stores"},
+      {"id": "snowy-palisade", "name": "Snowy palisade"}
+    ]},
+    {"name": "Ships and hunters", "pieces": [
+      {"id": "longship", "name": "Longship"},
+      {"id": "wrecked-longship", "name": "Wrecked longship"},
+      {"id": "dragon-prow", "name": "Broken dragon prow"},
+      {"id": "sail-and-oars", "name": "Sail, oars and anchor"},
+      {"id": "sledge", "name": "Sledge"},
+      {"id": "hide-tent", "name": "Hide tent"},
+      {"id": "fishing-spot", "name": "Ice fishing spot"},
+      {"id": "harpoon-rack", "name": "Harpoon rack"},
+      {"id": "hide-boat", "name": "Hide boat"},
+      {"id": "skis", "name": "Skis and snowshoes"}
+    ]},
+    {"name": "Barrows", "pieces": [
+      {"id": "carved-stone", "name": "Carved stone"},
+      {"id": "barrow-mound", "name": "Barrow mound"},
+      {"id": "burial-boat", "name": "King's burial boat"},
+      {"id": "frozen-warriors", "name": "Warriors frozen in ice"},
+      {"id": "ice-altar", "name": "Ice altar"},
+      {"id": "ice-throne", "name": "Ice throne"},
+      {"id": "grave-gifts", "name": "Grave gifts"},
+      {"id": "ring-of-signs", "name": "Ring of painted stones"},
+      {"id": "frost-door", "name": "Frost-covered door"},
+      {"id": "stone-guardian", "name": "Stone guardian"}
+    ]},
+    {"name": "Beasts", "pieces": [
+      {"id": "sled-dogs", "name": "Sled dogs"},
+      {"id": "white-bear", "name": "White bear"},
+      {"id": "mammoth-skeleton", "name": "Mammoth skeleton"},
+      {"id": "whale-ribs", "name": "Whale ribs"},
+      {"id": "giant-tracks", "name": "Giant's tracks"},
+      {"id": "shape-under-ice", "name": "Dark shape under the ice"}
+    ]}
+  ]
+}
