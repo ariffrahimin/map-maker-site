@@ -60,6 +60,14 @@ export async function photo(page: Page): Promise<Buffer> {
   return page.locator('main.stage canvas').screenshot();
 }
 
+/** How many colours a picture has: a painted map has thousands, a stage that nothing was drawn on has one. */
+export const colours = (page: Page, png: Buffer) => page.evaluate(async (data) => {
+  const picture = await createImageBitmap(new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type: 'image/png' }));
+  const canvas = Object.assign(document.createElement('canvas'), { width: picture.width, height: picture.height }), on = canvas.getContext('2d')!;
+  on.drawImage(picture, 0, 0);
+  return new Set(new Uint32Array(on.getImageData(0, 0, canvas.width, canvas.height).data.buffer)).size;
+}, png.toString('base64'));
+
 /** A folder with a picture that nobody else has. */
 async function artFolder(page: Page, name: string): Promise<string> {
   const png = await page.evaluate(() => {

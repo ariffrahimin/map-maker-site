@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page, type Request } from '@playwright/test';
-import { chooseArt, dialog, later, myMaps, newProject, online, photo, place, status, things } from './editing';
+import { chooseArt, colours, dialog, later, myMaps, newProject, online, photo, place, status, things } from './editing';
 import { continueWith, kept, logIn, someone } from './people';
 
 // The editor as it goes online, with the real functions behind it. Everything here is done as a GM does it.
@@ -60,7 +60,9 @@ test('the same map in another browser, own and pack art', async ({ context, brow
   await open(there, 'Glade');
   await page.reload();
   await open(page, 'Glade');
-  expect((await photo(there)).equals(await photo(page))).toBe(true);
+  const seen = await photo(page);
+  expect(await colours(page, seen)).toBeGreaterThan(1000);
+  expect((await photo(there)).equals(seen)).toBe(true);
   expect(await kept(there)).toContain('pack-small-pack.zip');
   await later(there, 60);
   await expect(status(there)).toHaveText('Saved');

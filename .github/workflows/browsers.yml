@@ -27,7 +27,7 @@ jobs:
       - run: npm ci
       - if: matrix.install
         run: npx playwright install --with-deps ${{ matrix.install }}
-      - run: npm run test:accounts -- --workers=2 --reporter=list --max-failures=4 look.spec
+      - run: npm run test:accounts -- --workers=2 --reporter=list --max-failures=6 look.spec
         env:
           CI: 'true'
           BROWSER: ${{ matrix.browser }}
@@ -42,3 +42,4 @@ jobs:
         with:
           name: results-${{ matrix.browser }}-${{ matrix.n }}
           path: test-results/
+# again
