@@ -1,4 +1,4 @@
-import { refuse, type My } from '../../_lib/answers';
+import { Refusal, refuse, type My } from '../../_lib/answers';
 import { readSession } from '../../_lib/sessions';
 
 /** Everything under /api/my goes through here: only with a login, and changes only from this site's own pages. */
@@ -12,7 +12,10 @@ export const onRequest = async ({ request, env, data, next }: My): Promise<Respo
     if (meant !== null && meant !== session.account.id) return refuse('other-account');
     data.account = session.account;
     data.now = now;
-    const given = await next(), res = new Response(given.body, given);
+    const given = await next().catch((e: unknown) => {
+      if (e instanceof Refusal) return refuse(e.code, e.more);
+      throw e;
+    }), res = new Response(given.body, given);
     if (!res.headers.has('Cache-Control')) res.headers.set('Cache-Control', 'no-store');
     if (session.renew && !res.headers.has('Set-Cookie')) res.headers.append('Set-Cookie', session.renew);
     return res;

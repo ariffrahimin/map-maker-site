@@ -31,3 +31,11 @@ export async function readJson(request: Request): Promise<Record<string, unknown
   const body: unknown = await request.json().catch(() => null);
   return body && typeof body === 'object' && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
 }
+
+/** Thrown anywhere under /api/my, the gate answers with it. */
+export class Refusal extends Error {
+  constructor(readonly code: Code, readonly more: object = {}) {
+    super(code);
+    this.name = 'Refusal';
+  }
+}
