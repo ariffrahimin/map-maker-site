@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { artFolder, dialog, later, myMaps, newProject, online, photo, place, status, things } from './editing';
+import { chooseArt, dialog, later, myMaps, newProject, online, photo, place, status, things } from './editing';
 import { continueWith, kept, logIn, someone } from './people';
 
 // The editor as it goes online, with the real functions behind it. Everything here is done as a GM does it.
@@ -37,9 +37,7 @@ test('from the login page to a saved map', async ({ page }) => {
 test('the same map in another browser, own and pack art', async ({ context, browser }) => {
   const name = someone(), page = await enter(context, name, true);
   await newProject(page, 'Glade');
-  const chooser = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Add art folder…' }).click();
-  await (await chooser).setFiles(await artFolder(page, 'owl'));
+  await chooseArt(page, 'owl');
   await dialog(page).locator('[name=pxPerSquare]').fill('32');
   await dialog(page).getByRole('button', { name: 'Add' }).click();
   await dialog(page).getByRole('button', { name: 'OK' }).click();
@@ -165,9 +163,7 @@ test('two accounts see nothing of each other', async ({ context, browser }) => {
   page.on('request', (r) => { const u = new URL(r.url()); if (u.pathname.startsWith('/api/my/')) asked.add(`${r.method()} ${u.pathname}`); });
   await logIn(page, someone());
   await newProject(page, 'Secret');
-  const chooser = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Add art folder…' }).click();
-  await (await chooser).setFiles(await artFolder(page, 'owl'));
+  await chooseArt(page, 'owl');
   await dialog(page).getByRole('button', { name: 'Add' }).click();
   await dialog(page).getByRole('button', { name: 'OK' }).click();
   await place(page, (await page.locator('aside.library .asset-tile[data-asset^="user:"]').first().getAttribute('data-asset'))!, 0, 0);

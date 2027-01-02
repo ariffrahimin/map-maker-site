@@ -61,7 +61,7 @@ export async function photo(page: Page): Promise<Buffer> {
 }
 
 /** A folder with a picture that nobody else has. */
-export async function artFolder(page: Page, name: string): Promise<string> {
+async function artFolder(page: Page, name: string): Promise<string> {
   const png = await page.evaluate(() => {
     const c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }), g = c.getContext('2d')!;
     for (const [i, x] of [...crypto.getRandomValues(new Uint8Array(16))].entries()) {
@@ -72,4 +72,14 @@ export async function artFolder(page: Page, name: string): Promise<string> {
   }), dir = mkdtempSync(join(tmpdir(), 'own-art-'));
   writeFileSync(join(dir, `${name}.png`), Buffer.from(png, 'base64'));
   return dir;
+}
+
+/** Chooses a folder with such a picture for the Library, up to the window that asks about it. */
+export async function chooseArt(page: Page, name: string): Promise<void> {
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Add art folder…' }).click();
+  // Not waited for: with a folder, Playwright hands over the files and begins to listen for them at the same time, and now and
+  // then waits for ever in Safari's engine for what has come already.
+  void (await chooser).setFiles(await artFolder(page, name)).catch(() => {});
+  await expect(dialog(page).getByRole('button', { name: 'Add' })).toBeVisible();
 }
