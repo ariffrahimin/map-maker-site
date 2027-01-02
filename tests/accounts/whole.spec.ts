@@ -5,6 +5,20 @@ import { continueWith, kept, logIn, someone } from './people';
 // The editor as it goes online, with the real functions behind it. Everything here is done as a GM does it.
 test.setTimeout(Number(process.env.EACH ?? 60_000));
 
+// TEMPORARY
+const stateOf = () => {
+  const list = document.querySelector('[data-maps]')!, css = (e: Element) => { const b = e.getBoundingClientRect(), c = getComputedStyle(e); return [e.tagName + '.' + e.className, b.x, b.y, b.width, b.height, c.display, c.visibility, c.opacity, e.checkVisibility(), e.checkVisibility({ visibilityProperty: true } as never)]; };
+  return JSON.stringify({ html: list.outerHTML.slice(0, 500), up: (() => { const u = []; for (let e: Element | null = list; e; e = e.parentElement) u.push(css(e)); return u; })(), cards: [...list.querySelectorAll('*')].slice(0, 6).map(css), hidden: document.hidden, size: [innerWidth, innerHeight], now: performance.now(),
+    calls: performance.getEntriesByType('resource').filter((r) => /api|packs|starter\.|\.zip|json/.test(r.name)).slice(-14).map((r) => [new URL(r.name).pathname.slice(0, 40), Math.round(r.startTime), Math.round(r.duration)]) });
+};
+test.afterEach(async ({ browser }, info) => {
+  if (info.status === info.expectedStatus) return;
+  for (const c of browser.contexts()) for (const p of c.pages()) for (const ms of [0, 3000]) {
+    await new Promise((ok) => setTimeout(ok, ms));
+    console.log(`\n@@STATE ${info.repeatEachIndex} ${ms} ${await Promise.race([p.evaluate(stateOf).catch((e: Error) => e.message), new Promise((ok) => setTimeout(() => ok('no answer'), 5000))])}`);
+  }
+});
+
 /** A window with this person logged in and My maps open, on a clock that the test moves. */
 async function enter(context: BrowserContext, name: string, first = false): Promise<Page> {
   const page = await context.newPage();
