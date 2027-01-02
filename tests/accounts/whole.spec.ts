@@ -1,0 +1,263 @@
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { artFolder, dialog, later, myMaps, newProject, online, photo, place, status, things } from './editing';
+import { continueWith, kept, logIn, someone } from './people';
+
+// The editor as it goes online, with the real functions behind it. Everything here is done as a GM does it.
+test.setTimeout(Number(process.env.EACH ?? 60_000));
+
+/** A window with this person logged in and My maps open, on a clock that the test moves. */
+async function enter(context: BrowserContext, name: string, first = false): Promise<Page> {
+  const page = await context.newPage();
+  await page.clock.install();
+  if (first) await logIn(page, name); else await page.goto('/editor/');
+  await expect(myMaps(page)).toBeVisible({ timeout: 20_000 });
+  return page;
+}
+const open = async (page: Page, name: string) => {
+  await myMaps(page).getByRole('button', { name: `Open ${name}`, exact: true }).click();
+  await expect(myMaps(page)).toBeHidden();
+};
+const BARREL = 'starter:barrel', CRATE = 'starter:crate';
+
+test('from the login page to a saved map', async ({ page }) => {
+  await page.goto('/login/');
+  await continueWith(page, 'Discord', someone());
+  await expect(myMaps(page)).toContainText('No maps yet');
+  await newProject(page, 'Crypt');
+  await place(page, BARREL, 0, 0);
+  await expect(status(page)).toHaveText('Saving…');
+  // Nothing more to do: on the real clock it is saved by itself.
+  await expect(status(page)).toHaveText('Saved', { timeout: 20_000 });
+  expect(await things(page, 'Crypt')).toEqual([BARREL]);
+  await page.reload();
+  await open(page, 'Crypt');
+  await expect(status(page)).toHaveText('Saved');
+});
+
+test('the same map in another browser, own and pack art', async ({ context, browser }) => {
+  const name = someone(), page = await enter(context, name, true);
+  await newProject(page, 'Glade');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Add art folder…' }).click();
+  await (await chooser).setFiles(await artFolder(page, 'owl'));
+  await dialog(page).locator('[name=pxPerSquare]').fill('32');
+  await dialog(page).getByRole('button', { name: 'Add' }).click();
+  await dialog(page).getByRole('button', { name: 'OK' }).click();
+  const own = await page.locator('aside.library .asset-tile[data-asset^="user:"]').first().getAttribute('data-asset');
+  await place(page, own!, -120, -60);
+  await page.getByRole('button', { name: 'Art packs…' }).click();
+  await dialog(page).getByRole('button', { name: /^Download/ }).click();
+  await expect(dialog(page)).toContainText('In your Library');
+  await page.keyboard.press('Escape');
+  await page.fill('[data-library-search]', 'test circle');
+  await place(page, 'pack:small-pack:test-circle', 120, 60);
+  await page.keyboard.press('ControlOrMeta+s');
+  await expect(status(page)).toHaveText('Saved');
+  expect(await things(page, 'Glade')).toEqual([own, 'pack:small-pack:test-circle']);
+
+  const there = await enter(await browser.newContext(), name, true);
+  await open(there, 'Glade');
+  await page.reload();
+  await open(page, 'Glade');
+  expect((await photo(there)).equals(await photo(page))).toBe(true);
+  expect(await kept(there)).toContain('pack-small-pack.zip');
+  await later(there, 60);
+  await expect(status(there)).toHaveText('Saved');
+  await there.context().close();
+});
+
+test('two windows', async ({ context }) => {
+  const one = await enter(context, someone(), true);
+  await newProject(one, 'Keep');
+  await place(one, BARREL, 0, 0);
+  await one.keyboard.press('ControlOrMeta+s');
+  await expect(status(one)).toHaveText('Saved');
+  const two = await enter(context, '');
+  await open(two, 'Keep');
+  await place(two, CRATE, 90, 0);
+  await later(two);
+  await expect(status(two)).toHaveText('Saved');
+  await place(one, CRATE, -90, 0);
+  await place(one, CRATE, -90, 90);
+  await later(one);
+  await expect(dialog(one)).toContainText('This project was changed in another window.');
+  await dialog(one).getByRole('button', { name: 'Keep mine as a copy' }).click();
+  await expect(status(one)).toHaveText('Saved');
+  expect([await things(one, 'Keep'), await things(one, 'Keep (copy)')]).toEqual([[BARREL, CRATE], [BARREL, CRATE, CRATE]]);
+});
+
+test('the connection cut in the middle of a save, and the answer lost', async ({ context }) => {
+  const page = await enter(context, someone(), true);
+  await newProject(page, 'Keep');
+  await place(page, BARREL, 0, 0);
+  await page.keyboard.press('ControlOrMeta+s');
+  await expect(status(page)).toHaveText('Saved');
+  // The website takes the save, but its answer never comes.
+  let lost = 0;
+  await page.route('**/api/my/projects/*', async (r) => {
+    if (r.request().method() !== 'PUT' || lost++) return r.fallback();
+    await r.fetch();
+    await r.abort('connectionreset');
+  });
+  await place(page, CRATE, 90, 0);
+  await later(page);
+  await expect(status(page)).toHaveText('Not online: kept on this computer');
+  expect([lost, await things(page, 'Keep')]).toEqual([1, [BARREL, CRATE]]);
+  await place(page, CRATE, -90, 0);
+  await later(page, 31);
+  await expect(status(page)).toHaveText('Saved');
+  await expect(dialog(page)).toHaveCount(0);
+  expect(await things(page, 'Keep')).toEqual([BARREL, CRATE, CRATE]);
+
+  // No line at all, and the window closed meanwhile: the next visit brings it online.
+  await context.setOffline(true);
+  await place(page, BARREL, 0, 90);
+  await later(page);
+  await expect(status(page)).toHaveText('Not online: kept on this computer');
+  await page.close();
+  await context.setOffline(false);
+  const next = await enter(context, '');
+  await expect(next.getByText('Changes that are only on this computer')).toBeVisible();
+  await next.getByRole('button', { name: 'Go on with it' }).click();
+  await expect(status(next)).toHaveText('Saved');
+  expect(await things(next, 'Keep')).toEqual([BARREL, CRATE, CRATE, BARREL]);
+});
+
+test('a login that ended', async ({ context }) => {
+  const name = someone(), page = await enter(context, name, true);
+  await newProject(page, 'Keep');
+  await place(page, BARREL, 0, 0);
+  await page.keyboard.press('ControlOrMeta+s');
+  await expect(status(page)).toHaveText('Saved');
+  await context.clearCookies();
+  await place(page, CRATE, 90, 0);
+  await later(page);
+  await expect(dialog(page)).toContainText("You're logged out. Your work is kept on this computer.");
+  const popup = page.waitForEvent('popup');
+  await dialog(page).getByRole('button', { name: 'Log in' }).click();
+  await continueWith(await popup, 'Google', name);
+  await expect(status(page)).toHaveText('Saved');
+  await expect(dialog(page)).toHaveCount(0);
+  expect(await things(page, 'Keep')).toEqual([BARREL, CRATE]);
+});
+
+test('a new version in the middle of work', async ({ context }) => {
+  const page = await enter(context, someone(), true);
+  await newProject(page, 'Keep');
+  await page.route('**/api/my/**', async (r) => {
+    const res = await r.fetch();
+    await r.fulfill({ response: res, headers: { ...res.headers(), 'x-editor': 'ffffffffff' } });
+  });
+  await place(page, BARREL, 0, 0);
+  await later(page);
+  await expect(page.getByText('new version')).toBeVisible();
+  await place(page, CRATE, 90, 0);
+  await page.getByRole('button', { name: 'Reload' }).click();
+  await expect(myMaps(page)).toBeVisible({ timeout: 20_000 });
+  expect(await things(page, 'Keep')).toEqual([BARREL, CRATE]);
+});
+
+test('two accounts see nothing of each other', async ({ context, browser }) => {
+  const page = await context.newPage(), asked = new Set<string>();
+  page.on('request', (r) => { const u = new URL(r.url()); if (u.pathname.startsWith('/api/my/')) asked.add(`${r.method()} ${u.pathname}`); });
+  await logIn(page, someone());
+  await newProject(page, 'Secret');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Add art folder…' }).click();
+  await (await chooser).setFiles(await artFolder(page, 'owl'));
+  await dialog(page).getByRole('button', { name: 'Add' }).click();
+  await dialog(page).getByRole('button', { name: 'OK' }).click();
+  await place(page, (await page.locator('aside.library .asset-tile[data-asset^="user:"]').first().getAttribute('data-asset'))!, 0, 0);
+  await page.keyboard.press('ControlOrMeta+s');
+  await expect(status(page)).toHaveText('Saved');
+  await page.keyboard.press('ControlOrMeta+,');
+  await dialog(page).getByRole('button', { name: 'Dark' }).click();
+  await page.keyboard.press('Escape');
+  await expect.poll(() => [...asked].some((a) => a.startsWith('PUT /api/my/kept/'))).toBe(true);
+  await expect.poll(async () => (await (await page.request.get('/api/my/kept')).json()).items.length).toBe(1);
+
+  const them = await (await browser.newContext()).newPage();
+  await logIn(them, someone('Tom'));
+  const origin = new URL(page.url()).origin, whole = [...asked].filter((a) => a.split('/').length > 4);
+  expect(whole.map((a) => a.replace(/\/[^/]+$/, '')).sort()).toEqual(['PUT /api/my/kept', 'PUT /api/my/pictures', 'PUT /api/my/projects']);
+  for (const address of new Set(whole.map((a) => a.split(' ')[1]))) {
+    for (const method of ['GET', 'DELETE']) {
+      const res = await them.request.fetch(address, { method, headers: { Origin: origin } });
+      // Deleting a kept file that isn't there is no fault, and touches nobody else's.
+      if (method === 'GET' || address.includes('/projects/')) expect([address, method, res.status()]).toEqual([address, method, 404]);
+      expect(await res.text()).not.toContain('Secret');
+    }
+  }
+  expect(await online(them)).toEqual([]);
+  expect((await (await them.request.get('/api/my/kept')).json()).items).toEqual([]);
+  // The first one has all of it still.
+  for (const address of new Set(whole.map((a) => a.split(' ')[1]))) expect([address, (await page.request.get(address)).status()]).toEqual([address, 200]);
+  await them.context().close();
+});
+
+for (const evening of (process.env.EVENINGS ?? '42').split(',')) test(`30 minutes of random work in two windows, one account (${evening})`, async ({ context }, info) => {
+  test.setTimeout(Number(process.env.EACH ?? 150_000));
+  // The same each time; another number tries another evening.
+  let seed = Number(evening);
+  const random = (n: number) => { seed = (seed * 48271) % 2147483647; return seed % n; };
+  interface Window { page: Page; project: string; has: string[]; offline: boolean }
+  const windows: Window[] = [];
+  for (const [i, project] of ['North', 'South'].entries()) {
+    const page = await enter(context, someone(), i === 0);
+    await newProject(page, project);
+    windows.push({ page, project, has: [], offline: false });
+  }
+  const steps: string[] = [];
+  const settled = async (w: Window) => {
+    await w.page.keyboard.press('ControlOrMeta+s');
+    await expect(status(w.page), steps.join(', ')).toHaveText('Saved', { timeout: 15_000 });
+  };
+  const line = async (w: Window, off: boolean) => {
+    w.offline = off;
+    if (off) await w.page.route('**/api/my/**', (r) => r.abort());
+    else await w.page.unroute('**/api/my/**');
+  };
+  for (let minute = 0; minute < 30; minute++) {
+    const w = windows[random(2)], what = random(10), say = (s: string) => steps.push(`${w.project} ${s}`);
+    if (what < 5) {
+      say('places');
+      for (let n = random(3); n >= 0; n--) {
+        const asset = [BARREL, CRATE][random(2)];
+        await place(w.page, asset, random(300) - 150, random(200) - 100);
+        w.has.push(asset);
+      }
+    } else if (what === 5) {
+      say(w.offline ? 'is back online' : 'goes offline');
+      await line(w, !w.offline);
+    } else if (what === 6) {
+      say('saves');
+      await w.page.keyboard.press('ControlOrMeta+s');
+    } else if (what === 7 && w.has.length) {
+      say('undoes nothing it should keep');
+      await place(w.page, BARREL, 0, 0);
+      await w.page.keyboard.press('ControlOrMeta+z');
+    } else {
+      // Killed, like in a crash, and opened again: what is ten seconds old has to be there.
+      say('dies and opens');
+      await later(w.page);
+      await expect(status(w.page), steps.join(', ')).toHaveText(/^(Saved|Not online: kept on this computer)$/);
+      w.offline = false;
+      await w.page.close({ runBeforeUnload: false });
+      w.page = await enter(context, '');
+      await expect(myMaps(w.page)).toContainText('of 10 projects');
+      const left = myMaps(w.page).getByRole('listitem').filter({ hasText: w.project }).getByRole('button', { name: 'Go on with it' });
+      if (await left.count()) steps.push('(finds a copy)');
+      if (await left.count()) await left.click(); else await open(w.page, w.project);
+      await expect(myMaps(w.page)).toBeHidden();
+      await expect(w.page).toHaveTitle(new RegExp(`— ${w.project} —`));
+    }
+    for (const x of windows) await later(x.page, 1 + random(59));
+  }
+  info.annotations.push({ type: 'steps', description: steps.join(', ') });
+  for (const w of windows) {
+    if (w.offline) await line(w, false);
+    await settled(w);
+    expect(await things(w.page, w.project), steps.join(', ')).toEqual(w.has);
+  }
+  expect((await online(windows[0].page)).map((p) => p.name).sort()).toEqual(['North', 'South']);
+});

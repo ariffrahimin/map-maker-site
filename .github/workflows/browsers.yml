@@ -1,0 +1,41 @@
+# The editor and its accounts in four browsers. By hand before a large change goes live, and when this file changes:
+# Actions → Browsers → Run workflow.
+name: Browsers
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/browsers.yml']
+
+jobs:
+  whole:
+    name: ${{ matrix.browser }}
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: chrome, on: ubuntu-latest }
+          - { browser: edge, on: ubuntu-latest }
+          - { browser: firefox, on: ubuntu-latest, install: firefox }
+          - { browser: safari, on: macos-latest, install: webkit }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - if: matrix.install
+        run: npx playwright install --with-deps ${{ matrix.install }}
+      - run: npm run test:accounts -- --workers=2 --reporter=list
+        env:
+          CI: 'true'
+          BROWSER: ${{ matrix.browser }}
+          EACH: '150000'
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: results-${{ matrix.browser }}
+          path: test-results/
