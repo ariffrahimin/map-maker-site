@@ -31,8 +31,8 @@ From the owner's three screenshots. They show Inkarnate's home and profile, not 
 - On every screen of the editor a GM sees whose account is open, and reaches everything about it with two clicks.
 - Nothing about the account leads out of the editor, except choosing a second way to log in, which Google and Discord
   only allow on their own pages.
-- The desktop app logs in through the browser, and then shows and saves the same projects as the web.
-- The desktop app without an account works exactly as it does today.
+- The desktop app logs in through the browser, step by step as Figma's does, and then shows and saves the same projects
+  as the web. Files on the computer go on working beside them.
 
 ## Not in this part
 
@@ -43,7 +43,7 @@ cards in My maps, the front page, showing who is logged in on the website's othe
 
 - Losing work, or saving it to the wrong person's account.
 - Somebody getting into an account by sending a GM a link.
-- A GM who never wanted an account being pushed to make one, or losing sight of the files on their computer.
+- A GM who updates the desktop app and can't get at the files on their computer.
 
 ---
 
@@ -166,29 +166,36 @@ same.
 
 ---
 
-# Part B: logging in on the desktop
+# Part B: logging in on the desktop, the Figma way
+
+The owner, on 2027-01-02, with three pictures of Figma's desktop login: "for plan B, desktop I would you to follow Figma
+flow." This replaces the first version of part B, in which the app could also be used without an account.
+
+| Figma | Cartogrim |
+|---|---|
+| The app opens on a page with one button, "Log in with browser", and "No account? Create one" | The same |
+| The browser shows the login page | The same, with Google and Discord |
+| "Log in as …", a button "Open the desktop app", and "Log in with another account" | The same, with the name; we have no email address to show |
+| The button opens the app, logged in | The same |
+| There is no way past the login | The same |
 
 ## Approaches
 
-**Where the GM logs in.** In their own browser. A login page inside the app's window isn't possible: Google refuses it
-([their notice](https://developers.googleblog.com/2021/06/upcoming-security-changes-to-googles-oauth-2.0-authorization-endpoint.html)),
-and in the browser they are often logged in already.
+**How the login gets from the browser to the app**
 
-**How the login gets back to the app**
+1. **A link of our own, `cartogrim://` (recommended).** It is what a button called "Open the desktop app" promises: the
+   browser asks whether to open Cartogrim, and the app comes to the front. Windows and the Mac learn about the link when
+   the app is installed ([Tauri's notes](https://v2.tauri.app/plugin/deep-linking/)). It needs one more plugin of Tauri.
+2. An address on the same computer, where the app listens for a moment. Nothing has to be registered, but the app
+   doesn't come forward by itself, and browsers are getting stricter about such addresses. It takes over if 1 fails its
+   trial.
+3. A short code to type. A stranger can send a GM such a code with a story, and the stranger's app is then logged in.
+   Not chosen, and not offered as a way out either.
 
-1. **The browser hands it to an address on the same computer (recommended).** While it waits, the app listens at
-   `127.0.0.1` on a free port, which only programs on that computer can reach. Nothing has to be installed or registered,
-   and the login can only ever arrive on the computer whose browser said yes. The weak point: a browser or a virus
-   scanner might get in the way one day. Microsoft says it has no plans to restrict this kind of step in Edge, and also
-   that a fault in an early version once did
-   ([source](https://learn.microsoft.com/en-us/deployedge/ms-edge-local-network-access)).
-2. A link of our own, `cartogrim://`. It brings the app to the front by itself. But it has to be registered by each
-   installer, works only for the installed app ([Tauri's notes](https://v2.tauri.app/plugin/deep-linking/)), and is one
-   more plugin. It is the way to fall back on if 1 fails its trial.
-3. A short code to compare or type. Works everywhere. But a stranger can send a GM such a code with a story, and the
-   stranger's app is then logged in. Not chosen, and not offered as a way out either, for that reason.
+A login page inside the app's own window isn't possible: Google refuses it
+([their notice](https://developers.googleblog.com/2021/06/upcoming-security-changes-to-googles-oauth-2.0-authorization-endpoint.html)).
 
-**What the desktop shows once logged in**
+**What the app shows once logged in**
 
 1. **Both, side by side (recommended):** the account's projects, and the files on this computer.
 2. Only the account's. Simpler, but a GM's files would seem to be gone.
@@ -196,33 +203,33 @@ and in the browser they are often logged in already.
 
 ## What people see
 
-**Before.** The app starts as it does now, with no question about an account. The start page takes the shape of My maps:
-the left bar, "On this computer" with the recent files, and the finished maps. The offer to restore unsaved work stays
-at the top. At the bottom of the bar: a dashed circle, "Log in".
+**1. The app's login page.** The logo at the top left. In the middle: "Log in or create an account to make maps", the
+button **Log in with browser**, and below it "No account? **Create one**". Both open the browser on the same page, since
+the first login makes the account. The button then says "Waiting for your browser…", and below it stands "Nothing
+happened? **Open it again**". A notice about a new version of the app shows here too, so that nobody is stuck with an app
+whose login is broken.
 
-**Logging in.**
+**2. In the browser, not logged in:** the login page as it is, with Google and Discord.
 
-1. A click on it opens a small window in the app: "Your browser is open. Log in there, then come back." with **Open it
-   again** and **Cancel**. Meanwhile the browser shows the website.
-2. If the GM isn't logged in there, the usual two buttons come first.
-3. Then the website asks: **"Log in the app?** The Cartogrim app on this computer wants to open Mira's account: your
-   maps, and saving to them." **Yes, log in the app**, or **No**. Below: "Say yes only if you just pressed Log in in the
-   app yourself. Not Mira? Log in as somebody else."
-4. The page then says "You're logged in. Go back to the app." The app comes to the front where the system allows it, and
-   the circle shows the M.
+**3. In the browser, logged in:** "**Log in as Mira**", the button **Open the desktop app**, and "Not Mira? **Log in with
+another account**". Someone who is logged in on the website already starts here. After the press the page says "You can
+close this tab", and keeps the button in case nothing opened.
 
-After ten minutes, or with Cancel, the app stops waiting. Logging in again is always possible. An open map stays open
-all the while.
-
-**After.** The circle, the menu and the profile are those of part A. My maps has two lists:
+**4. The app comes to the front, logged in.** The circle, the menu and the profile are those of part A. My maps has two
+lists:
 
 - **In your account:** the same cards as on the web.
 - **On this computer:** the recent files, as now. Each has in its menu **Put in my account**, which makes a copy there.
   The file stays as it is, and the app says so.
 
-**New project** asks where: **In my account** or **On this computer**. It remembers the last answer. Without an account
-it doesn't ask. A finished map asks the same. **Open a file…** opens the file itself, as now, and saving goes to the
-file; on the web it goes on making a project in the account.
+The offer to restore unsaved work comes here, after the login.
+
+**From then on the app starts straight on My maps.** It asks for the login again only after Log out, or when the login has
+ended: 30 days after its last use, or through Log out everywhere.
+
+**New project** asks where: **In my account** or **On this computer**. It remembers the last answer. A finished map asks
+the same. **Open a file…** opens the file itself, as now, and saving goes to the file; on the web it goes on making a
+project in the account.
 
 **While working.** A project from the account saves itself, and the top bar says "Saved" as on the web. A project from a
 file is saved with Save, as now. File has **Download a copy…** for the first and Save and Save as… for the second. The
@@ -230,31 +237,48 @@ status at the top always says which of the two it is. If the same project is cha
 question comes, with its words made right for two computers: "This project was changed somewhere else." **Keep mine as a
 copy**, or **Open the newer one**.
 
-**Without internet.** Files work as always. The account's list says that the website can't be reached. A project of the
-account that is open goes on, its changes are kept on this computer, and they are sent when the connection is back or at
-the next start.
+**Without internet.** Someone who has logged in before gets in all the same, and files work as always. The account's list
+says that the website can't be reached. A project of the account that is open goes on, its changes are kept on this
+computer, and they are sent when the connection is back or at the next start. Only the very first login needs the
+internet.
 
-**Logging out** sends what waits, asks if something can't be sent, closes a project of the account, and leaves every file
-and a project from a file alone.
+**Logging out** first sends what waits, and asks if something can't be sent. A project from a file asks Save, Don't save or
+Cancel, as closing it does. Then the login page comes. No file is touched.
+
+**If the login ends with a map open,** nothing closes. The circle becomes "Log in", as in part A, and the login page comes
+only at the next start with internet.
+
+## What this changes for those who have the app
+
+- After the update they have to log in once before they see their maps again. Their files stay where they are, and are in
+  the list after the login.
+- Someone with neither Google nor Discord can't use the new version. The old one goes on working if they don't update.
+- **The website promises the opposite today.** The download page says "It is free, and needs no account", the privacy
+  page says of the app "It works without an account", and the terms say that a downloaded project opens "in the desktop
+  app without an account". All three are changed when this version comes out, not before, and the change log says so.
+- The promise behind it stays: every project can be downloaded whole, and opens with any account, also a new one.
+- The note to the testers and the release's description say it in their first line.
 
 ## Rules that matter
 
 - **Only the app that asked gets in.** The app makes up a secret for each try and sends only its fingerprint along
   (SHA-256). The code that comes back through the browser works once, for 60 seconds, and only together with the secret.
-  Whoever sees the code alone can do nothing with it.
-- **The website only ever sends the code to `127.0.0.1`.** It takes a port number from the app, never an address.
-- **A link from a stranger can't help them.** The code goes to the GM's own computer, where no app waits for it. A
-  stranger's code sent to the GM's app is refused too, because it doesn't belong to that app's try.
-- **A yes needs a click,** on a page that can't be shown inside another page, and that names the account.
+  Another program that pretends to own `cartogrim://` can do nothing with the code.
+- **A link from a stranger can't help them.** The code goes to the app on the GM's own computer, which refuses it because
+  it didn't ask. A stranger's code sent to the GM's app is refused too, so that nobody works in somebody else's account
+  without knowing.
+- **The app only takes one kind of link,** and checks every part of it. Anything else does nothing but bring the app to
+  the front. A link never opens a project or a file.
+- **Opening the app needs a press,** on a page that can't be shown inside another page, and that names the account.
 - **The app's login is its own.** It isn't the browser's. Logging out in one leaves the other; Log out everywhere ends
-  all. It ends 30 days after its last use, as on the web.
+  all.
 - **The editor's page never sees the key.** Only the Rust side holds it, and sends it to
   `https://cartogrim.com/api/my/` and to nowhere else. It is never written to a log.
 - **Where the key is kept:** in a file of its own that only this user of the computer can read. The system's keychain
   would be the better place, but without a paid signature a Mac would ask for permission again after each update. When the
   app is signed, it moves there. A program that runs as the GM could read the file, as it could read much else of theirs.
-- **Never to the wrong account.** Every save names the account it is for, as on the web. If a project is open and
-  somebody else logs in, it isn't saved to theirs.
+- **Never to the wrong account.** Every save names the account it is for, as on the web.
+- **The login page is a door, not a lock.** Files on a computer can be opened by whoever uses that computer, as now.
 - **Older apps and a newer website.** The app says its version with each call. If the website can't serve it any more, it
   says "Update Cartogrim to open and save online", and files go on working. A project that a newer version has made
   isn't opened, and never overwritten.
@@ -270,21 +294,21 @@ and a project from a file alone.
 Nothing new is learnt about anyone. The database gets one table for the codes, deleted when used or run out, and a mark
 on each login saying whether it is a browser or an app.
 
-The privacy page needs two changes. With part A: the name is the one Google or Discord shows, "or the one you choose".
-With part B: what logging in on the desktop does and keeps. Both go in the change log, as the page promises.
+With part A the privacy page says that the name is the one Google or Discord shows, "or the one you choose". With part B
+its section on the desktop app is written anew: that the app needs an account, and what logging in does and keeps.
 
 ## How it is built
 
-**A trial first.** Before anything else, a throwaway app that only logs in, on Windows, a Mac and Linux, with the usual
-browser of each. The owner or testers run it. If the way back to the app is blocked anywhere, approach 2 takes its place
-and the rest of this design stays.
+**A trial first.** Before anything else, a throwaway app that only logs in, on Windows and a Mac, with the usual browsers
+there. The owner or testers run it. If the button doesn't open the app somewhere, approach 2 takes its place, and what
+people see stays nearly the same.
 
 **Server.**
 
-- `/login/app/?port=…&check=…&state=…`: the page with the question. It takes only a port from 1024 to 65535, and 43
-  letters each for the other two. They wait in the tab while the GM logs in with Google or Discord (a new goal, `app`).
-- `POST /api/my/app` with the fingerprint: called by Yes, gives a code. The page then goes to
-  `http://127.0.0.1:<port>/?code=…&state=…`.
+- `/login/app/?check=…&state=…`: screen 3, or screen 2 first. It takes 43 letters for each of the two and nothing else.
+  They wait in the tab while the GM logs in with Google or Discord (a new goal, `app`).
+- `POST /api/my/app` with the fingerprint: called by the button, gives a code. The page then opens
+  `cartogrim://login?code=…&state=…`. Each press makes a new code, and the one before stops working.
 - `POST /api/login/app` with code and secret: gives the app's key, 32 random bytes. The database keeps only its hash.
 - `/api/my/*` also accepts `Authorization: Bearer <key>`. Such a call is judged by the key alone: cookies are ignored,
   and it needs no `Origin`, since a browser never adds such a key by itself. A browser's login doesn't work as a key, nor
@@ -294,20 +318,23 @@ and the rest of this design stays.
 
 **App, Rust side.**
 
-- `login_start`, `login_cancel`, `login_end`, and `account_call` for everything under `/api/my/`. It uses `reqwest`,
-  which the updater brings in already.
-- The listener binds to `127.0.0.1` with a port the system picks. It answers only the request with the right `state`,
-  sends the browser on to `/login/done/`, so that the code doesn't stay in the address bar, and closes.
+- The plugin `deep-link`, with the link `cartogrim` in the settings of the app, and the single-instance plugin's own
+  support for it: on Windows the link starts the app a second time, which hands it to the one that is open. If the app
+  was closed after it asked, the link starts it, the try is over, and the login page comes.
+- `login_start`, `login_end`, and `account_call` for everything under `/api/my/`. It uses `reqwest`, which the updater
+  brings in already.
 - The editor's page may read the app's data folder today. The key's file is shut out of that by a deny rule, and a test
   shows that the page can't read it.
 
 **App, editor side.**
 
+- `src/ui/loginPage.ts`: screen 1. `main.ts` shows it in place of the start page when there is no key. The check for
+  updates runs before it.
 - `AccountApi` takes its `fetch` from outside already. On the desktop it gets one that goes through `account_call`.
 - Today a run of the editor is either all account or all files. On the desktop each open project brings its own home.
   This is the largest piece of the work, and where work could get lost, so it is built and tested before the pages.
 - Copies of unsent work use names with a colon, which the desktop refuses in file names. There they get names that are
-  valid on Windows, a Mac and Linux.
+  valid on Windows and a Mac.
 
 **The next desktop version** brings this together with the new name, the new icon, and the step that removes the old
 "Map Maker" on Windows. Apps from before keep working and updating as now.
@@ -315,15 +342,20 @@ and the rest of this design stays.
 ## What the owner has to do
 
 - Part A: look at the preview, then say yes to going live.
-- Part B: run the trial app on a computer. Say yes to the change of the live database, to the merges, and create the
-  release as always. Nothing has to be changed at Google or Discord: the app's login goes through the website's.
+- Part B: run the trial app on a computer. Say yes to the new words in the terms and the privacy page, to the change of
+  the live database, and to the merges, and create the release as always. Nothing has to be changed at Google or
+  Discord: the app's login goes through the website's.
 
 ## Done when
 
-- A GM without an account sees no difference but the new start page, and all present desktop tests pass.
-- On Windows and a Mac, a GM logs in, opens a project made on the web, changes it, and finds the change on the web.
+- On Windows and a Mac, a GM goes through the four screens, opens a project made on the web, changes it, and finds the
+  change on the web.
+- Someone who updates from 0.15.0 finds all their recent files, saved rooms, settings, art packs and unsaved work after
+  logging in.
+- Tests show: a start without internet, with and without an earlier login; the browser closed halfway; the button pressed
+  twice; the app closed while it waited; the update notice on the login page.
 - Tests show that each of these is refused: a code used twice, after 60 seconds, with a wrong secret or a wrong `state`;
-  another address in place of the port; a browser's login used as a key; a key used as a cookie.
+  a link the app didn't ask for; a browser's login used as a key; a key used as a cookie.
 - Tests show that no work is lost: the connection breaking off in a save, the app being closed while offline, the login
   ending with a map open, a project changed on the web meanwhile, and switching between a file and a project of the
   account.
@@ -336,7 +368,7 @@ and the rest of this design stays.
 3. The profile is a window over the map, not a page of its own.
 4. The website's account page stays, for phones.
 5. My maps gets a row of finished maps to start from.
-6. The desktop app never demands an account.
+6. The desktop app needs an account, as Figma's does. Once logged in, it starts without internet too.
 7. New project on the desktop asks where to keep it.
 8. Saved rooms and settings on the desktop stay on the computer at first.
 9. Part A goes live by itself, before part B is built.
@@ -345,4 +377,4 @@ and the rest of this design stays.
 
 The exact spacing of the bar at each height, and how the heights are measured with large text. Icons, and the words of
 small messages in the voice of the present ones. Which four finished maps are shown. File names of the copies on the
-desktop. How the address `127.0.0.1` is stood in for in tests.
+desktop. How the link is stood in for in tests.
