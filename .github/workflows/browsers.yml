@@ -1,25 +1,48 @@
+# The editor and its accounts in four browsers. By hand before a large change goes live, and when this file changes:
+# Actions → Browsers → Run workflow.
 name: Browsers
 
 on:
+  workflow_dispatch:
   push:
     paths: ['.github/workflows/browsers.yml']
 
 jobs:
-  look:
+  whole:
     name: ${{ matrix.n }}
     runs-on: ${{ matrix.on }}
-    timeout-minutes: 20
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { n: gpu-mac, on: macos-latest, a: '' }
-          - { n: gpu-mac-headed, on: macos-latest, a: headed }
-          - { n: gpu-mac-15, on: macos-15, a: '' }
+          - { browser: firefox, n: eve-1, on: ubuntu-latest, install: firefox, screen: xvfb-run -a, more: --headed, w: 2 }
+          - { browser: firefox, n: eve-2, on: ubuntu-latest, install: firefox, screen: xvfb-run -a, more: --headed, w: 2 }
+          - { browser: firefox, n: eve-3, on: ubuntu-latest, install: firefox, screen: xvfb-run -a, more: --headed, w: 2 }
+          - { browser: firefox, n: eve-4, on: ubuntu-latest, install: firefox, screen: xvfb-run -a, more: --headed, w: 2 }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: npm }
+        with:
+          node-version: 22
+          cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps firefox
-      - run: node gpu.mjs ${{ matrix.a }}
+      - if: matrix.install
+        run: npx playwright install --with-deps ${{ matrix.install }}
+      - if: matrix.screen
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb xcompmgr libgl1-mesa-dri libglx-mesa0 libegl-mesa0 libgles2
+      - run: ${{ matrix.screen }} sh -c 'xcompmgr & npm run test:accounts -- --workers=2 --reporter=list --repeat-each=6 ${{ matrix.more }} whole -g 30.minutes'
+        env:
+          CI: 'true'
+          BROWSER: ${{ matrix.browser }}
+          EACH: '110000'
+          # One evening of random work that is always the same, and a new one each time.
+          EVENINGS: 42,${{ github.run_id }}
+      # What the pages showed, to read right here.
+      - if: failure()
+        run: for f in test-results/*/error-context.md; do echo "== $f"; sed -n '/# Page snapshot/,/# Test source/p' "$f" | head -80; done
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: results-${{ matrix.n }}
+          path: test-results/
