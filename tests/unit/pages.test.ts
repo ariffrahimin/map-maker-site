@@ -45,7 +45,7 @@ describe('download', () => {
     expect(html).toContain('href="/api/download/mac"');
   });
   it('helps past the warning of each system', () => {
-    for (const s of ['More info', 'Run anyway', 'Applications', 'Open it once', 'Open Anyway', 'href="/guide/#install-it"']) expect(html).toContain(s);
+    for (const s of ['More info', 'Run anyway', 'Applications', 'Open it once', 'Open Anyway', 'href="/guide/#install-the-desktop-app"']) expect(html).toContain(s);
   });
   it('shows the last three releases', () => {
     expect([...html.matchAll(/href="\/changelog\/([\d.]+)\/"/g)].map((m) => m[1])).toEqual(site.releases.slice(0, 3).map((r) => r.version));
@@ -59,13 +59,13 @@ describe('the guides', () => {
     expect(text(testing)).toContain(`version ${newest.version}`);
   });
   it('can be opened at the part about installing', () => {
-    expect(guide).toContain('<h2 id="install-it">Install it</h2>');
+    expect(guide).toContain('<h2 id="install-the-desktop-app">Install the desktop app</h2>');
   });
   it('start with their own title, once', () => {
     for (const html of [guide, testing]) expect(html.match(/<h1/g)).toHaveLength(1);
   });
   it('the guide covers what a new user needs and ends with the testers\' checklist', () => {
-    for (const h of ['Install it', 'Your first map', 'Into Roll20', 'Art packs', 'Updates', 'When something goes wrong']) expect(guide).toMatch(new RegExp(`<h2[^>]*>${h}</h2>`));
+    for (const h of ['In your browser', 'Install the desktop app', 'Your first map', 'Into Roll20', 'Art packs', 'Updates', 'When something goes wrong']) expect(guide).toMatch(new RegExp(`<h2[^>]*>${h}</h2>`));
     expect(guide).toContain('href="/guide/testing/"');
   });
   it('the checklist keeps its boxes to tick', () => {

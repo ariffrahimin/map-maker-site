@@ -174,7 +174,7 @@ export function renderDownload(site) {
     main: `<div class="wide head"><h1>Download Map Maker</h1><p class="lede">Free. No account, no code.</p></div>
 <div class="wide get">
 ${card('windows', 'Windows', 'Windows 10 or 11', 'Windows shows a warning', "We haven't paid for Microsoft's certificate yet. Press <b>More info</b>, then <b>Run anyway</b>. You only do this once.")}
-${card('mac', 'Mac', 'macOS 11 or later', "Mac says it can't check the app", "We haven't paid for Apple's certificate yet. Drag Map Maker into <b>Applications</b>. Open it once and close the message. Then open <b>System Settings</b>, then <b>Privacy &amp; Security</b>, scroll down and press <b>Open Anyway</b>. If it still won't open, <a href=\"/guide/#install-it\">see the guide</a>.")}
+${card('mac', 'Mac', 'macOS 11 or later', "Mac says it can't check the app", "We haven't paid for Apple's certificate yet. Drag Map Maker into <b>Applications</b>. Open it once and close the message. Then open <b>System Settings</b>, then <b>Privacy &amp; Security</b>, scroll down and press <b>Open Anyway</b>. If it still won't open, <a href=\"/guide/#install-the-desktop-app\">see the guide</a>.")}
 </div>
 <p class="wide center note">Version <span data-version>${site.releases[0].version}</span>. The app tells you when a new version is ready. New here? <a href="/guide/">Read the guide</a></p>
 <div class="wide"><h2 class="sub">Last releases</h2>

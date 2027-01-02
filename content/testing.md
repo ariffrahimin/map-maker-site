@@ -2,11 +2,25 @@
 
 ## Welcome
 
-Thanks for testing. Map Maker is a desktop app for painting battle maps and dropping them straight into Roll20, with the grid, walls, doors and lights already set up. This is version {{version}}, for Mac and Windows. The [change log](/changelog/) lists what each version added.
+Thanks for testing. Map Maker is for painting battle maps and dropping them straight into Roll20, with the grid, walls, doors and lights already set up. It runs in your browser, which is new, and as a desktop app for Mac and Windows, now in version {{version}}. The [change log](/changelog/) lists what each version added.
 
 The main question this test answers: **can you make a map you'd actually run a session on, and does it land in Roll20 correctly?** Plan on 45–60 minutes. Rough edges are expected, and every one you report helps.
 
-## Installing
+## In your browser
+
+[Log in](/login/) with Google or Discord. This is the newest part, so please start here, and do a few things on purpose that you'd rather not do with a real map:
+
+- [ ] **Get in.** How long does it take from the login page to your first map? Did anything make you stop and think?
+- [ ] **Trust it.** Paint for a while without saving, then close the window. Open Map Maker again: is everything there?
+- [ ] **Change computers.** Log in somewhere else, in another browser if you can, and open the same map. Does it look the same, with your own pictures and your art packs?
+- [ ] **Lose the connection.** Turn off your Wi-Fi, keep painting, close the window and turn it on again. Does My maps offer your work?
+- [ ] **Open a map twice.** Change it in both windows. Do you understand what Map Maker asks, and is either work lost?
+- [ ] **Bring your maps along.** Press **Open a file…** in My maps and choose a project from the desktop app. Then choose **Download a copy** in the menu on a project and open that in the desktop app.
+- [ ] **Delete and bring back** a project. Then look at [your account](/account/): is it clear what is kept about you?
+
+Tell us which browser you used: Chrome, Edge, Firefox or Safari.
+
+## Installing the desktop app
 
 The app isn't signed by Apple or Microsoft yet, so your computer will warn you the first time you open it. That's expected for a test build; the steps below get past it once, and after that it opens normally.
 
@@ -99,7 +113,7 @@ One message per problem is easiest to track. Include:
 
 - **What you did**, step by step, and what you expected to happen.
 - **What happened instead**, with a screenshot or a short screen recording.
-- **Your computer:** Mac or Windows, and the version (for example macOS 14 or Windows 11).
+- **Your computer:** Mac or Windows, and the version (for example macOS 14 or Windows 11). In the browser, also which one.
 - **The project file:** attach the `.mapproject` file if the problem is in a map. It holds everything needed to see the problem, including any of your own art it uses.
 - **For Roll20 problems:** the exported `.uvtt` or image, and your Roll20 account type.
 
@@ -114,11 +128,12 @@ No need to report these:
 - **Security warnings on first launch.** The app isn't signed yet (see Installing).
 - **Builds before 0.2.2 don't update themselves.** If you have an older build, download the newest one once from [the website](/download/); after that, updates come inside the app. Old `.battlemap` files still open.
 - **Your own art:** add a folder of it with **Add art folder…** on the left; you'll need its pixels per square, usually 256 or 300. If the size is wrong, add the folder again with another number.
-- **Saved rooms live on one computer.** Updates keep them, but uninstalling Map Maker can remove them. Keep the ones you care about with **Save as file…**. A project holds its own copy of every room on its maps.
+- **The desktop app's saved rooms live on one computer.** In the browser they are in your account. Updates keep them, but uninstalling Map Maker can remove them. Keep the ones you care about with **Save as file…**. A project holds its own copy of every room on its maps.
 - **Notes are plain text.** No bold words, links or pictures in them yet, and in Roll20 they are a copy: change one in Map Maker, and you copy them again.
 - **A token doesn't climb by itself.** In Roll20 each floor is a page, and you copy the token from one to the other.
 - **Older versions can't show newer pieces.** Update before you open a map that someone shares with you. A map with pieces from an art pack that is saved in 0.9.0 or older loses their pictures; installing the pack brings them back. To download Swallowed Temples or Wolfwinter you need 0.14.0; a project made with them opens in 0.13.0 too. Before you swap saved rooms, both of you need 0.15.0: an older version shows a house with several floors as newer, and leaves woods out of a room.
 - **Maps go up to 100 × 100 squares.**
 - **Free Roll20 accounts take uploads up to 20 MB.** The export window warns you and offers WebP or 70 pixels per square when a file would be bigger.
 - **Diagonal one-square lines** of a ground texture show as a chain of blobs, because squares that touch only at a corner don't join. Paint diagonal roads and rivers with the Paths tool instead.
-- **Mac and Windows only.** Android is planned for later.
+- **No phones or tablets without a mouse.** Android is planned for later.
+- **Folders of your own art** have to be chosen again at each visit in the browser. The pictures that your maps use stay in your account.

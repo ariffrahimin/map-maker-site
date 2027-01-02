@@ -1,20 +1,26 @@
 # Map Maker site
 
 The website of Map Maker, a battle-map painter in early access: https://map-maker-site.pages.dev. Its pages are plain
-HTML, written by Node scripts from the files in `content/`, on a paper background. Cloudflare Pages Functions do the
-rest: they send a download to the newest release of the app repo (`ariffrahimin/roll20-map-maker`), and hand out the art
-packs. Anyone can download; there are no accounts or codes.
+HTML, written by Node scripts from the files in `content/`, on a paper background. At `/editor/` is Map Maker itself, for
+whoever has logged in with Google or Discord. Cloudflare Pages Functions do the rest: they keep the accounts and their
+projects, send a download to the newest release of the app repo (`ariffrahimin/roll20-map-maker`), and hand out the art
+packs. Downloading needs no account.
 
 | Where | What |
 |---|---|
 | `content/maps.json` | The finished maps and furnished rooms, for `/maps/` |
 | `content/art-packs/` | A file for each art pack, and `later.json` for the ones coming soon |
 | `content/changelog/` | A file for each release |
+| `content/editor.json` | Which version of the editor is online; see The editor |
+| `content/privacy.md`, `content/terms.md` | `/privacy/` and `/terms/` |
 | `content/guide.md`, `content/testing.md` | `/guide/`, and the testers' checklist at `/guide/testing/` |
 | `tools/site/` | The page frame, the pages, and the reader of the content files |
 | `tools/build-site.mjs` | Writes all pages to `public/`, where git ignores them |
+| `tools/build-editor.mjs` | Fetches the editor from the app repo and builds it into `public/editor/` |
 | `src/` | The one script: filters, large maps, versions, old links. Every page works without it |
-| `functions/` | `/api/version`, `/api/download/mac`, `/api/download/windows`, `/api/update`, `/api/report`, `/packs/…` |
+| `functions/` | `/api/version`, `/api/download/mac`, `/api/download/windows`, `/api/update`, `/api/report`, `/packs/…`, and for accounts `/api/login/…` and `/api/my/…` |
+| `db/schema.sql` | The accounts' database |
+| `tests/accounts/`, `tests/server/` | Accounts and editor in a browser, on a local server with its own Google and Discord |
 | `docs/drafts/` | Drafts for later that are not on the site |
 
 ## Local development
@@ -27,17 +33,23 @@ npm run dev          # the pages, without the functions; start it again after ch
 npm test             # unit tests (vitest)
 npm run typecheck
 npm run build        # writes the pages and builds dist/
-npm run test:e2e     # Playwright; first run: npx playwright install chromium
+npm run test:e2e     # the pages in a browser; first run: npx playwright install chromium
+npm run test:accounts   # logins, accounts and the whole editor in a browser
 ```
 
-To try the functions too, build and run Wrangler as a one-off (it is not a dependency):
+To try everything by hand, functions, logins and editor too:
 
 ```sh
 npm run build
-npx wrangler pages dev dist --r2 PACKS --binding APP_REPO=ariffrahimin/roll20-map-maker GITHUB_TOKEN=invalid
+npm run serve:accounts   # http://localhost:4175/login/
 ```
 
-With an invalid token a download answers "The downloads aren't ready right now".
+That is Cloudflare's own server with an empty database, and a stand-in for Google and Discord that takes any name. Nothing
+of it reaches the real site, and everything is gone when it stops. Downloads answer "The downloads aren't ready right now".
+`EDITOR=skip npm run build` leaves the editor out, which is quicker for work on the other pages.
+
+**Other browsers:** GitHub → Actions → **Browsers** → **Run workflow** goes through the same tests in Chrome, Edge, Firefox
+and Safari's engine on a Mac. Run it before a large change to accounts or the editor goes live.
 
 A map is added in `content/maps.json`; `tools/make-showcase.mjs` exports the app's own maps and `tools/make-pictures.py`
 makes the site's pictures from the exports. `tools/make-paper.py` makes the parchment.
@@ -78,6 +90,58 @@ Until December 2026 the downloads needed a tester code. The KV binding `TESTERS`
 secret `SESSION_KEY` are left from that: nothing uses them, and they can be removed in the dashboard.
 
 Do not add a `wrangler.toml`: it would override the bindings set in the dashboard.
+
+## The editor
+
+`/editor/` is built from the app repo each time the site is built. `content/editor.json` says from which commits, by all 40
+digits: `now` is the one that people get, and `before` the one before it (or `null`).
+
+To put a new version online:
+
+1. Merge the change into the app repo's `main`, once its full checks pass.
+2. In `content/editor.json` move the commit in `now` to `before`, and put the new one in `now`.
+3. Try it: `npm run build && npm run serve:accounts`, or let the checks on GitHub do it. With
+   `EDITOR_DIR=<app checkout>` a folder on your computer takes the place of `now`.
+4. Merge. Windows that are open stay on the version they have, whose files are still there as `before`. At their next
+   save they offer to reload.
+
+To go back, put the older commit in `now` and the one that failed in `before`. Going back is safe only if the older version can
+read what the newer one saved.
+
+While the app repo is public the build needs no key. Once it is private, the build must get one before it can fetch the
+editor.
+
+## Accounts
+
+People log in with Google or Discord. The site keeps their number there, the name shown, two dates and their plan: no email
+address and no password. What an account may hold is in `functions/_lib/plans.ts`. All accounts together may hold 8 GB;
+a variable `CEILING_GB` changes that. At half and at the whole of it a line comes to the reports' channel.
+
+Once, in Cloudflare (never in this repository):
+
+1. **Databases and buckets.** D1 `map-maker` and `map-maker-preview`, each with `db/schema.sql` run in its console; private
+   R2 buckets `map-maker-accounts` and `map-maker-accounts-preview`. In the Pages project → **Settings → Bindings**: `DB` and
+   `FILES`, for Production the first of each, for Preview the second. So a branch never touches people's maps.
+2. **Google.** [console.cloud.google.com](https://console.cloud.google.com/) → new project `Map Maker` → **APIs & Services →
+   OAuth consent screen**: External, the name, the site's address, its `/privacy/` and `/terms/`; only the scopes `openid` and
+   `profile`. Then **Credentials → Create credentials → OAuth client ID → Web application**, with these under **Authorized
+   redirect URIs**:
+   - `https://map-maker-site.pages.dev/api/login/google/back`
+   - `https://accounts.map-maker-site.pages.dev/api/login/google/back` (the preview of the branch `accounts`)
+
+   Publish the app on the consent screen; while it is in testing only the people you list can log in.
+3. **Discord.** [discord.com/developers/applications](https://discord.com/developers/applications) → **New Application**
+   `Map Maker` → **OAuth2 → Redirects**, the same two with `discord` in place of `google`:
+   - `https://map-maker-site.pages.dev/api/login/discord/back`
+   - `https://accounts.map-maker-site.pages.dev/api/login/discord/back`
+4. **Secrets.** Pages project → **Settings → Variables and Secrets**, type **Secret**, for Production and Preview: `GOOGLE_ID`,
+   `GOOGLE_SECRET`, `DISCORD_ID`, `DISCORD_SECRET`. Keep them out of chats too. Redeploy afterwards.
+
+With an own domain, its two addresses go into both lists as well. Without a provider's pair of secrets its button leads
+back with "That didn't work", and the other one still works. Don't set `SIGN_IN_AT`: it is for the tests.
+
+A mistaken delete can be undone for 30 days in **Recently deleted**. The database itself can be set back with D1's Time
+Travel; files in the bucket can't.
 
 ## Updates for the app
 

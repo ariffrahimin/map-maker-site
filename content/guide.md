@@ -1,8 +1,20 @@
 # Guide
 
-Map Maker is a desktop app for painting battle maps and sending them to Roll20 with the grid, walls, doors and lights already set up.
+With Map Maker you paint battle maps and send them to Roll20 with the grid, walls, doors and lights already set up. It runs in your browser, and as a desktop app for Windows and Mac.
 
-## Install it
+## In your browser
+
+[Log in](/login/) with Google or Discord, and you're in. There is nothing to install. You need a computer with a mouse or a touchpad: it doesn't open on a phone.
+
+- **Your maps save themselves**, about ten seconds after a change. The top of the window says **Saved** when everything is in your account. Log in on another computer and they are there.
+- **My maps** is where you start. Open the menu on a project to rename, duplicate, download or delete it. What you delete waits 30 days under **Recently deleted**.
+- **No connection?** Keep painting in the open window. Your work stays on that computer and goes online when the connection is back. If you closed the window meanwhile, My maps offers to go on with it.
+- **A project from the desktop app:** press **Open a file…** in My maps. The other way round, choose **Download a copy** in the menu on a project and open the file in the desktop app.
+- **The same map in two windows:** the second one to save asks you first, and can keep your work as a copy. Nothing is written over.
+
+Log out on a computer that isn't yours: it takes your maps off that computer.
+
+## Install the desktop app
 
 [Download it](/download/) for Windows or Mac. We haven't paid for Microsoft's and Apple's certificates yet, so your computer warns you the first time. After that it opens normally.
 
@@ -92,11 +104,11 @@ A pack's maps are under **New project** and **New map**. Some have several floor
 
 ## Updates
 
-Map Maker tells you when a new version is ready. Press **Update and restart**. Your maps, settings and saved rooms stay. The [change log](/changelog/) lists what each version adds.
+Map Maker tells you when a new version is ready. Press **Update and restart**. In the browser you always have the newest version; when one comes out while you paint, press **Reload**. Your maps, settings and saved rooms stay. The [change log](/changelog/) lists what each version adds.
 
 ## When something goes wrong
 
-If the app closes unexpectedly, start it again: it keeps a recovery copy while you work and offers to restore it.
+If the desktop app closes unexpectedly, start it again: it keeps a recovery copy while you work and offers to restore it.
 
 Choose **Help → Report something…** in the app, or go to [the report page](/report/), and tell us what you did and what happened, with a screenshot if you have one. Ideas and wishes are welcome there too.
 
