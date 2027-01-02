@@ -126,7 +126,9 @@ test('deleting after the login has ended does not say that it is done', async ({
 });
 
 test('a login is added to the account that the page shows', async ({ page, context }) => {
-  await logIn(page, someone(), 'account');
+  const name = someone();
+  await logIn(page, name, 'account');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
   const other = await context.newPage();
   await other.request.post('/api/my/logout', { data: {}, headers: { Origin: new URL(page.url()).origin } });
   await logIn(other, someone('Tom'), 'account');
