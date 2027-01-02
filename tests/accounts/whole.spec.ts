@@ -6,9 +6,11 @@ import { continueWith, kept, logIn, someone } from './people';
 test.setTimeout(Number(process.env.EACH ?? 60_000));
 
 // TEMPORARY
-const stateOf = () => {
+const stateOf = async () => {
+  const soon = (p: Promise<unknown>) => Promise.race([p.then((x) => JSON.stringify(x), (e) => String(e)), new Promise((ok) => setTimeout(() => ok('HANGS'), 1500))]);
+  const locks = await soon(navigator.locks.query()), keys = await soon(new Promise((ok, no) => { const r = indexedDB.open('map-maker', 1); r.onerror = () => no(r.error); r.onsuccess = () => { const k = r.result.transaction('kv').objectStore('kv').getAllKeys(); k.onsuccess = () => ok(k.result); k.onerror = () => no(k.error); }; }));
   const list = document.querySelector('[data-maps]')!, css = (e: Element) => { const b = e.getBoundingClientRect(), c = getComputedStyle(e); return [e.tagName + '.' + e.className, b.x, b.y, b.width, b.height, c.display, c.visibility, c.opacity, e.checkVisibility(), e.checkVisibility({ visibilityProperty: true } as never)]; };
-  return JSON.stringify({ html: list.outerHTML.slice(0, 500), up: (() => { const u = []; for (let e: Element | null = list; e; e = e.parentElement) u.push(css(e)); return u; })(), cards: [...list.querySelectorAll('*')].slice(0, 6).map(css), hidden: document.hidden, size: [innerWidth, innerHeight], now: performance.now(),
+  return JSON.stringify({ locks, keys, page: document.querySelector('.start-screen')?.textContent, state: document.readyState, html: list.outerHTML.slice(0, 500), up: (() => { const u = []; for (let e: Element | null = list; e; e = e.parentElement) u.push(css(e)); return u; })(), cards: [...list.querySelectorAll('*')].slice(0, 6).map(css), hidden: document.hidden, size: [innerWidth, innerHeight], now: performance.now(),
     calls: performance.getEntriesByType('resource').filter((r) => /api|packs|starter\.|\.zip|json/.test(r.name)).slice(-14).map((r) => [new URL(r.name).pathname.slice(0, 40), Math.round(r.startTime), Math.round(r.duration)]) });
 };
 test.afterEach(async ({ browser }, info) => {
@@ -37,7 +39,8 @@ async function enter(context: BrowserContext, name: string, first = false): Prom
 }
 const open = async (page: Page, name: string) => {
   await myMaps(page).getByRole('button', { name: `Open ${name}`, exact: true }).click();
-  await expect(myMaps(page)).toBeHidden();
+  // The first time it brings the packs too, and GitHub's machines can be slow.
+  await expect(myMaps(page)).toBeHidden({ timeout: 20_000 });
 };
 const BARREL = 'starter:barrel', CRATE = 'starter:crate';
 

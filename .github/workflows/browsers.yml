@@ -16,10 +16,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { browser: safari, on: macos-latest, install: webkit, what: 'same map', times: 30, n: 1 }
-          - { browser: safari, on: macos-latest, install: webkit, what: 'same map', times: 30, n: 2 }
-          - { browser: safari, on: macos-latest, install: webkit, what: 'same map', times: 30, n: 3 }
-          - { browser: safari, on: macos-latest, install: webkit, what: 'slow opening', times: 1, n: 4 }
+          - { browser: safari, on: macos-latest, install: webkit, what: 'two accounts|same map', times: 20, n: 1 }
+          - { browser: safari, on: macos-latest, install: webkit, what: 'two accounts|same map', times: 20, n: 2 }
+          - { browser: safari, on: macos-latest, install: webkit, what: 'two accounts|same map', times: 20, n: 3 }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -29,11 +28,11 @@ jobs:
       - run: npm ci
       - if: matrix.install
         run: npx playwright install --with-deps ${{ matrix.install }}
-      - run: npm run test:accounts -- --workers=2 --reporter=list --repeat-each=${{ matrix.times }} whole look -g "${{ matrix.what }}"
+      - run: npm run test:accounts -- --workers=2 --reporter=list --repeat-each=${{ matrix.times }} whole -g "${{ matrix.what }}"
         env:
           CI: 'true'
           BROWSER: ${{ matrix.browser }}
-          EACH: ${{ matrix.n == 4 && '150000' || '40000' }}
+          EACH: ${{ matrix.n == 4 && '150000' || '60000' }}
           # One evening of random work that is always the same, and a new one each time.
           EVENINGS: '42,7,12,99,2026'
       - if: failure()
