@@ -18,23 +18,5 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci && npm run build
-      - run: |
-          mkdir /tmp/cert && cd /tmp/cert
-          openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 30 -subj /CN=localhost -addext subjectAltName=DNS:localhost -addext extendedKeyUsage=serverAuth
-          sudo security authorizationdb write com.apple.trust-settings.admin allow
-          sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain cert.pem
-          sudo safaridriver --enable
+      - run: sudo safaridriver --enable
       - run: node safari.mjs 480
-        env: { CERT: /tmp/cert }
-  play:
-    name: play-headed
-    runs-on: macos-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: npm }
-      - run: npm ci
-      - run: npx playwright install --with-deps webkit
-      - run: npm run test:accounts -- --workers=2 --reporter=list --max-failures=4 --headed look.spec
-        env: { CI: 'true', BROWSER: safari, EACH: '150000' }

@@ -28,7 +28,6 @@ const providers = await startProviders(LOGIN_PORT);
 const bindings = { ...KEYS, SIGN_IN_AT: `http://localhost:${LOGIN_PORT}`, APP_REPO: 'nobody/nothing', GITHUB_TOKEN: 'none' };
 const site = spawn(process.execPath, [
   wrangler, 'pages', 'dev', resolve(root, 'dist'), '--port', String(PORT), '--compatibility-date', '2026-12-01', '--persist-to', join(state, 'v'), '--log-level', 'warn', '--local-protocol', process.env.HTTPS ? 'https' : 'http',
-  ...(process.env.CERT ? ['--https-key-path', `${process.env.CERT}/key.pem`, '--https-cert-path', `${process.env.CERT}/cert.pem`] : []),
   '--d1', 'DB=local', '--r2', 'FILES', '--r2', 'PACKS=packs', ...Object.entries(bindings).flatMap(([k, v]) => ['--binding', `${k}=${v}`]),
 ], { cwd: root, env, stdio: ['ignore', 'inherit', 'inherit'] });
 const stop = () => { providers.close(); site.kill('SIGTERM'); };
