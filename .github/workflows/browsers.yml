@@ -1,36 +1,44 @@
+# The editor and its accounts in four browsers. By hand before a large change goes live, and when this file changes:
+# Actions → Browsers → Run workflow.
 name: Browsers
 
 on:
+  workflow_dispatch:
   push:
     paths: ['.github/workflows/browsers.yml']
 
 jobs:
-  probe:
-    name: ${{ matrix.n }}
+  whole:
+    name: ${{ matrix.browser }}
     runs-on: ${{ matrix.on }}
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { n: mac-a, on: macos-latest, b: webkit, s: 300 }
-          - { n: mac-b, on: macos-latest, b: webkit, s: 300 }
-          - { n: mac-15, on: macos-15, b: webkit, s: 300 }
-          - { n: fox-plain, on: ubuntu-latest, b: firefox, s: 30 }
-          - { n: fox-prefs, on: ubuntu-latest, b: firefox, s: 30, prefs: '{"webgl.force-enabled":true,"webgl.disabled":false}' }
-          - { n: fox-mesa, on: ubuntu-latest, b: firefox, s: 30, prefs: '{"webgl.force-enabled":true}', mesa: true }
-          - { n: fox-screen, on: ubuntu-latest, b: firefox, s: 30, prefs: '{"webgl.force-enabled":true}', mesa: true, run: xvfb-run -a, headed: '1' }
-          - { n: fox-windows, on: windows-latest, b: firefox, s: 30 }
+          - { browser: safari, on: macos-latest, install: webkit, n: 1 }
+          - { browser: safari, on: macos-latest, install: webkit, n: 2 }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+          cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.b }}
-      - if: matrix.mesa
-        run: sudo apt-get update -q && sudo apt-get install -y -q libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 libgl1 libgles2 xvfb
-      - run: ${{ matrix.run }} node probe.mjs ${{ matrix.b }} 400 ${{ matrix.s }}
+      - if: matrix.install
+        run: npx playwright install --with-deps ${{ matrix.install }}
+      - run: npm run test:accounts -- --workers=2 --reporter=list --max-failures=4 look.spec
         env:
-          PREFS: ${{ matrix.prefs }}
-          HEADED: ${{ matrix.headed }}
+          CI: 'true'
+          BROWSER: ${{ matrix.browser }}
+          EACH: '150000'
+          # One evening of random work that is always the same, and a new one each time.
+          EVENINGS: 42,${{ github.run_id }}
+      # What the pages showed, to read right here.
+      - if: failure()
+        run: for f in test-results/*/error-context.md; do echo "== $f"; sed -n '/# Page snapshot/,/# Test source/p' "$f" | head -80; done
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: results-${{ matrix.browser }}-${{ matrix.n }}
+          path: test-results/
