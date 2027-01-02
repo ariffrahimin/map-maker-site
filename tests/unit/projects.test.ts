@@ -84,16 +84,16 @@ it('lets one of two saves at the same moment win', async () => {
 });
 
 it("doesn't take its own slow save for another window's", async () => {
-  for (const order of [0, 1]) {
-    const w = await world(), a = await w.join('a');
-    const pair = (n: number, slow: string[], r: number, next: string[]) => {
-      const both = [() => save(a, n, slow, rev(r)), () => save(a, n, next, rev(r + 1))];
-      return Promise.all((order ? both.reverse() : both).map((f) => f())).then((all) => all[order ? 0 : 1].status);
-    };
-    expect([order, await pair(1, NEW, 1, ['', rev(1)])]).toEqual([order, 200]);
-    expect([order, await pair(1, [rev(2)], 3, [rev(2), rev(3)])]).toEqual([order, 200]);
-    expect([await bytesOf(a, 1), w.bucket.files.size]).toEqual([`PK${rev(4)}`, 1]);
-  }
+  const w = await world(), a = await w.join('a'), put = w.bucket.put;
+  /** `next` has read the list already when `slow` arrives and is stored. */
+  const meet = async (slow: () => Promise<Response>, next: () => Promise<Response>) => {
+    w.bucket.put = (async (...args: Parameters<typeof put>) => { w.bucket.put = put; expect((await slow()).status).toBe(200); return put(...args); }) as never;
+    return (await next()).status;
+  };
+  expect(await meet(() => save(a, 1, NEW, rev(1)), () => save(a, 1, ['', rev(1)], rev(2)))).toBe(200);
+  expect(await meet(() => save(a, 1, [rev(2)], rev(3)), () => save(a, 1, [rev(2), rev(3)], rev(4)))).toBe(200);
+  expect(await meet(() => save(a, 1, [rev(4)], rev(5)), () => save(a, 1, [rev(4)], rev(6)))).toBe(409); // another window's
+  expect([await bytesOf(a, 1), w.bucket.files.size]).toEqual([`PK${rev(5)}`, 1]);
 });
 
 it('creates once when asked twice', async () => {
