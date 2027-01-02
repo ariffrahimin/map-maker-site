@@ -1,6 +1,8 @@
+import { startAccount } from './account';
 import { startFilters } from './filters';
 import { startLargeMap } from './largeMap';
 import { followOldLink } from './links';
+import { startLogin } from './login';
 import { startReport } from './report';
 import { startDownload } from './version';
 
@@ -18,3 +20,5 @@ start(startFilters, () => document.documentElement.classList.remove('js')); // t
 start(startLargeMap);
 start(startDownload);
 start(startReport);
+start(startLogin);
+start(startAccount);

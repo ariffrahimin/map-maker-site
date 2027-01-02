@@ -4,9 +4,9 @@ import { readPacks } from '../../tools/site/content.mjs';
 
 const packs = readPacks('.').packs.map((p: { id: string }) => `/art-packs/${p.id}/`);
 
-const PAGES = ['/', '/features/', '/maps/', '/art-packs/', ...packs, '/download/', '/guide/', '/guide/testing/', '/report/', '/changelog/', '/changelog/0.10.0/'];
+const PAGES = ['/', '/features/', '/maps/', '/art-packs/', ...packs, '/download/', '/guide/', '/guide/testing/', '/report/', '/login/', '/login/done/', '/account/', '/privacy/', '/terms/', '/changelog/', '/changelog/0.10.0/'];
 /** Read from top to bottom rather than browsed, so these may be longer. */
-const LONG = ['/guide/', '/guide/testing/', '/changelog/0.10.0/'];
+const LONG = ['/privacy/', '/terms/', '/guide/', '/guide/testing/', '/changelog/0.10.0/'];
 const SIZES = { computer: { width: 1280, height: 800 }, phone: { width: 390, height: 844 } };
 
 test.beforeEach(async ({ page }) => {
@@ -52,7 +52,7 @@ test('every link and picture on every page leads somewhere', async ({ page, requ
   }
   expect(targets.size).toBeGreaterThan(150);
   for (const to of targets) {
-    if (to.includes('/api/')) continue;
+    if (to.includes('/api/') || to.endsWith('/editor/')) continue; // tests/accounts opens those
     expect(new URL(to).host, to).toBe('localhost:4174');
     expect((await request.get(to)).status(), to).toBe(200);
   }

@@ -4,7 +4,7 @@ export const SITE = 'https://map-maker-site.pages.dev';
 
 /** The header's links. Download is its button. */
 export const NAV = [['/features/', 'Features'], ['/maps/', 'Maps'], ['/art-packs/', 'Art packs']];
-const MORE = [...NAV, ['/download/', 'Download'], ['/guide/', 'Guide'], ['/changelog/', 'Change log'], ['/report/', 'Report something']];
+const MORE = [...NAV, ['/download/', 'Download'], ['/guide/', 'Guide'], ['/changelog/', 'Change log'], ['/report/', 'Report something'], ['/privacy/', 'Privacy'], ['/terms/', 'Terms']];
 
 const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
@@ -42,6 +42,7 @@ export function page({ title, description, path, main, picture = '/og.jpg' }) {
 <nav class="links" aria-label="Main">
 ${NAV.map(link).join('\n')}
 </nav>
+<a class="enter" href="/login/">Log in</a>
 <a class="btn small" href="/download/">Download</a>
 </header>
 

@@ -18,7 +18,8 @@ it('asks search engines to leave the downloads alone', () => {
 
 const shown = Object.keys(pages).filter((f) => !f.startsWith('changelog/') && f !== 'guide/testing/index.html');
 it.each(shown)('%s mentions no artists, AI, selling or tester code', (file) => {
-  const text = pages[file].replace(/<[^>]+>/g, ' ');
+  // The terms alone say that there may be some; what they cost or hold is said nowhere.
+  const text = pages[file].replace(/<[^>]+>/g, ' ').replace(file === 'terms/index.html' ? 'There may be paid plans later.' : '\0', '');
   expect(text).not.toMatch(/\b(artists?|AI|sell|sale|buy|price|paid plan|tester code|Coming later)\b/i);
   expect(text).not.toMatch(/hand-?\s?(painted|drawn)/i);
 });

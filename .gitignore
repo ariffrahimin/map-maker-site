@@ -15,3 +15,7 @@ playwright-report
 /public/guide/
 /public/report/
 /public/changelog/
+/public/login/
+/public/account/
+/public/privacy/
+/public/terms/

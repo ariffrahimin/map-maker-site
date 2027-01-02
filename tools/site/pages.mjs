@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { marked } from 'marked';
+import { renderAccount, renderLogin, renderLoginDone } from './account.mjs';
 import { readReleases, renderIndex, renderLatest, renderRelease, sortReleases } from '../changelog.mjs';
 import { readMaps, readPacks } from './content.mjs';
 import { escapeHtml as e, page } from './layout.mjs';
@@ -196,6 +197,12 @@ export const renderGuide = (markdown, site) => article(markdown, site, {
 export const renderTesting = (markdown, site) => article(markdown, site, {
   title: "Testers' checklist - Map Maker", description: 'What to try in Map Maker, and how to report what you find.', path: '/guide/testing/',
 });
+export const renderPrivacy = (markdown, site) => article(markdown, site, {
+  title: 'Privacy - Map Maker', description: 'What Map Maker keeps about you, what it does not, and how to have it deleted.', path: '/privacy/',
+});
+export const renderTerms = (markdown, site) => article(markdown, site, {
+  title: 'Terms - Map Maker', description: 'What you can expect from Map Maker, and what it expects from you.', path: '/terms/',
+});
 
 export const renderNotFound = () => page({
   title: 'Not found - Map Maker',
@@ -221,6 +228,11 @@ export function allPages(root) {
     'guide/index.html': renderGuide(text('guide.md'), site),
     'guide/testing/index.html': renderTesting(text('testing.md'), site),
     'report/index.html': renderReport(),
+    'login/index.html': renderLogin(),
+    'login/done/index.html': renderLoginDone(),
+    'account/index.html': renderAccount(),
+    'privacy/index.html': renderPrivacy(text('privacy.md'), site),
+    'terms/index.html': renderTerms(text('terms.md'), site),
     'changelog/index.html': renderIndex(site.releases),
     ...Object.fromEntries(site.releases.map((r) => [`changelog/${r.version}/index.html`, renderRelease(r, site.releases)])),
   };

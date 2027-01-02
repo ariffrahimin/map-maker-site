@@ -1,0 +1,10 @@
+# Nobody may show these inside another page, where clicks could be stolen.
+/login/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+/account/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+/editor/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'

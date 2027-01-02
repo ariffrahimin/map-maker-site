@@ -18,7 +18,8 @@ describe('page', () => {
     expect(NAV.map((n) => n[0])).toEqual(['/features/', '/maps/', '/art-packs/']);
     const html = make(), foot = html.slice(html.indexOf('<footer'));
     for (const to of ['/features/', '/maps/', '/art-packs/', '/download/']) for (const part of [header(html), foot]) expect(part).toContain(`href="${to}"`);
-    for (const to of ['/guide/', '/changelog/']) expect(foot).toContain(`href="${to}"`);
+    expect(header(html)).toContain('href="/login/"');
+    for (const to of ['/guide/', '/changelog/', '/privacy/', '/terms/']) expect(foot).toContain(`href="${to}"`);
   });
 
   it('escapes the title and description', () => {

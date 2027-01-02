@@ -13,7 +13,9 @@
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
     "prebuild": "node tools/build-site.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "serve:accounts": "node tests/server/start.mjs",
+    "test:accounts": "playwright test -c playwright.accounts.config.ts --trace off"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "latest",
@@ -25,6 +27,10 @@
     "marked": "18.4.2",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "4.177.0"
+  },
+  "overrides": {
+    "ws": "8.23.4"
   }
 }
