@@ -29,7 +29,8 @@ it('no page at all calls the art hand-painted', () => {
 
 it('calls the app Cartogrim, and by its old name only where people still meet that', () => {
   for (const [file, html] of Object.entries(pages)) {
-    expect(html, file).toContain('<a class="brand" href="/">Cartogrim</a>');
+    expect(html, file).toMatch(/<a class="brand" href="\/"><svg class="logo"[^>]*aria-hidden="true".*<\/svg>Cartogrim<\/a>/);
+    expect(html, file).toContain('<link rel="apple-touch-icon" href="/apple-touch-icon.png">');
     expect(html, file).toMatch(/<title>[^<]*Cartogrim[^<]*<\/title>/);
     // The releases so far keep the words they came with. The app to download is still installed under the old name.
     if (file.startsWith('changelog/')) continue;

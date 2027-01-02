@@ -26,6 +26,7 @@ kbd{padding:1px 8px;background:var(--card);border:1px solid var(--line);border-b
 /* header */
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px 28px;padding:10px max(24px,calc((100% - 1152px)/2));background:var(--page) url(/img/paper.webp) 0 0/520px;border-bottom:2px solid var(--ink)}
 .brand{font:28px FellSC,Georgia,serif;letter-spacing:.03em;color:var(--ink);text-decoration:none}
+.brand .logo{width:1.2em;height:1.2em;margin-right:.32em;color:var(--red);vertical-align:-.25em}.logo .light{fill:#c8502e}
 .top .brand{display:flex;align-items:center;min-height:44px;margin-right:auto;white-space:nowrap}
 .links{display:flex;gap:6px}
 .links a{display:flex;align-items:center;min-height:44px;padding:0 12px;text-decoration:none;color:var(--ink)}
