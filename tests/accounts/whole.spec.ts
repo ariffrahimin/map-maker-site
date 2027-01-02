@@ -5,34 +5,12 @@ import { continueWith, kept, logIn, someone } from './people';
 // The editor as it goes online, with the real functions behind it. Everything here is done as a GM does it.
 test.setTimeout(Number(process.env.EACH ?? 60_000));
 
-// TEMPORARY
-const stateOf = async () => {
-  const soon = (p: Promise<unknown>) => Promise.race([p.then((x) => JSON.stringify(x), (e) => String(e)), new Promise((ok) => setTimeout(() => ok('HANGS'), 1500))]);
-  const locks = await soon(navigator.locks.query()), keys = await soon(new Promise((ok, no) => { const r = indexedDB.open('map-maker', 1); r.onerror = () => no(r.error); r.onsuccess = () => { const k = r.result.transaction('kv').objectStore('kv').getAllKeys(); k.onsuccess = () => ok(k.result); k.onerror = () => no(k.error); }; }));
-  const list = document.querySelector('[data-maps]')!, css = (e: Element) => { const b = e.getBoundingClientRect(), c = getComputedStyle(e); return [e.tagName + '.' + e.className, b.x, b.y, b.width, b.height, c.display, c.visibility, c.opacity, e.checkVisibility(), e.checkVisibility({ visibilityProperty: true } as never)]; };
-  return JSON.stringify({ locks, keys, page: document.querySelector('.start-screen')?.textContent, state: document.readyState, html: list.outerHTML.slice(0, 500), up: (() => { const u = []; for (let e: Element | null = list; e; e = e.parentElement) u.push(css(e)); return u; })(), cards: [...list.querySelectorAll('*')].slice(0, 6).map(css), hidden: document.hidden, size: [innerWidth, innerHeight], now: performance.now(),
-    calls: performance.getEntriesByType('resource').filter((r) => /api|packs|starter\.|\.zip|json/.test(r.name)).slice(-14).map((r) => [new URL(r.name).pathname.slice(0, 40), Math.round(r.startTime), Math.round(r.duration)]) });
-};
-test.afterEach(async ({ browser }, info) => {
-  if (info.status === info.expectedStatus) return;
-  for (const c of browser.contexts()) for (const p of c.pages()) for (const ms of [0, 3000]) {
-    await new Promise((ok) => setTimeout(ok, ms));
-    console.log(`\n@@STATE ${info.repeatEachIndex} ${ms} ${await Promise.race([p.evaluate(stateOf).catch((e: Error) => e.message), new Promise((ok) => setTimeout(() => ok('no answer'), 5000))])}`);
-  }
-});
-
 /** A window with this person logged in and My maps open, on a clock that the test moves. */
 async function enter(context: BrowserContext, name: string, first = false): Promise<Page> {
   const page = await context.newPage();
   await page.clock.install();
-  // TEMPORARY
-  const t0 = Date.now(), say = (x: string) => console.log(`\n@@ ${test.info().repeatEachIndex} ${test.info().title.slice(0, 20)} ${Date.now() - t0} ${x}`);
-  page.on('requestfailed', (r) => say(`LOST ${r.method()} ${new URL(r.url()).pathname} ${r.failure()?.errorText}`));
-  page.on('response', (r) => { if (r.url().includes('/api/my/') && r.status() >= 400) say(`${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`); });
-  page.on('pageerror', (e) => say(`! ${e.message}`));
-  page.on('requestfinished', (r) => { if (r.url().includes('/api/my/projects')) say(`done ${r.method()} ${new URL(r.url()).pathname}`); });
-  page.on('request', (r) => { if (r.url().includes('/api/my/projects')) say(`asks ${r.method()} ${new URL(r.url()).pathname}`); });
-  if (process.env.SLOW) await page.route('**/api/my/projects/*', async (r) => { if (r.request().method() === 'PUT') await new Promise((ok) => setTimeout(ok, Number(process.env.SLOW))); await r.continue().catch(() => {}); });
+  // An editor that broke while starting leaves nothing else to go by.
+  page.on('pageerror', (e) => console.log(`In the page: ${e.message}`));
   if (first) await logIn(page, name); else await page.goto('/editor/');
   await expect(myMaps(page)).toBeVisible({ timeout: 20_000 });
   return page;
@@ -290,7 +268,6 @@ for (const evening of (process.env.EVENINGS ?? '42').split(',')) test(`30 minute
       await jump(w.page);
       await expect(status(w.page), steps.join(', ')).toHaveText(/^(Saved|Not online: kept on this computer)$/);
       const waits = (await status(w.page).textContent()) !== 'Saved';
-      console.log(`\n@@ leaves: ${await status(w.page).textContent()}, ${w.offline ? 'offline' : 'online'}`);
       if (!waits && w.offline) await line(w, false);
       await toMaps(w);
       if (!waits) await open(w.page, w.project);
