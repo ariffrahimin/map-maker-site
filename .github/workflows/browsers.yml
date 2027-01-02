@@ -16,9 +16,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { browser: safari, on: macos-latest, install: webkit, n: 1 }
-          - { browser: safari, on: macos-latest, install: webkit, n: 2 }
-          - { browser: safari, on: macos-latest, install: webkit, n: 3 }
+          - { browser: chrome, on: ubuntu-latest }
+          - { browser: edge, on: ubuntu-latest }
+          - { browser: firefox, on: ubuntu-latest, install: firefox }
+          - { browser: safari, on: macos-latest, install: webkit }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -28,7 +29,7 @@ jobs:
       - run: npm ci
       - if: matrix.install
         run: npx playwright install --with-deps ${{ matrix.install }}
-      - run: npm run test:accounts -- --workers=2 --reporter=list --repeat-each=20 whole -g "two accounts|same map"
+      - run: npm run test:accounts -- --workers=2 --reporter=list
         env:
           CI: 'true'
           BROWSER: ${{ matrix.browser }}
@@ -41,5 +42,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: results-${{ matrix.browser }}-${{ matrix.n }}
+          name: results-${{ matrix.browser }}
           path: test-results/
