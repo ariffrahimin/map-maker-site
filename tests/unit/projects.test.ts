@@ -25,7 +25,7 @@ it('stores a project and gives it back', async () => {
   const res = await a(at(1));
   expect([res.status, res.headers.get('X-Revision'), res.headers.get('X-Name'), res.headers.get('Cache-Control')]).toEqual([200, rev(1), 'The%20Inn', 'no-store']);
   expect(new Uint8Array(await res.arrayBuffer())).toEqual(file);
-  expect(await answer(await a(LIST))).toEqual([200, { now: T0, projects: [{ id: id(1), name: 'The Inn', maps: 3, size: 3000, edited: T0, revision: rev(1), deleted: null }] }]);
+  expect(await answer(await a(LIST))).toEqual([200, { now: T0, projects: [{ id: id(1), name: 'The Inn', maps: 3, size: 3002, edited: T0, revision: rev(1), deleted: null }] }]);
 });
 
 it('lists the newest first', async () => {

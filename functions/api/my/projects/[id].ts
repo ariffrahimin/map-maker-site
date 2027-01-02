@@ -4,7 +4,7 @@ import { cleanName } from '../../../_lib/names';
 import { json } from '../../../_lib/pages';
 import { planOf } from '../../../_lib/plans';
 import { randomId } from '../../../_lib/sessions';
-import { discard, makeRoom, openFile } from '../../../_lib/space';
+import { discard, endWaits, makeRoom, openFile } from '../../../_lib/space';
 
 interface Row { name: string; revision: string; file: string; edited: number; deleted: number | null }
 
@@ -59,21 +59,22 @@ export const onRequestPut = async (c: My): Promise<Response> => {
 
   let { row, done } = await judgeNow();
   if (done) return done;
-  if (!row) await makeRoom(c, { project: true, bytes: file.length });
+  const list = JSON.stringify(uses), size = file.length + list.length;
+  if (!row) await makeRoom(c, { project: true, bytes: size });
 
   // The new file first, then the list, then the old file: whatever breaks off, the list names a whole file.
-  const key = `${account.id}/${randomId(16)}`, list = JSON.stringify(uses);
+  const key = `${account.id}/${randomId(16)}`;
   await env.FILES.put(key, file);
   for (let tries = 0; tries < 5; tries++) {
     const [changed, missing] = await env.DB.batch<{ value?: unknown }>([
       row
         ? env.DB.prepare(`UPDATE projects SET name = ?, maps = ?, size = ?, uses = ?, revision = ?, file = ?, edited = ?
             WHERE account = ? AND id = ? AND deleted IS NULL AND revision = ? RETURNING id`)
-          .bind(name, maps as number, file.length, list, revision, key, now, account.id, id, row.revision)
+          .bind(name, maps as number, size, list, revision, key, now, account.id, id, row.revision)
         : env.DB.prepare(`INSERT INTO projects (account, id, name, maps, size, uses, revision, file, edited)
             SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9 WHERE (SELECT count(*) FROM projects WHERE account = ?1 AND deleted IS NULL) < ?10
             ON CONFLICT DO NOTHING RETURNING id`)
-          .bind(account.id, id, name, maps as number, file.length, list, revision, key, now, planOf(account.plan).projects),
+          .bind(account.id, id, name, maps as number, size, list, revision, key, now, planOf(account.plan).projects),
       lacking,
     ]);
     if (changed.results.length) {
@@ -121,7 +122,11 @@ export const onRequestPatch = async (c: My): Promise<Response> => {
 export const onRequestDelete = async (c: My): Promise<Response> => {
   const { env, data: { account, now } } = c, id = idOf(c), row = await mustHave(c, id);
   if (!new URL(c.request.url).searchParams.has('forever')) {
-    await env.DB.prepare('UPDATE projects SET deleted = ? WHERE account = ? AND id = ? AND deleted IS NULL').bind(now, account.id, id).run();
+    const [, ended] = await env.DB.batch<{ file: string }>([
+      env.DB.prepare('UPDATE projects SET deleted = ? WHERE account = ? AND id = ? AND deleted IS NULL').bind(now, account.id, id),
+      endWaits(env.DB, account.id, now),
+    ]);
+    await discard(env.FILES, ended.results.map((r) => r.file));
     return json({});
   }
   if (row.deleted === null) throw new Refusal('bad');

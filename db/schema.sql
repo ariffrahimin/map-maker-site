@@ -7,7 +7,9 @@ CREATE TABLE accounts (
   plan TEXT NOT NULL DEFAULT 'free',
   joined INTEGER NOT NULL,
   seen INTEGER NOT NULL,
-  bytes INTEGER NOT NULL DEFAULT 0
+  bytes INTEGER NOT NULL DEFAULT 0,
+  -- When files without a row were last looked for.
+  swept INTEGER NOT NULL DEFAULT 0
 ) STRICT;
 
 CREATE TABLE logins (

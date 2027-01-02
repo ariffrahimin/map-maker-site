@@ -117,8 +117,10 @@ test('the connection cut in the middle of a save, and the answer lost', async ({
   await page.close();
   await context.setOffline(false);
   const next = await enter(context, '');
-  await expect(next.getByText('Changes that are only on this computer')).toBeVisible();
-  await next.getByRole('button', { name: 'Go on with it' }).click();
+  await expect(myMaps(next)).toContainText('of 10 projects');
+  const left = next.getByRole('button', { name: 'Go on with it' });
+  // The save that the closing window sent last may have waited for the line and come through: then nothing is left to offer.
+  if (await left.isVisible()) await left.click(); else await open(next, 'Keep');
   await expect(status(next)).toHaveText('Saved');
   expect(await things(next, 'Keep')).toEqual([BARREL, CRATE, CRATE, BARREL]);
 });
@@ -218,8 +220,18 @@ for (const evening of (process.env.EVENINGS ?? '42').split(',')) test(`30 minute
     if (off) await w.page.route('**/api/my/**', (r) => r.abort());
     else await w.page.unroute('**/api/my/**');
   };
+  const row = (w: Window) => myMaps(w.page).getByRole('listitem').filter({ hasText: w.project }).getByRole('button', { name: 'Go on with it' });
+  const choose = async (w: Window, answer: string) => {
+    await myMaps(w.page).getByRole('button', { name: `Open ${w.project}`, exact: true }).click();
+    await dialog(w.page).getByRole('button', { name: answer }).click();
+  };
+  const toMaps = async (w: Window) => {
+    await w.page.click('[data-menu="file"]');
+    await w.page.getByRole('menuitem', { name: 'My maps' }).click();
+    await expect(myMaps(w.page)).toBeVisible();
+  };
   for (let minute = 0; minute < 30; minute++) {
-    const w = windows[random(2)], what = random(10), say = (s: string) => steps.push(`${w.project} ${s}`);
+    const w = windows[random(2)], what = random(12), say = (s: string) => steps.push(`${w.project} ${s}`);
     if (what < 5) {
       say('places');
       for (let n = random(3); n >= 0; n--) {
@@ -237,6 +249,39 @@ for (const evening of (process.env.EVENINGS ?? '42').split(',')) test(`30 minute
       say('undoes nothing it should keep');
       await place(w.page, BARREL, 0, 0);
       await w.page.keyboard.press('ControlOrMeta+z');
+    } else if (what >= 10) {
+      // To My maps and back in the same window, by the copy, or by the card with a look at the one online first.
+      say('closes and opens');
+      await later(w.page);
+      await expect(status(w.page), steps.join(', ')).toHaveText(/^(Saved|Not online: kept on this computer)$/);
+      const waits = (await status(w.page).textContent()) !== 'Saved';
+      if (!waits && w.offline) await line(w, false);
+      await toMaps(w);
+      if (!waits) await open(w.page, w.project);
+      else {
+        await expect(row(w), steps.join(', ')).toBeVisible();
+        if (random(2)) {
+          steps.push('(by the copy)');
+          await row(w).click();
+        } else {
+          steps.push('(by the card)');
+          const again = myMaps(w.page).getByRole('button', { name: 'Try again' });
+          await expect(again).toBeVisible();
+          await line(w, false);
+          await again.click();
+          await expect(again).toBeHidden();
+          // One that never was online has no card yet.
+          if (!(await online(w.page)).some((p) => p.name === w.project)) await row(w).click();
+          else {
+            await choose(w, 'Open the one online');
+            await expect(myMaps(w.page)).toBeHidden();
+            await toMaps(w);
+            await choose(w, 'Go on with the changes');
+          }
+        }
+      }
+      await expect(myMaps(w.page)).toBeHidden();
+      await expect(w.page).toHaveTitle(new RegExp(`— ${w.project} —`));
     } else {
       // Killed, like in a crash, and opened again: what is ten seconds old has to be there.
       say('dies and opens');
@@ -246,9 +291,10 @@ for (const evening of (process.env.EVENINGS ?? '42').split(',')) test(`30 minute
       await w.page.close({ runBeforeUnload: false });
       w.page = await enter(context, '');
       await expect(myMaps(w.page)).toContainText('of 10 projects');
-      const left = myMaps(w.page).getByRole('listitem').filter({ hasText: w.project }).getByRole('button', { name: 'Go on with it' });
-      if (await left.count()) steps.push('(finds a copy)');
-      if (await left.count()) await left.click(); else await open(w.page, w.project);
+      if (await row(w).count()) {
+        steps.push('(finds a copy)');
+        if (random(2)) await row(w).click(); else await choose(w, 'Go on with the changes');
+      } else await open(w.page, w.project);
       await expect(myMaps(w.page)).toBeHidden();
       await expect(w.page).toHaveTitle(new RegExp(`— ${w.project} —`));
     }

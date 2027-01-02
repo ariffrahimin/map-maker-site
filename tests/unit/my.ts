@@ -38,9 +38,11 @@ export async function world(env: Record<string, unknown> = {}) {
     const plain = body && Object.getPrototypeOf(body) === Object.prototype;
     const request = new Request(url, { method, body: plain ? JSON.stringify(body) : (body as BodyInit), headers: { ...(method === 'GET' ? {} : { Origin: SITE }), ...headers } });
     const data: Record<string, unknown> = {}, mod = (await import(/* @vite-ignore */ new URL(route.file, DIR).href)) as Record<string, (c: unknown) => Promise<Response>>;
-    const context = { request, env: all, params, data, waitUntil: () => {} };
+    const later: Promise<unknown>[] = [], context = { request, env: all, params, data, waitUntil: (p: Promise<unknown>) => void later.push(p) };
     const run = mod[`onRequest${TITLE[method]}`];
-    return gate({ ...context, next: async () => (run ? run(context) : new Response(null, { status: 405 })) } as never);
+    const res = await gate({ ...context, next: async () => (run ? run(context) : new Response(null, { status: 405 })) } as never);
+    await Promise.all(later);
+    return res;
   }
   return {
     db, bucket, env: all, join, login, call,

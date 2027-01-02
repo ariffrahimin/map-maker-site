@@ -1,9 +1,9 @@
-import type { R2Bucket } from '@cloudflare/workers-types';
+import type { D1Database, D1PreparedStatement, R2Bucket } from '@cloudflare/workers-types';
 import { Refusal, type My } from './answers';
 import { toDiscord } from './discord';
 import { planOf } from './plans';
 
-const GB = 1_000_000_000, COUNT_MS = 10 * 60_000;
+const GB = 1_000_000_000, COUNT_MS = 10 * 60_000, DAY = 86_400_000, WAITS = 30 * DAY, MOST_DELETED = 50;
 
 /** Refuses what there is no room for: one more project, or `bytes` more, in the account or in all accounts together. */
 export async function makeRoom(c: My, want: { project?: boolean; bytes: number }): Promise<void> {
@@ -51,7 +51,34 @@ export async function openFile<Row extends { file: string }>(bucket: R2Bucket, f
   throw new Error('a row without its file');
 }
 
-/** Removes files nothing names any more. One that stays behind costs a little space and harms nothing. */
+/** Ends the wait of projects in Recently deleted: after 30 days, and of all but the last 50. Gives back their files. */
+export const endWaits = (db: D1Database, account: string, now: number): D1PreparedStatement =>
+  db.prepare(`DELETE FROM projects WHERE account = ?1 AND deleted IS NOT NULL AND (deleted <= ?2 OR id NOT IN
+    (SELECT id FROM projects WHERE account = ?1 AND deleted IS NOT NULL ORDER BY deleted DESC, id LIMIT ?3)) RETURNING file`).bind(account, now - WAITS, MOST_DELETED);
+
+/** Removes what an upload left that broke off before its row was written, at most once a day. */
+export async function sweep({ env: { DB, FILES }, data: { account, now } }: My): Promise<void> {
+  try {
+    const { results } = await DB.prepare('UPDATE accounts SET swept = ? WHERE id = ? AND swept <= ? RETURNING id').bind(now, account.id, now - DAY).all();
+    if (!results.length) return;
+    const old: string[] = [];
+    let cursor: string | undefined;
+    do {
+      const page = await FILES.list({ prefix: `${account.id}/`, limit: 1000, cursor });
+      // A younger one may be about to get its row.
+      for (const o of page.objects) if (o.uploaded.getTime() <= now - DAY) old.push(o.key);
+      cursor = page.truncated ? page.cursor : undefined;
+    } while (cursor);
+    if (!old.length) return;
+    const rows = await DB.prepare('SELECT file FROM projects WHERE account = ?1 UNION ALL SELECT file FROM pictures WHERE account = ?1 UNION ALL SELECT file FROM kept WHERE account = ?1')
+      .bind(account.id).all<{ file: string }>(), named = new Set(rows.results.map((r) => r.file));
+    await discard(FILES, old.filter((key) => !named.has(key)));
+  } catch (e) {
+    console.error('my: not swept:', e instanceof Error ? e.message : 'unknown error');
+  }
+}
+
+/** Removes files nothing names any more. One that stays behind is swept up another day. */
 export async function discard(bucket: R2Bucket, files: string[]): Promise<void> {
   try {
     for (let i = 0; i < files.length; i += 1000) await bucket.delete(files.slice(i, i + 1000));

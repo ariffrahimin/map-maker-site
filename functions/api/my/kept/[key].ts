@@ -1,6 +1,7 @@
 import { Refusal, type My } from '../../../_lib/answers';
 import { json } from '../../../_lib/pages';
 import { randomId } from '../../../_lib/sessions';
+import { planOf } from '../../../_lib/plans';
 import { discard, makeRoom, openFile } from '../../../_lib/space';
 
 const SETTINGS = 'settings.json', MOST = 10_000_000, MOST_SETTINGS = 100_000;
@@ -29,11 +30,19 @@ export const onRequestPut = async (c: My): Promise<Response> => {
   }
   const file = `${account.id}/${randomId(16)}`, revision = randomId(16);
   await env.FILES.put(file, bytes);
-  const [before] = await env.DB.batch<{ file: string }>([
+  const [before, written] = await env.DB.batch<{ file: string }>([
     env.DB.prepare('SELECT file FROM kept WHERE account = ? AND key = ?').bind(account.id, key),
-    env.DB.prepare(`INSERT INTO kept (account, key, size, revision, file, edited) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
-      ON CONFLICT DO UPDATE SET size = ?3, revision = ?4, file = ?5, edited = ?6`).bind(account.id, key, bytes.length, revision, file, now),
+    // Looked at again here, for several may come at once. Settings, and what doesn't grow, always may.
+    env.DB.prepare(`INSERT INTO kept (account, key, size, revision, file, edited) SELECT ?1, ?2, ?3, ?4, ?5, ?6
+      WHERE ?2 = ?7 OR ?3 <= (SELECT size FROM kept WHERE account = ?1 AND key = ?2)
+        OR (SELECT bytes FROM accounts WHERE id = ?1) + ?3 - ifnull((SELECT size FROM kept WHERE account = ?1 AND key = ?2), 0) <= ?8
+      ON CONFLICT DO UPDATE SET size = ?3, revision = ?4, file = ?5, edited = ?6 RETURNING file`)
+      .bind(account.id, key, bytes.length, revision, file, now, SETTINGS, planOf(account.plan).bytes),
   ]);
+  if (!written.results.length) {
+    await discard(env.FILES, [file]);
+    throw new Refusal('space');
+  }
   await discard(env.FILES, before.results.map((r) => r.file));
   return json({ revision });
 };
