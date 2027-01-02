@@ -1,47 +1,26 @@
-# The editor and its accounts in four browsers. By hand before a large change goes live, and when this file changes:
-# Actions → Browsers → Run workflow.
 name: Browsers
 
 on:
-  workflow_dispatch:
   push:
     paths: ['.github/workflows/browsers.yml']
 
 jobs:
-  whole:
+  look:
     name: ${{ matrix.n }}
     runs-on: ${{ matrix.on }}
-    timeout-minutes: 25
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { browser: firefox, n: comp-1, on: ubuntu-latest, install: firefox, screen: xvfb-run -a, more: --headed, w: 2 }
-          - { browser: firefox, n: comp-2, on: ubuntu-latest, install: firefox, screen: xvfb-run -a, more: --headed, w: 2 }
-          - { browser: firefox, n: comp-one, on: ubuntu-latest, install: firefox, screen: xvfb-run -a, more: --headed, w: 1 }
+          - { n: time-fox, on: macos-latest, b: firefox, a: '' }
+          - { n: time-fox-back, on: macos-latest, b: firefox, a: back }
+          - { n: time-fox-15, on: macos-15, b: firefox, a: '' }
+          - { n: time-safari, on: macos-latest, b: webkit, a: '' }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
+        with: { node-version: 22, cache: npm }
       - run: npm ci
-      - if: matrix.install
-        run: npx playwright install --with-deps ${{ matrix.install }}
-      - if: matrix.screen
-        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb xcompmgr libgl1-mesa-dri libglx-mesa0 libegl-mesa0 libgles2
-      - run: ${{ matrix.screen }} sh -c 'xcompmgr & npm run test:accounts -- --workers=${{ matrix.w }} --reporter=list --repeat-each=4 ${{ matrix.more }} whole'
-        env:
-          CI: 'true'
-          BROWSER: ${{ matrix.browser }}
-          EACH: '90000'
-          # One evening of random work that is always the same, and a new one each time.
-          EVENINGS: 42,${{ github.run_id }}
-      # What the pages showed, to read right here.
-      - if: failure()
-        run: for f in test-results/*/error-context.md; do echo "== $f"; sed -n '/# Page snapshot/,/# Test source/p' "$f" | head -80; done
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: results-${{ matrix.n }}
-          path: test-results/
+      - run: npx playwright install --with-deps ${{ matrix.b }}
+      - run: node time.mjs ${{ matrix.b }} ${{ matrix.a }}
