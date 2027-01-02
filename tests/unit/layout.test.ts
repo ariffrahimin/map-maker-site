@@ -3,7 +3,7 @@ import { NAV, page } from '../../tools/site/layout.mjs';
 import { parseRelease, renderIndex, renderRelease } from '../../tools/changelog.mjs';
 import { htmlPage } from '../../functions/_lib/pages';
 
-const make = (over = {}) => page({ title: 'Maps - Map Maker', description: 'Every map.', path: '/maps/', main: '<h1>Maps</h1>', ...over });
+const make = (over = {}) => page({ title: 'Maps - Cartogrim', description: 'Every map.', path: '/maps/', main: '<h1>Maps</h1>', ...over });
 const current = (html: string) => [...html.matchAll(/<a href="([^"]+)" aria-current="page">/g)].map((m) => m[1]);
 const header = (html: string) => /<header class="top">[\s\S]*?<\/header>/.exec(html)![0].replaceAll(' aria-current="page"', '');
 

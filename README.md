@@ -1,7 +1,7 @@
-# Map Maker site
+# Cartogrim site
 
-The website of Map Maker, a battle-map painter in early access: https://map-maker-site.pages.dev. Its pages are plain
-HTML, written by Node scripts from the files in `content/`, on a paper background. At `/editor/` is Map Maker itself, for
+The website of Cartogrim, a battle-map painter in early access: https://map-maker-site.pages.dev. Its pages are plain
+HTML, written by Node scripts from the files in `content/`, on a paper background. At `/editor/` is Cartogrim itself, for
 whoever has logged in with Google or Discord. Cloudflare Pages Functions do the rest: they keep the accounts and their
 projects, send a download to the newest release of the app repo (`ariffrahimin/roll20-map-maker`), and hand out the art
 packs. Downloading needs no account.
@@ -122,7 +122,7 @@ Once, in Cloudflare (never in this repository):
 1. **Databases and buckets.** D1 `map-maker` and `map-maker-preview`, each with `db/schema.sql` run in its console; private
    R2 buckets `map-maker-accounts` and `map-maker-accounts-preview`. In the Pages project → **Settings → Bindings**: `DB` and
    `FILES`, for Production the first of each, for Preview the second. So a branch never touches people's maps.
-2. **Google.** [console.cloud.google.com](https://console.cloud.google.com/) → new project `Map Maker` → **APIs & Services →
+2. **Google.** [console.cloud.google.com](https://console.cloud.google.com/) → new project `Cartogrim` → **APIs & Services →
    OAuth consent screen**: External, the name, the site's address, its `/privacy/` and `/terms/`; only the scopes `openid` and
    `profile`. Then **Credentials → Create credentials → OAuth client ID → Web application**, with these under **Authorized
    redirect URIs**:
@@ -131,7 +131,7 @@ Once, in Cloudflare (never in this repository):
 
    Publish the app on the consent screen; while it is in testing only the people you list can log in.
 3. **Discord.** [discord.com/developers/applications](https://discord.com/developers/applications) → **New Application**
-   `Map Maker` → **OAuth2 → Redirects**, the same two with `discord` in place of `google`:
+   `Cartogrim` → **OAuth2 → Redirects**, the same two with `discord` in place of `google`:
    - `https://map-maker-site.pages.dev/api/login/discord/back`
    - `https://accounts.map-maker-site.pages.dev/api/login/discord/back`
 4. **Secrets.** Pages project → **Settings → Variables and Secrets**, type **Secret**, for Production and Preview: `GOOGLE_ID`,
@@ -214,4 +214,4 @@ The app repo's build workflow runs when a release is published and attaches the 
 Draft and pre-release entries are ignored. `workflow_dispatch` runs of the build only produce
 workflow artifacts and are never offered.
 
-Map Maker is not affiliated with Roll20.
+Cartogrim is not affiliated with Roll20.

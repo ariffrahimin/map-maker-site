@@ -37,7 +37,7 @@ export function page({ title, description, path, main, picture = '/og.jpg' }) {
 </head>
 <body>
 <header class="top">
-<a class="brand" href="/">Map Maker</a>
+<a class="brand" href="/">Cartogrim</a>
 <details class="menu"><summary>Menu</summary></details>
 <nav class="links" aria-label="Main">
 ${NAV.map(link).join('\n')}
@@ -51,7 +51,7 @@ ${main}
 </main>
 
 <footer class="foot"><div class="wide">
-<div><span class="brand">Map Maker</span><p>A battle-map painter in early access. Not affiliated with Roll20.</p></div>
+<div><span class="brand">Cartogrim</span><p>A battle-map painter in early access. Called Map Maker until January 2027. Not affiliated with Roll20.</p></div>
 <nav aria-label="More">
 ${MORE.map(([to, name]) => `<a href="${to}">${name}</a>`).join('\n')}
 </nav>

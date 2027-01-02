@@ -7,7 +7,7 @@ export const megabytes = (bytes: number): string => {
   const mb = bytes / 1_000_000;
   return String(mb && mb < 9.95 ? Math.max(0.1, Math.round(mb * 10) / 10) : Math.round(mb));
 };
-const UNREACHED = "Map Maker couldn't be reached. Please look at your connection.";
+const UNREACHED = "Cartogrim couldn't be reached. Please look at your connection.";
 
 export function startAccount(): void {
   const box = document.querySelector<HTMLElement>('.account');

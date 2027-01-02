@@ -41,8 +41,8 @@ export function renderHome(site) {
   const [newest] = site.releases, [pack] = site.packs;
   const map = (id) => mapOf(site, id);
   return page({
-    title: 'Map Maker: battle maps for Roll20',
-    description: 'Map Maker is a battle-map painter for Mac and Windows. Paint houses, dungeons, caves and wilds, or start from a finished map, then export one file with the grid, walls, doors and lights for Roll20.',
+    title: 'Cartogrim: battle maps for Roll20',
+    description: 'Cartogrim is a battle-map painter for Mac and Windows. Paint houses, dungeons, caves and wilds, or start from a finished map, then export one file with the grid, walls, doors and lights for Roll20.',
     path: '/',
     main: `<div class="wide hero">
 <div>
@@ -56,7 +56,7 @@ export function renderHome(site) {
 <div class="wide three">
 <article><img src="/img/tavern-bar.webp" width="520" height="392" alt="A furnished tavern bar seen from above"><h2>Build it in minutes</h2><p>Drag out a room and its walls go up. Start from ${word(own(site.maps).length)} finished maps and ${word(own(site.rooms).length)} furnished rooms, or a blank page.</p></article>
 <article>${mapPicture(map('glimmer-cave'), { small: true })}<h2>Make any place</h2><p>Villages, keeps, caves, crypts, roads and rivers, with ${APP.pieces} pieces to furnish them.</p></article>
-<article><img src="/img/editor.webp" width="1600" height="1000" loading="lazy" alt="The Map Maker editor with a lit manor open"><h2>Play it tonight</h2><p>Walls block sight, doors open and torches glow in Roll20. You don't draw a line twice.</p></article>
+<article><img src="/img/editor.webp" width="1600" height="1000" loading="lazy" alt="The Cartogrim editor with a lit manor open"><h2>Play it tonight</h2><p>Walls block sight, doors open and torches glow in Roll20. You don't draw a line twice.</p></article>
 </div>
 <div class="night"><div class="wide">
 <div><p class="kick">New art pack</p><h2>${e(pack.name)}</h2><p>${e(pack.about)} ${extras(pack)}</p><p class="cta"><a class="btn" href="/art-packs/${pack.id}/">See the pack</a> <a class="quiet" href="/art-packs/">All art packs</a></p></div>
@@ -73,11 +73,11 @@ export function renderFeatures(site) {
   const craft = (picture, name, words) => `<article>${picture}<h2>${name}</h2><p>${words}</p></article>`;
   const map = (id) => mapPicture(mapOf(site, id), { small: true });
   return page({
-    title: 'Features - Map Maker',
-    description: 'What Map Maker does: paint the ground, raise houses and castles, dig caves, furnish and light them, save rooms to use again, and send it all to Roll20 in one file.',
+    title: 'Features - Cartogrim',
+    description: 'What Cartogrim does: paint the ground, raise houses and castles, dig caves, furnish and light them, save rooms to use again, and send it all to Roll20 in one file.',
     path: '/features/',
     main: `<div class="wide head"><h1>What you can do with it</h1><p class="lede">Six crafts, one desk.</p></div>
-<div class="wide"><figure class="plate"><img src="/img/editor.webp" width="1600" height="1000" alt="The Map Maker editor with Ashdown Manor open and its lights glowing"><figcaption>Tools and art on the left, your map in the middle, layers and settings on the right.</figcaption></figure></div>
+<div class="wide"><figure class="plate"><img src="/img/editor.webp" width="1600" height="1000" alt="The Cartogrim editor with Ashdown Manor open and its lights glowing"><figcaption>Tools and art on the left, your map in the middle, layers and settings on the right.</figcaption></figure></div>
 <div class="wide six">
 ${[
     craft(map('forest-crossroads'), 'The land', `${capital(word(APP.grounds))} grounds to paint with. Scatter a wood, then cut a road and a river through it.`),
@@ -109,8 +109,8 @@ const packName = (site, id) => site.packs.find((p) => p.id === id).name;
 
 export function renderMaps(site) {
   return page({
-    title: 'Maps and rooms - Map Maker',
-    description: `${capital(word(own(site.maps).length))} finished battle maps and ${word(own(site.rooms).length)} furnished rooms come with Map Maker, and more with its art packs. Start from one and change anything on it.`,
+    title: 'Maps and rooms - Cartogrim',
+    description: `${capital(word(own(site.maps).length))} finished battle maps and ${word(own(site.rooms).length)} furnished rooms come with Cartogrim, and more with its art packs. Start from one and change anything on it.`,
     path: '/maps/',
     main: `<div class="wide head"><h1>Maps and rooms</h1><p class="lede">Every one opens in the app, ready to change.</p></div>
 <div class="wide" data-filter>
@@ -127,8 +127,8 @@ ${group('rooms', 'Rooms', grid(site.rooms.map(roomCard(site))))}
 export function renderPackList(site) {
   const card = (p) => `<a class="packcard" href="/art-packs/${p.id}/">${mapPicture(p.cover, { lazy: false })}<div><p class="kick">${e(p.kind)}</p><h2>${e(p.name)}</h2><p>${e(p.line)}</p>${facts(p)}<p class="price">Free</p></div></a>`;
   return page({
-    title: 'Art packs - Map Maker',
-    description: 'Art packs bring a whole setting to Map Maker: pieces, grounds, finished maps and furnished rooms. Download only the ones you play.',
+    title: 'Art packs - Cartogrim',
+    description: 'Art packs bring a whole setting to Cartogrim: pieces, grounds, finished maps and furnished rooms. Download only the ones you play.',
     path: '/art-packs/',
     main: `<div class="wide head"><h1>Art packs</h1><p class="lede">Download only the settings you play. They go straight into your library in the app.</p></div>
 <div class="wide">
@@ -148,16 +148,16 @@ export function renderPack(p, site) {
     ...p.groups.map((g, i) => ({ show: `pieces-${i + 1}`, name: `${g.name} (${g.pieces.length})`, body: pieces(g) })),
   ];
   return page({
-    title: `${p.name} - Map Maker art pack`,
-    description: `${p.about} ${extras(p)} Free, for Map Maker.`,
+    title: `${p.name} - Cartogrim art pack`,
+    description: `${p.about} ${extras(p)} Free, for Cartogrim.`,
     path: `/art-packs/${p.id}/`,
     picture: `/img/maps/${p.banner.id}.webp`,
     main: `<div class="night"><div class="wide">
-<div><p class="crumb"><a href="/art-packs/">Art packs</a></p><h1>${e(p.name)}</h1><p>${e(p.about)}</p>${facts(p)}<p class="price">Free <span>${p.sizeMB} MB, needs Map Maker ${p.needs} or newer</span></p></div>
+<div><p class="crumb"><a href="/art-packs/">Art packs</a></p><h1>${e(p.name)}</h1><p>${e(p.about)}</p>${facts(p)}<p class="price">Free <span>${p.sizeMB} MB, needs Cartogrim ${p.needs} or newer</span></p></div>
 ${mapPicture(p.banner, { lazy: false })}
 </div></div>
 <div class="wide" data-filter>
-<p class="how"><b>To get it:</b> open Map Maker, press <b>Art packs…</b> at the bottom of the Library, then <b>Download</b>. <a href="/download/">Don't have the app yet?</a></p>
+<p class="how"><b>To get it:</b> open Cartogrim, press <b>Art packs…</b> at the bottom of the Library, then <b>Download</b>. <a href="/download/">Don't have the app yet?</a></p>
 ${chips('Show', parts)}
 ${parts.map((x, i) => group(x.show, x.name, x.body, i === 0)).join('\n')}
 </div>`,
@@ -168,13 +168,13 @@ export function renderDownload(site) {
   const card = (platform, name, needs, warning, help) => `<div class="card" data-platform="${platform}"><h2>${name}</h2><p class="note">${needs}<span data-size="${platform}"></span></p><a class="btn" href="/api/download/${platform}">Download for ${name}</a>
 <details><summary>${warning}</summary><p>${help}</p></details></div>`;
   return page({
-    title: 'Download - Map Maker',
-    description: 'Download Map Maker for Mac and Windows. It is free, and needs no account.',
+    title: 'Download - Cartogrim',
+    description: 'Download Cartogrim for Mac and Windows. It is free, and needs no account.',
     path: '/download/',
-    main: `<div class="wide head"><h1>Download Map Maker</h1><p class="lede">Free. No account, no code.</p></div>
+    main: `<div class="wide head"><h1>Download Cartogrim</h1><p class="lede">Free. No account, no code. Once installed it is still called <b>Map Maker</b>, its old name.</p></div>
 <div class="wide get">
 ${card('windows', 'Windows', 'Windows 10 or 11', 'Windows shows a warning', "We haven't paid for Microsoft's certificate yet. Press <b>More info</b>, then <b>Run anyway</b>. You only do this once.")}
-${card('mac', 'Mac', 'macOS 11 or later', "Mac says it can't check the app", "We haven't paid for Apple's certificate yet. Drag Map Maker into <b>Applications</b>. Open it once and close the message. Then open <b>System Settings</b>, then <b>Privacy &amp; Security</b>, scroll down and press <b>Open Anyway</b>. If it still won't open, <a href=\"/guide/#install-the-desktop-app\">see the guide</a>.")}
+${card('mac', 'Mac', 'macOS 11 or later', "Mac says it can't check the app", "We haven't paid for Apple's certificate yet. Drag <b>Map Maker</b> into <b>Applications</b>. Open it once and close the message. Then open <b>System Settings</b>, then <b>Privacy &amp; Security</b>, scroll down and press <b>Open Anyway</b>. If it still won't open, <a href=\"/guide/#install-the-desktop-app\">see the guide</a>.")}
 </div>
 <p class="wide center note">Version <span data-version>${site.releases[0].version}</span>. The app tells you when a new version is ready. New here? <a href="/guide/">Read the guide</a></p>
 <div class="wide"><h2 class="sub">Last releases</h2>
@@ -192,20 +192,20 @@ function article(markdown, site, about) {
 }
 
 export const renderGuide = (markdown, site) => article(markdown, site, {
-  title: 'Guide - Map Maker', description: 'Install Map Maker, make your first battle map and put it into Roll20.', path: '/guide/',
+  title: 'Guide - Cartogrim', description: 'Install Cartogrim, make your first battle map and put it into Roll20.', path: '/guide/',
 });
 export const renderTesting = (markdown, site) => article(markdown, site, {
-  title: "Testers' checklist - Map Maker", description: 'What to try in Map Maker, and how to report what you find.', path: '/guide/testing/',
+  title: "Testers' checklist - Cartogrim", description: 'What to try in Cartogrim, and how to report what you find.', path: '/guide/testing/',
 });
 export const renderPrivacy = (markdown, site) => article(markdown, site, {
-  title: 'Privacy - Map Maker', description: 'What Map Maker keeps about you, what it does not, and how to have it deleted.', path: '/privacy/',
+  title: 'Privacy - Cartogrim', description: 'What Cartogrim keeps about you, what it does not, and how to have it deleted.', path: '/privacy/',
 });
 export const renderTerms = (markdown, site) => article(markdown, site, {
-  title: 'Terms - Map Maker', description: 'What you can expect from Map Maker, and what it expects from you.', path: '/terms/',
+  title: 'Terms - Cartogrim', description: 'What you can expect from Cartogrim, and what it expects from you.', path: '/terms/',
 });
 
 export const renderNotFound = () => page({
-  title: 'Not found - Map Maker',
+  title: 'Not found - Cartogrim',
   description: 'There is no such page.',
   path: '/',
   main: `<div class="column">

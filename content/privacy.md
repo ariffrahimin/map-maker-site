@@ -2,7 +2,7 @@
 
 *2 January 2027*
 
-Map Maker keeps as little about you as it can. This page says what, why and for how long, for the website, the editor in your browser and the desktop app.
+Cartogrim keeps as little about you as it can. This page says what, why and for how long, for the website, the editor in your browser and the desktop app.
 
 ## What your account keeps
 
@@ -20,11 +20,11 @@ We use this to run your account, and for nothing else.
 
 ## Who else is involved
 
-- **Google or Discord**, whichever you log in with, learn that you logged in to Map Maker.
+- **Google or Discord**, whichever you log in with, learn that you logged in to Cartogrim.
 - **Cloudflare** runs the servers that hold this website, your account and your projects. Like the host of every website it sees your internet address while you use the site. We don't keep it.
-- **Discord** receives what you send on the [Report page](/report/), in a private channel that only the makers of Map Maker read.
+- **Discord** receives what you send on the [Report page](/report/), in a private channel that only the makers of Cartogrim read.
 
-The makers of Map Maker don't look into your projects, unless you ask us to help with one, or we must because of misuse or the law.
+The makers of Cartogrim don't look into your projects, unless you ask us to help with one, or we must because of misuse or the law.
 
 ## In your browser
 

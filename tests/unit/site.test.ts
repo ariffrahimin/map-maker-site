@@ -26,3 +26,14 @@ it.each(shown)('%s mentions no artists, AI, selling or tester code', (file) => {
 it('no page at all calls the art hand-painted', () => {
   for (const [file, html] of Object.entries(pages)) expect(html, file).not.toMatch(/hand-?\s?(painted|drawn)/i);
 });
+
+it('calls the app Cartogrim, and by its old name only where people still meet that', () => {
+  for (const [file, html] of Object.entries(pages)) {
+    expect(html, file).toContain('<a class="brand" href="/">Cartogrim</a>');
+    expect(html, file).toMatch(/<title>[^<]*Cartogrim[^<]*<\/title>/);
+    // The releases so far keep the words they came with. The app to download is still installed under the old name.
+    if (file.startsWith('changelog/')) continue;
+    const left = html.replaceAll('Called Map Maker until January 2027.', '').replaceAll('<strong>Map Maker</strong>', '').replaceAll('<b>Map Maker</b>', '').replaceAll('/Applications/Map Maker.app', '');
+    expect(left, file).not.toContain('Map Maker');
+  }
+});

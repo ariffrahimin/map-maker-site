@@ -57,9 +57,9 @@ it('tells the owner once at half and once at the whole', async () => {
   expect(told).toEqual([0, 1, 1, 2, 2, 2, 3]);
   const texts = send.mock.calls.map(([url, init]) => [url, JSON.parse((init as RequestInit).body as string)] as const);
   expect(texts.map(([, t]) => t.content)).toEqual([
-    'Map Maker accounts hold 4.1 GB now, half of the 8 GB they may hold together.',
-    'Map Maker accounts hold 8.1 GB now. New projects and pictures are refused at 8 GB; saving goes on.',
-    'Map Maker accounts hold 4.1 GB now, half of the 8 GB they may hold together.',
+    'Cartogrim accounts hold 4.1 GB now, half of the 8 GB they may hold together.',
+    'Cartogrim accounts hold 8.1 GB now. New projects and pictures are refused at 8 GB; saving goes on.',
+    'Cartogrim accounts hold 4.1 GB now, half of the 8 GB they may hold together.',
   ]);
   expect([texts[0][0], texts[0][1].allowed_mentions]).toEqual([HOOK, { parse: [] }]);
 });

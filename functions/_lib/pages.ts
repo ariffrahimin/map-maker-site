@@ -14,8 +14,8 @@ export function json(body: unknown, status = 200, headers: HeadersInit = {}): Re
 /** `bodyHtml` is trusted markup: callers must escape any text they put in it. */
 export function htmlPage(title: string, bodyHtml: string, status: number, [to, name] = ['/download/', 'Back to the downloads']): Response {
   const html = page({
-    title: `${title} - Map Maker`,
-    description: 'Map Maker, a battle-map painter for Roll20.',
+    title: `${title} - Cartogrim`,
+    description: 'Cartogrim, a battle-map painter for Roll20.',
     path: to,
     main: `<div class="column">
 <h1>${escapeHtml(title)}</h1>

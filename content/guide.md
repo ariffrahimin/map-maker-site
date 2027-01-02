@@ -1,6 +1,6 @@
 # Guide
 
-With Map Maker you paint battle maps and send them to Roll20 with the grid, walls, doors and lights already set up. It runs in your browser, and as a desktop app for Windows and Mac.
+With Cartogrim you paint battle maps and send them to Roll20 with the grid, walls, doors and lights already set up. It runs in your browser, and as a desktop app for Windows and Mac.
 
 ## In your browser
 
@@ -16,7 +16,7 @@ Log out on a computer that isn't yours: it takes your maps off that computer.
 
 ## Install the desktop app
 
-[Download it](/download/) for Windows or Mac. We haven't paid for Microsoft's and Apple's certificates yet, so your computer warns you the first time. After that it opens normally.
+[Download it](/download/) for Windows or Mac. We haven't paid for Microsoft's and Apple's certificates yet, so your computer warns you the first time. After that it opens normally. Once installed it is still called **Map Maker**, the old name of Cartogrim.
 
 **Windows** (10 or 11): run the setup file. If you see "Windows protected your PC", press **More info**, then **Run anyway**.
 
@@ -30,11 +30,11 @@ Log out on a computer that isn't yours: it takes your maps off that computer.
 4. Pick the light tool (**L**), choose a torch or a candle on the right, and click where it should burn.
 5. For a map of your own, choose **Blank** instead, and drag out rooms with the Rooms tool (**O**).
 
-Press **?** in the app to see every shortcut. **Help → How to use Map Maker** brings you back to this page.
+Press **?** in the app to see every shortcut. **Help → How to use Cartogrim** brings you back to this page.
 
 ## Into Roll20
 
-1. In Map Maker press **Export for Roll20** (Ctrl+E, or Cmd+E on a Mac), choose **Roll20 map file (.uvtt)** and save it.
+1. In Cartogrim press **Export for Roll20** (Ctrl+E, or Cmd+E on a Mac), choose **Roll20 map file (.uvtt)** and save it.
 2. In your Roll20 game, open the **Page Menu** and upload that file as a **Universal VTT** file. The walls, doors, windows and lights come with it.
 3. No such option on your account? Export as **Image only**, upload the picture to the map layer, and set the page to the size the app shows.
 
@@ -104,7 +104,7 @@ A pack's maps are under **New project** and **New map**. Some have several floor
 
 ## Updates
 
-Map Maker tells you when a new version is ready. Press **Update and restart**. In the browser you always have the newest version; when one comes out while you paint, press **Reload**. Your maps, settings and saved rooms stay. The [change log](/changelog/) lists what each version adds.
+Cartogrim tells you when a new version is ready. Press **Update and restart**. In the browser you always have the newest version; when one comes out while you paint, press **Reload**. Your maps, settings and saved rooms stay. The [change log](/changelog/) lists what each version adds.
 
 ## When something goes wrong
 

@@ -1,4 +1,4 @@
--- Accounts of Map Maker and what they keep. Times are milliseconds since 1970.
+-- Accounts of Cartogrim and what they keep. Times are milliseconds since 1970.
 -- `file` is a name in the bucket, <account>/<random>, new at every write.
 
 CREATE TABLE accounts (

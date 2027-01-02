@@ -6,13 +6,13 @@ By making an account you agree to this. It is short on purpose.
 
 ## Your maps are yours
 
-Everything you make with Map Maker belongs to you. Use your maps however you like: play them, stream them, share them, or earn money with them. We only store them, send them to your browser and show them to you.
+Everything you make with Cartogrim belongs to you. Use your maps however you like: play them, stream them, share them, or earn money with them. We only store them, send them to your browser and show them to you.
 
-The art that comes with Map Maker and its art packs may be part of any map you make. Please don't pass the art on by itself, as a collection of pictures.
+The art that comes with Cartogrim and its art packs may be part of any map you make. Please don't pass the art on by itself, as a collection of pictures.
 
 ## Your copies
 
-You can download every project whole, at any time, and open it in the desktop app without an account. Map Maker is in early access, and we can't promise that nothing ever goes wrong, so keep copies of what matters to you.
+You can download every project whole, at any time, and open it in the desktop app without an account. Cartogrim is in early access, and we can't promise that nothing ever goes wrong, so keep copies of what matters to you.
 
 ## What we ask of you
 
@@ -25,9 +25,9 @@ If someone ignores this, we may close their account. Unless it would be wrong to
 
 ## What you can expect
 
-Map Maker is free to use today. An account has room for a number of projects and an amount of data, which the editor shows you. There may be paid plans later. You will never be charged without choosing one, and your maps stay yours to open and download.
+Cartogrim is free to use today. An account has room for a number of projects and an amount of data, which the editor shows you. There may be paid plans later. You will never be charged without choosing one, and your maps stay yours to open and download.
 
-We try to keep Map Maker running and your maps safe, but it comes as it is, without a guarantee. As far as the law allows, we aren't liable for what you lose through an outage or a mistake. If we ever have to close Map Maker, we'll say so here in time for you to download everything.
+We try to keep Cartogrim running and your maps safe, but it comes as it is, without a guarantee. As far as the law allows, we aren't liable for what you lose through an outage or a mistake. If we ever have to close Cartogrim, we'll say so here in time for you to download everything.
 
 ## Changes
 

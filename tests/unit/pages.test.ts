@@ -128,13 +128,13 @@ describe('the art packs', () => {
     expect(html.match(/<div class="room">/g)).toHaveLength(5);
   });
   it("a pack's page tells how to get it", () => {
-    for (const s of ['Art packs…', 'Download', '12.9 MB', 'Map Maker 0.10.0 or newer']) expect(text(html)).toContain(s);
+    for (const s of ['Art packs…', 'Download', '12.9 MB', 'Cartogrim 0.10.0 or newer']) expect(text(html)).toContain(s);
   });
   it('shows Wolfwinter first, as the new one, and the older ones after it', () => {
     expect([...renderPackList(site).matchAll(/class="packcard" href="\/art-packs\/([^/]+)\//g)].map((m) => m[1])).toEqual(['wolfwinter', 'swallowed-temples', 'haunted-valley']);
     expect(text(renderHome(site))).toMatch(/New art pack Wolfwinter .* Two finished maps and five rooms come with it\./);
     expect(soon).toEqual(['Grand city']);
-    expect(text(renderPack(site.packs[0], site))).toContain('Map Maker 0.14.0 or newer');
+    expect(text(renderPack(site.packs[0], site))).toContain('Cartogrim 0.14.0 or newer');
   });
   it('a name with an apostrophe or & shows right', () => {
     const odd = { ...pack, name: 'Fish & Chips', groups: [{ name: "Cook's", pieces: [{ id: 'x', name: 'Pots & <pans>' }] }] };

@@ -9,8 +9,8 @@ export const TOO_LARGE = 'That picture is larger than 8 MB. Please choose a smal
 export const NOT_SENT = "Your report couldn't be sent. Please try again in a few minutes.";
 
 export const renderReport = () => page({
-  title: 'Report something - Map Maker',
-  description: 'Tell us what is broken in Map Maker, what you miss, or anything else.',
+  title: 'Report something - Cartogrim',
+  description: 'Tell us what is broken in Cartogrim, what you miss, or anything else.',
   path: '/report/',
   main: `<div class="column">
 <h1>Report something</h1>
@@ -37,7 +37,7 @@ ${Object.entries(KINDS).map(([id, name], i) => `<label class="pick"><input type=
 <div hidden><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
 <p class="wrong" role="alert"></p>
 <button class="btn">Send</button>
-<p class="note">Your report goes to a private Discord channel that only the makers of Map Maker read. This site keeps no copy.</p>
+<p class="note">Your report goes to a private Discord channel that only the makers of Cartogrim read. This site keeps no copy.</p>
 </form>
 <div class="thanks" hidden>
 <h2 tabindex="-1">Thank you, it has arrived</h2>

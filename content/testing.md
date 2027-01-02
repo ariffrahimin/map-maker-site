@@ -1,8 +1,8 @@
-# Map Maker tester guide
+# Cartogrim tester guide
 
 ## Welcome
 
-Thanks for testing. Map Maker is for painting battle maps and dropping them straight into Roll20, with the grid, walls, doors and lights already set up. It runs in your browser, which is new, and as a desktop app for Mac and Windows, now in version {{version}}. The [change log](/changelog/) lists what each version added.
+Thanks for testing. Cartogrim is for painting battle maps and dropping them straight into Roll20, with the grid, walls, doors and lights already set up. It runs in your browser, which is new, and as a desktop app for Mac and Windows, now in version {{version}}. The [change log](/changelog/) lists what each version added.
 
 The main question this test answers: **can you make a map you'd actually run a session on, and does it land in Roll20 correctly?** Plan on 45–60 minutes. Rough edges are expected, and every one you report helps.
 
@@ -11,10 +11,10 @@ The main question this test answers: **can you make a map you'd actually run a s
 [Log in](/login/) with Google or Discord. This is the newest part, so please start here, and do a few things on purpose that you'd rather not do with a real map:
 
 - [ ] **Get in.** How long does it take from the login page to your first map? Did anything make you stop and think?
-- [ ] **Trust it.** Paint for a while without saving, then close the window. Open Map Maker again: is everything there?
+- [ ] **Trust it.** Paint for a while without saving, then close the window. Open Cartogrim again: is everything there?
 - [ ] **Change computers.** Log in somewhere else, in another browser if you can, and open the same map. Does it look the same, with your own pictures and your art packs?
 - [ ] **Lose the connection.** Turn off your Wi-Fi, keep painting, close the window and turn it on again. Does My maps offer your work?
-- [ ] **Open a map twice.** Change it in both windows. Do you understand what Map Maker asks, and is either work lost?
+- [ ] **Open a map twice.** Change it in both windows. Do you understand what Cartogrim asks, and is either work lost?
 - [ ] **Bring your maps along.** Press **Open a file…** in My maps and choose a project from the desktop app. Then choose **Download a copy** in the menu on a project and open that in the desktop app.
 - [ ] **Delete and bring back** a project. Then look at [your account](/account/): is it clear what is kept about you?
 
@@ -22,7 +22,7 @@ Tell us which browser you used: Chrome, Edge, Firefox or Safari.
 
 ## Installing the desktop app
 
-The app isn't signed by Apple or Microsoft yet, so your computer will warn you the first time you open it. That's expected for a test build; the steps below get past it once, and after that it opens normally.
+The app isn't signed by Apple or Microsoft yet, so your computer will warn you the first time you open it. That's expected for a test build; the steps below get past it once, and after that it opens normally. Once installed it is still called **Map Maker**, the old name of Cartogrim.
 
 **Mac** (macOS 11 or later, Apple silicon or Intel):
 
@@ -40,7 +40,7 @@ The app isn't signed by Apple or Microsoft yet, so your computer will warn you t
 
 If you can't get it open at all, stop there and report it: that's a useful finding too.
 
-**Updates:** From 0.2.2 on, Map Maker tells you when a new version is ready. Press **Update and restart**; if your map has unsaved changes, it asks whether to save first.
+**Updates:** From 0.2.2 on, Cartogrim tells you when a new version is ready. Press **Update and restart**; if your map has unsaved changes, it asks whether to save first.
 
 ## What to try
 
@@ -57,7 +57,7 @@ Work through these in order, ticking each one off. Note anything confusing, slow
 - [ ] **Save a room of your own.** Double-click the floor of a room you furnished and press **Save to Library…** on the right. Then open another map, or another project, and set it down there. Is everything in it, in the right place?
 - [ ] **Download the new art pack.** You don't have to update for it if you have 0.14.0 or newer. At the bottom of the library, press **Art packs…**, then **Download** beside Wolfwinter (10 MB). Its pieces get a button of their own above the library, its textures are with the others, its five rooms are in the **Saved** tab, and its two finished maps are under New map. Build a piece of winter with it, on snow and on bare ground. Does every piece stand out from the snow? Which one did you miss?
 - [ ] **Walk through the ship.** Start a new map from **The Ice-Held Ship** and go from the ice over the plank onto the deck, through the hatch into the hold, and on to the throne of ice. Page Up and Page Down change the floor. A secret door, the notes and two dangers are only for you: does your players' picture give any of them away? Would you run it as it is? What would you change first?
-- [ ] **Use three packs together.** Download Haunted Valley (13 MB) and Swallowed Temples (10 MB) too, and put pieces of all three on one map. Then press **Remove** beside one of them: is the map still whole? Does Map Maker still start as quickly?
+- [ ] **Use three packs together.** Download Haunted Valley (13 MB) and Swallowed Temples (10 MB) too, and put pieces of all three on one map. Then press **Remove** beside one of them: is the map still whole? Does Cartogrim still start as quickly?
 - [ ] **Share a map made with a pack.** Send a project that uses a pack to a friend who has this version but not the pack. Does the map still look right?
 - [ ] **Move and turn it.** Box a house and drag it somewhere else, then turn it (R, or Shift+R the other way) and mirror it (F). Is anything left behind, or in the wrong place?
 - [ ] **Make the map larger.** Choose **Edit → Map size…**, add ten squares on one side, and keep building there. Then try making it smaller and undo that.
@@ -66,7 +66,7 @@ Work through these in order, ticking each one off. Note anything confusing, slow
 - [ ] **Draw a road or river** (P). Click a few points and press Enter. Drag a point to reshape it. Check that trees keep off it.
 - [ ] **Add lights** (L). Pick Torch, Candle, Campfire or Moonlight on the right, then click the map. Put a few close together: can you still see the floor? Then go back to Select and move one by its dot.
 - [ ] **Undo and redo.** Cmd+Z and Cmd+Shift+Z through a few steps, and Cmd+Z once while you're still drawing a wall or a road.
-- [ ] **Look closely.** Is the map sharp on your screen, and smooth when you move and zoom it? Does your computer stay cool and quiet when you leave Map Maker open? If it's slow, turn off **Sharp map** in Settings and tell us.
+- [ ] **Look closely.** Is the map sharp on your screen, and smooth when you move and zoom it? Does your computer stay cool and quiet when you leave Cartogrim open? If it's slow, turn off **Sharp map** in Settings and tell us.
 - [ ] **Open Settings** (Cmd+,). Change something, and give one shortcut a key you like better. Was there a setting you looked for and didn't find?
 - [ ] **Ask for help.** Open the **Help** menu and try all three. Does each page open in your browser, and does the report page know your version and system?
 - [ ] **Save and reopen.** Save (Cmd+S), quit the app, start it again and open the project. Is everything still there, your settings too? Then change something and close the window: does it offer to save?
@@ -100,14 +100,14 @@ Once the map is in, check:
 5. **Lights:** drop a token with vision into a room. Does it light up where you put lights?
 6. **Look:** does the map look as sharp and the same colour as in the app?
 7. **Secrets:** open the page as a player. Can you find a trace of the secret door or the trap? Then, as GM, lay the picture that ends in "(GM only)" on the GM Info Overlay layer: does it fit the map? Delete the piece of wall at the secret door on the Dynamic Lighting layer: is the way open then, and was the piece easy to pick?
-8. **Notes:** press **Copy notes** in Map Maker, make a handout in Roll20 and paste them into its **GM Notes**. Are the numbers and titles still headings? Look as a player: can you find any note? Then try to drag one of the headings from the handout onto its number on the map. Tell us whether that works, and whether you're on Windows or a Mac.
+8. **Notes:** press **Copy notes** in Cartogrim, make a handout in Roll20 and paste them into its **GM Notes**. Are the numbers and titles still headings? Look as a player: can you find any note? Then try to drag one of the headings from the handout onto its number on the map. Tell us whether that works, and whether you're on Windows or a Mac.
 9. **Floors:** make a page for each of the three floors and upload its file there. Copy a token that stands on the stairs, open the other page and paste it. Is it on the same square there?
 
 Screenshots of anything that looks off help a lot.
 
 ## Reporting a problem
 
-**Where to send it:** choose **Help → Report something…** in the app or use [the report page](/report/), or post in the Map Maker testing channel on the Discord server you were invited from. Project files and recordings can only go through Discord.
+**Where to send it:** choose **Help → Report something…** in the app or use [the report page](/report/), or post in the Cartogrim testing channel on the Discord server you were invited from. Project files and recordings can only go through Discord.
 
 One message per problem is easiest to track. Include:
 
@@ -128,8 +128,8 @@ No need to report these:
 - **Security warnings on first launch.** The app isn't signed yet (see Installing).
 - **Builds before 0.2.2 don't update themselves.** If you have an older build, download the newest one once from [the website](/download/); after that, updates come inside the app. Old `.battlemap` files still open.
 - **Your own art:** add a folder of it with **Add art folder…** on the left; you'll need its pixels per square, usually 256 or 300. If the size is wrong, add the folder again with another number.
-- **The desktop app's saved rooms live on one computer.** In the browser they are in your account. Updates keep them, but uninstalling Map Maker can remove them. Keep the ones you care about with **Save as file…**. A project holds its own copy of every room on its maps.
-- **Notes are plain text.** No bold words, links or pictures in them yet, and in Roll20 they are a copy: change one in Map Maker, and you copy them again.
+- **The desktop app's saved rooms live on one computer.** In the browser they are in your account. Updates keep them, but uninstalling Cartogrim can remove them. Keep the ones you care about with **Save as file…**. A project holds its own copy of every room on its maps.
+- **Notes are plain text.** No bold words, links or pictures in them yet, and in Roll20 they are a copy: change one in Cartogrim, and you copy them again.
 - **A token doesn't climb by itself.** In Roll20 each floor is a page, and you copy the token from one to the other.
 - **Older versions can't show newer pieces.** Update before you open a map that someone shares with you. A map with pieces from an art pack that is saved in 0.9.0 or older loses their pictures; installing the pack brings them back. To download Swallowed Temples or Wolfwinter you need 0.14.0; a project made with them opens in 0.13.0 too. Before you swap saved rooms, both of you need 0.15.0: an older version shows a house with several floors as newer, and leaves woods out of a room.
 - **Maps go up to 100 × 100 squares.**

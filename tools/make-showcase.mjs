@@ -1,4 +1,4 @@
-// Makes the site's pictures from Map Maker itself: finished maps that come with the app, exported at
+// Makes the site's pictures from Cartogrim itself: finished maps that come with the app, exported at
 // 70 px per square (<id>.png), and the editor with Ashdown Manor open (editor.png, 1440 x 900 at twice the detail).
 // Run from a checkout of roll20-map-maker (it uses that repo's Playwright), with its test preview running:
 //   npx vite build --mode test && npx vite preview --mode test --port 4173 &

@@ -32,7 +32,7 @@ async function total({ env, data: { now } }: My, ceiling: number): Promise<numbe
     DB.prepare("UPDATE numbers SET value = ?1, at = ?2 WHERE name = 'told' AND value > ?1").bind(level, now),
   ]);
   if (results[2].results.length) {
-    const held = `Map Maker accounts hold ${(bytes / GB).toFixed(1)} GB now`, most = `${ceiling / GB} GB`;
+    const held = `Cartogrim accounts hold ${(bytes / GB).toFixed(1)} GB now`, most = `${ceiling / GB} GB`;
     const content = level === 2 ? `${held}. New projects and pictures are refused at ${most}; saving goes on.` : `${held}, half of the ${most} they may hold together.`;
     await toDiscord(env.DISCORD_REPORTS, { body: JSON.stringify({ content, allowed_mentions: { parse: [] } }), headers: { 'Content-Type': 'application/json' } }, 3000)
       .catch((e: Error) => console.error('my: the owner was not told:', e.message));

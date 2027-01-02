@@ -62,8 +62,8 @@ export function renderIndex(releases) {
 </article>`);
   const older = entries.slice(SHOWN);
   return page({
-    title: 'Change log - Map Maker',
-    description: 'What each release of Map Maker added, changed and fixed.',
+    title: 'Change log - Cartogrim',
+    description: 'What each release of Cartogrim added, changed and fixed.',
     path: '/changelog/',
     main: `<div class="column">
 <header class="changelog-head">
@@ -91,7 +91,7 @@ export function renderRelease(release, releases) {
   const i = sorted.findIndex((r) => r.version === release.version);
   const link = (r, rel, label) => (r ? `<a href="/changelog/${r.version}/" rel="${rel}">${label} ${r.version}</a>` : '<span></span>');
   return page({
-    title: `${release.version}: ${release.title} - Map Maker`,
+    title: `${release.version}: ${release.title} - Cartogrim`,
     description: release.summary,
     path: `/changelog/${release.version}/`,
     main: `<div class="column">

@@ -19,8 +19,8 @@ export const PROBLEMS = {
 const way = (id, words, to, style = 'way') => `<a class="${style}" href="/api/login/${id}?to=${to}" data-way>${LOGOS[id]}${words} ${PROVIDERS[id]}</a>`;
 
 export const renderLogin = () => page({
-  title: 'Log in - Map Maker',
-  description: 'Log in to Map Maker with Google or Discord. The first time makes your account.',
+  title: 'Log in - Cartogrim',
+  description: 'Log in to Cartogrim with Google or Discord. The first time makes your account.',
   path: '/login/',
   main: `<div class="column login">
 <h1>Log in</h1>
@@ -32,8 +32,8 @@ export const renderLogin = () => page({
 });
 
 export const renderLoginDone = () => page({
-  title: "You're logged in - Map Maker",
-  description: 'You are logged in to Map Maker.',
+  title: "You're logged in - Cartogrim",
+  description: 'You are logged in to Cartogrim.',
   path: '/login/done/',
   main: `<div class="column" data-login-done>
 <h1>You're logged in</h1>
@@ -42,8 +42,8 @@ export const renderLoginDone = () => page({
 });
 
 export const renderAccount = () => page({
-  title: 'Your account - Map Maker',
-  description: 'Your Map Maker account.',
+  title: 'Your account - Cartogrim',
+  description: 'Your Cartogrim account.',
   path: '/account/',
   main: `<div class="column account">
 <h1>Your account</h1>
