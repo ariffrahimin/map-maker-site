@@ -45,7 +45,19 @@ export async function newProject(page: Page, name: string): Promise<void> {
 export async function place(page: Page, asset: string, x: number, y: number): Promise<void> {
   const tile = page.locator(`aside.library .asset-tile[data-asset="${asset}"]`);
   if (!(await tile.isVisible())) await page.locator('aside.library [data-tab-button="object"]').click();
-  await tile.click();
+  await tile.click({ timeout: 20_000 }).catch(async (e) => {
+    const soon = (q: Promise<unknown>) => Promise.race([q.catch((x) => String(x).slice(0, 200)), new Promise((ok) => setTimeout(() => ok('HANGS'), 6000))]);
+    const how = () => page.evaluate(async () => {
+      const real = (window as any).__pwClock?.builtins ?? window;
+      let n = 0; const t = () => { n++; real.requestAnimationFrame.call(window, t); }; real.requestAnimationFrame.call(window, t);
+      await new Promise((ok) => real.setTimeout.call(window, ok, 3000));
+      const gl = document.querySelector('main.stage canvas') as HTMLCanvasElement, c = (gl.getContext('webgl2') as WebGL2RenderingContext | null);
+      return { frames3s: n, seen: document.visibilityState, focus: document.hasFocus(), lost: c?.isContextLost() ?? 'none', error: c?.getError(), status: document.querySelector('[data-save-status]')?.textContent };
+    });
+    console.log('\n@@ STUCK', JSON.stringify(await soon(how())));
+    await soon(page.bringToFront()); console.log('\n@@ after bringToFront', JSON.stringify(await soon(how())), 'click:', await soon(tile.click({ timeout: 5000 }).then(() => 'works')));
+    throw e;
+  });
   const box = (await page.locator('main.stage canvas').boundingBox())!;
   await page.mouse.click(box.x + box.width / 2 + x, box.y + box.height / 2 + y);
   await page.keyboard.press('v');

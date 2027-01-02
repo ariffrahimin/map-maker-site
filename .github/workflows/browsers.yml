@@ -9,18 +9,18 @@ on:
 
 jobs:
   whole:
-    name: ${{ matrix.browser }}
+    name: ${{ matrix.n }}
     runs-on: ${{ matrix.on }}
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { browser: chrome, on: ubuntu-latest }
-          - { browser: edge, on: ubuntu-latest }
-          # Firefox draws with WebGL here only on a screen, be it one that nobody sees.
-          - { browser: firefox, on: ubuntu-latest, install: firefox, screen: xvfb-run -a, more: --headed }
-          - { browser: safari, on: macos-latest, install: webkit }
+          - { browser: firefox, n: as-is, on: ubuntu-latest, install: firefox, screen: xvfb-run -a, more: --headed, w: 2 }
+          - { browser: firefox, n: one-worker, on: ubuntu-latest, install: firefox, screen: xvfb-run -a, more: --headed, w: 1 }
+          - { browser: firefox, n: timer, on: ubuntu-latest, install: firefox, screen: xvfb-run -a, more: --headed, w: 2, prefs: '{"layout.frame_rate":60}' }
+          - { browser: firefox, n: soft, on: ubuntu-latest, install: firefox, screen: xvfb-run -a, more: --headed, w: 2, prefs: '{"gfx.webrender.software":true,"layout.frame_rate":60}' }
+          - { browser: firefox, n: mac, on: macos-latest, install: firefox, w: 2 }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -32,11 +32,12 @@ jobs:
         run: npx playwright install --with-deps ${{ matrix.install }}
       - if: matrix.screen
         run: sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri libglx-mesa0 libegl-mesa0 libgles2
-      - run: ${{ matrix.screen }} npm run test:accounts -- --workers=2 --reporter=list ${{ matrix.more }}
+      - run: ${{ matrix.screen }} npm run test:accounts -- --workers=${{ matrix.w }} --reporter=list --repeat-each=4 ${{ matrix.more }} whole
         env:
           CI: 'true'
           BROWSER: ${{ matrix.browser }}
-          EACH: '150000'
+          EACH: '90000'
+          PREFS: ${{ matrix.prefs }}
           # One evening of random work that is always the same, and a new one each time.
           EVENINGS: 42,${{ github.run_id }}
       # What the pages showed, to read right here.
@@ -45,5 +46,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: results-${{ matrix.browser }}
+          name: results-${{ matrix.n }}
           path: test-results/
