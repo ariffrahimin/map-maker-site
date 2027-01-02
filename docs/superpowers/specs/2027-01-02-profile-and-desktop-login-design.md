@@ -1,8 +1,8 @@
 # Your profile in the editor, and logging in on the desktop
 
 Two parts that go live one after the other: **A**, the profile in the web editor, and **B**, logging in on the desktop.
-B is the third step of "web first" and now comes before the front page with the video. Waiting for the owner's review;
-nothing of it is built.
+B is the third step of "web first" and now comes before the front page with the video. A went live on 2027-01-02; the owner
+approved B on the same day, and its plan is `docs/superpowers/plans/2027-01-02-desktop-login.md`. Nothing of B is built yet.
 
 ## Why
 
