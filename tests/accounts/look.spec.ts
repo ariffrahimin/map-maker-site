@@ -33,7 +33,7 @@ for (let n = 0; n < 45; n++) test(`reloads ${n}`, async ({ page, browser }) => {
     const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')!;
     Object.defineProperty(HTMLImageElement.prototype, 'src', { ...src, set(v) { const done = note(`img ${String(v).slice(0, 90)}`); this.addEventListener('load', done); this.addEventListener('error', done); src.set!.call(this, v); } });
     w.__frames = 0; const tick = () => { w.__frames++; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
-    w.__errors = []; addEventListener('error', (e: any) => w.__errors.push(e.message)); addEventListener('unhandledrejection', (e) => w.__errors.push(String(e.reason)));
+    w.__errors = []; addEventListener('error', (e) => w.__errors.push((e as ErrorEvent).message)); addEventListener('unhandledrejection', (e: any) => w.__errors.push(String(e.reason)));
   }, who);
   const open = new Map<Page, Map<object, string>>();
   const net = (p: Page) => { const m = new Map<object, string>(); open.set(p, m); p.on('framenavigated', () => undefined); p.on('request', (r) => m.set(r, `${Date.now() - t0} ${r.method()} ${r.url().slice(0, 90)}`)); p.on('requestfinished', (r) => m.delete(r)); p.on('requestfailed', (r) => m.delete(r)); p.on('pageerror', (e) => say(`pageerror ${e.message.slice(0, 200)}`)); };
@@ -64,7 +64,8 @@ for (let n = 0; n < 45; n++) test(`reloads ${n}`, async ({ page, browser }) => {
       say(`net ${JSON.stringify([...open.get(p)!.values()].slice(-10))}`);
       const fresh = await browser.newPage(); say(`a new window ${await probe(fresh)}`); await fresh.close();
       await new Promise((ok) => setTimeout(ok, 10_000));
-      say(`10 s later ${await probe(p)}; ${gpus()}`);
+      say(`10 s later ${await probe(p)}; ${gpus()} ${JSON.stringify(await soon(p.evaluate(() => ({ frames: (window as any).__frames, seen: document.visibilityState, maps: document.querySelector('.start-screen')?.getBoundingClientRect().width ?? null }))))}`);
+      say(`screenshot ${typeof await soon(p.screenshot())}`);
       await soon(p.reload(), 20_000); say(`after another reload ${await probe(p)}`);
       console.log(run('ls -t ~/Library/Logs/DiagnosticReports /Library/Logs/DiagnosticReports 2>/dev/null | grep gpuRestart | head -12').split('\n').map((l) => `@@crash ${l}`).join('\n'));
       await there.context().close();

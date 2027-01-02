@@ -1,45 +1,40 @@
-# The editor and its accounts in four browsers. By hand before a large change goes live, and when this file changes:
-# Actions → Browsers → Run workflow.
 name: Browsers
 
 on:
-  workflow_dispatch:
   push:
     paths: ['.github/workflows/browsers.yml']
 
 jobs:
-  whole:
-    name: ${{ matrix.browser }}
+  real:
+    name: real-${{ matrix.on }}
     runs-on: ${{ matrix.on }}
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { browser: safari, on: macos-latest, install: webkit, n: 1 }
-          - { browser: safari, on: macos-latest, install: webkit, n: 2 }
+        on: [macos-latest, macos-15]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build
+      - run: |
+          mkdir /tmp/cert && cd /tmp/cert
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 30 -subj /CN=localhost -addext subjectAltName=DNS:localhost -addext extendedKeyUsage=serverAuth
+          sudo security authorizationdb write com.apple.trust-settings.admin allow
+          sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain cert.pem
+          sudo safaridriver --enable
+      - run: node safari.mjs 480
+        env: { CERT: /tmp/cert }
+  play:
+    name: play-headed
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
       - run: npm ci
-      - if: matrix.install
-        run: npx playwright install --with-deps ${{ matrix.install }}
-      - run: npm run test:accounts -- --workers=2 --reporter=list --max-failures=6 look.spec
-        env:
-          CI: 'true'
-          BROWSER: ${{ matrix.browser }}
-          EACH: '150000'
-          # One evening of random work that is always the same, and a new one each time.
-          EVENINGS: 42,${{ github.run_id }}
-      # What the pages showed, to read right here.
-      - if: failure()
-        run: for f in test-results/*/error-context.md; do echo "== $f"; sed -n '/# Page snapshot/,/# Test source/p' "$f" | head -80; done
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: results-${{ matrix.browser }}-${{ matrix.n }}
-          path: test-results/
-# again
+      - run: npx playwright install --with-deps webkit
+      - run: npm run test:accounts -- --workers=2 --reporter=list --max-failures=4 --headed look.spec
+        env: { CI: 'true', BROWSER: safari, EACH: '150000' }
