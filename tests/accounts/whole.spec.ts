@@ -155,6 +155,7 @@ test('a new version in the middle of work', async ({ context }) => {
   await page.getByRole('button', { name: 'Reload' }).click();
   await expect(myMaps(page)).toBeVisible({ timeout: 20_000 });
   expect(await things(page, 'Keep')).toEqual([BARREL, CRATE]);
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
 });
 
 test('two accounts see nothing of each other', async ({ context, browser }) => {

@@ -34,6 +34,8 @@ jobs:
           CI: 'true'
           BROWSER: ${{ matrix.browser }}
           EACH: '150000'
+          # One evening of random work that is always the same, and a new one each time.
+          EVENINGS: 42,${{ github.run_id }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
