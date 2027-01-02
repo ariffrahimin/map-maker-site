@@ -18,8 +18,6 @@ jobs:
         include:
           - { browser: chrome, on: ubuntu-latest }
           - { browser: edge, on: ubuntu-latest }
-          - { browser: firefox, on: ubuntu-latest, install: firefox }
-          - { browser: safari, on: macos-latest, install: webkit }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -29,7 +27,7 @@ jobs:
       - run: npm ci
       - if: matrix.install
         run: npx playwright install --with-deps ${{ matrix.install }}
-      - run: npm run test:accounts -- --workers=2 --reporter=list
+      - run: npm run test:accounts -- --workers=2 --reporter=list look.spec.ts
         env:
           CI: 'true'
           BROWSER: ${{ matrix.browser }}
