@@ -4,7 +4,7 @@ import { cleanName } from '../../../_lib/names';
 import { json } from '../../../_lib/pages';
 import { planOf } from '../../../_lib/plans';
 import { randomId } from '../../../_lib/sessions';
-import { discard, makeRoom } from '../../../_lib/space';
+import { discard, makeRoom, openFile } from '../../../_lib/space';
 
 interface Row { name: string; revision: string; file: string; edited: number; deleted: number | null }
 
@@ -26,15 +26,8 @@ async function mustHave(c: My, id: string): Promise<Row> {
 }
 
 export const onRequestGet = async (c: My): Promise<Response> => {
-  const id = idOf(c);
-  let row = await mustHave(c, id), file = await c.env.FILES.get(row.file);
-  if (!file) {
-    // A save may have put another file in its place just now.
-    row = await mustHave(c, id);
-    file = await c.env.FILES.get(row.file);
-  }
-  if (!file) throw new Error('a project without its file');
-  return new Response(file.body as unknown as BodyInit, { headers: { 'Content-Type': 'application/zip', 'X-Revision': row.revision, 'X-Name': encodeURIComponent(row.name) } });
+  const id = idOf(c), { row, body } = await openFile(c.env.FILES, () => rowOf(c, id));
+  return new Response(body, { headers: { 'Content-Type': 'application/zip', 'X-Revision': row.revision, 'X-Name': encodeURIComponent(row.name) } });
 };
 
 /**
