@@ -13,14 +13,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { n: time-fox, on: macos-latest, b: firefox, a: '' }
-          - { n: time-fox-back, on: macos-latest, b: firefox, a: back }
-          - { n: time-fox-15, on: macos-15, b: firefox, a: '' }
-          - { n: time-safari, on: macos-latest, b: webkit, a: '' }
+          - { n: step-1, on: macos-latest, each: '1' }
+          - { n: step-2, on: macos-15, each: '1' }
+          - { n: plain, on: macos-latest, each: '0' }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
-      - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.b }}
-      - run: node time.mjs ${{ matrix.b }} ${{ matrix.a }}
+      - run: npm ci && npm run build
+      - run: npx playwright install --with-deps firefox
+      - run: node fox.mjs firefox
+        env: { EACH_STEP: "${{ matrix.each }}" }
