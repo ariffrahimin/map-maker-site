@@ -52,7 +52,8 @@ export const renderAccount = () => page({
 <p class="wrong" role="alert"></p>
 <p data-again hidden><button type="button" class="btn small">Try again</button></p>
 <div data-account hidden>
-<p class="lede" data-used></p>
+<p class="lede"><span data-used></span></p>
+<p><button type="button" class="btn small" data-do="name">Change name…</button></p>
 <p class="cta"><a class="btn" href="/editor/">Go to my maps</a></p>
 <h2>Ways to log in</h2>
 <p>With two of them you can still get in when you lose one.</p>
@@ -67,6 +68,9 @@ ${Object.entries(PROVIDERS).map(([id, name]) => `<li data-login="${id}">${LOGOS[
 </div>
 <dialog class="ask" data-ask="logout" aria-labelledby="ask-logout"><h2 id="ask-logout">Not everything is online</h2><p>Some changes are only in this browser. Log out and lose them?</p>
 <p class="cta"><button type="button" class="btn small" data-yes>Log out</button> <button type="button" class="plain" data-no>Cancel</button></p></dialog>
+<dialog class="ask" data-ask="name" aria-labelledby="ask-rename"><h2 id="ask-rename">Change name</h2><form method="dialog"><p><label for="ask-new-name">Name</label></p>
+<input id="ask-new-name" autocomplete="off" maxlength="200">
+<p class="cta"><button type="submit" value="yes" class="btn small" data-yes>Save</button> <button type="button" class="plain" data-no>Cancel</button></p></form></dialog>
 <dialog class="ask" data-ask="delete" aria-labelledby="ask-delete"><h2 id="ask-delete">Delete your account?</h2><p><label for="ask-name">To be sure, type your name: <b data-name></b></label></p>
 <input id="ask-name" autocomplete="off" maxlength="200">
 <p class="cta"><button type="button" class="btn small" data-yes disabled>Delete for good</button> <button type="button" class="plain" data-no>Cancel</button></p></dialog>

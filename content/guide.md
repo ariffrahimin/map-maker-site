@@ -7,7 +7,8 @@ With Cartogrim you paint battle maps and send them to Roll20 with the grid, wall
 [Log in](/login/) with Google or Discord, and you're in. There is nothing to install. You need a computer with a mouse or a touchpad: it doesn't open on a phone.
 
 - **Your maps save themselves**, about ten seconds after a change. The top of the window says **Saved** when everything is in your account. Log in on another computer and they are there.
-- **My maps** is where you start. Open the menu on a project to rename, duplicate, download or delete it. What you delete waits 30 days under **Recently deleted**.
+- **My maps** is where you start. Open the menu on a project to rename, duplicate, download or delete it. What you delete waits 30 days under **Recently deleted**. Or start from a **finished map**: one click, and it's yours to change.
+- **Your profile** is the round button at the very bottom left, on My maps and in the editor. It shows whose account is open. Press it to change your name, add a second way to log in, or log out, without leaving your map.
 - **No connection?** Keep painting in the open window. Your work stays on that computer and goes online when the connection is back. If you closed the window meanwhile, My maps offers to go on with it.
 - **A project from the desktop app:** press **Open a file…** in My maps. The other way round, choose **Download a copy** in the menu on a project and open the file in the desktop app.
 - **The same map in two windows:** the second one to save asks you first, and can keep your work as a copy. Nothing is written over.

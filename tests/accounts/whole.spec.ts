@@ -1,6 +1,6 @@
 import { expect, test, type BrowserContext, type Page, type Request } from '@playwright/test';
 import { chooseArt, colours, dialog, later, myMaps, newProject, online, photo, place, status, things } from './editing';
-import { continueWith, kept, logIn, someone } from './people';
+import { continueWith, kept, logIn, myId, someone } from './people';
 
 // The editor as it goes online, with the real functions behind it. Everything here is done as a GM does it.
 test.setTimeout(Number(process.env.EACH ?? 60_000));
@@ -144,6 +144,63 @@ test('a login that ended', async ({ context }) => {
   await expect(status(page)).toHaveText('Saved');
   await expect(dialog(page)).toHaveCount(0);
   expect(await things(page, 'Keep')).toEqual([BARREL, CRATE]);
+});
+
+test('the profile: another name, a second login, and out with work that is not saved yet', async ({ context, browser }) => {
+  const name = someone(), next = someone('Ash'), discord = someone('Discord');
+  const page = await enter(context, name, true);
+  await newProject(page, 'Crypt');
+  await place(page, BARREL, 0, 0);
+  const circle = (who: string) => page.locator('nav.tool-rail').getByRole('button', { name: `${who}, your account` });
+  await circle(name).click();
+  await page.getByRole('menuitem', { name: 'Profile' }).click();
+  const profile = page.getByRole('dialog', { name: 'Profile' });
+  await profile.getByRole('button', { name: 'Change name…' }).click();
+  await page.locator('dialog[open]').last().getByLabel('Name').fill(next);
+  await page.keyboard.press('Enter');
+  await expect(profile.getByRole('heading', { level: 2 })).toHaveText(next);
+  const opened = page.waitForEvent('popup');
+  await profile.getByRole('button', { name: 'Add Discord' }).click();
+  const window = await opened;
+  await window.getByLabel('Name').fill(discord);
+  await window.getByRole('button', { name: 'Continue' }).click();
+  await expect(window.getByRole('heading', { level: 1 })).toHaveText("You're logged in");
+  await expect(profile.locator('[data-login=discord]')).toContainText('In use');
+  await page.keyboard.press('Escape');
+  await place(page, CRATE, 60, 60);
+  await circle(next).click();
+  await page.getByRole('menuitem', { name: 'Log out' }).click();
+  await expect(page).toHaveURL(/\/login\/$/);
+  expect((await kept(page)).filter((k) => k.startsWith('account:'))).toEqual([]);
+
+  const elsewhere = await (await browser.newContext()).newPage();
+  await elsewhere.goto('/login/');
+  await continueWith(elsewhere, 'Discord', discord);
+  await expect(myMaps(elsewhere)).toBeVisible({ timeout: 20_000 });
+  await expect(myMaps(elsewhere).getByRole('button', { name: `${next}, your account` })).toBeVisible();
+  expect(await things(elsewhere, 'Crypt')).toEqual([BARREL, CRATE]);
+});
+
+test('an account deleted from the editor, with a second window open', async ({ context }) => {
+  const name = someone(), page = await enter(context, name, true), id = await myId(page);
+  await newProject(page, 'Crypt');
+  await place(page, BARREL, 0, 0);
+  await later(page);
+  await expect(status(page)).toHaveText('Saved');
+  const other = await enter(context, name);
+  await open(other, 'Crypt');
+  await place(other, CRATE, 60, 60);
+  await page.locator('nav.tool-rail').getByRole('button', { name: `${name}, your account` }).click();
+  await page.getByRole('menuitem', { name: 'Profile' }).click();
+  await page.getByRole('button', { name: 'Delete my account…' }).click();
+  await page.getByLabel('Type your name').fill(name);
+  await page.getByRole('button', { name: 'Delete for good' }).click();
+  await expect(page).toHaveURL(/\/login\/$/);
+  await expect(other).toHaveURL(/\/login\/$/);
+  await expect.poll(async () => (await kept(page)).filter((k) => k.startsWith('account:'))).toEqual([]);
+  await logIn(page, name);
+  await expect(myMaps(page)).toContainText('No maps yet', { timeout: 20_000 });
+  expect(await myId(page)).not.toBe(id);
 });
 
 test('a new version in the middle of work', async ({ context }) => {

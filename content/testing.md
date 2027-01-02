@@ -16,6 +16,8 @@ The main question this test answers: **can you make a map you'd actually run a s
 - [ ] **Lose the connection.** Turn off your Wi-Fi, keep painting, close the window and turn it on again. Does My maps offer your work?
 - [ ] **Open a map twice.** Change it in both windows. Do you understand what Cartogrim asks, and is either work lost?
 - [ ] **Bring your maps along.** Press **Open a file…** in My maps and choose a project from the desktop app. Then choose **Download a copy** in the menu on a project and open that in the desktop app.
+- [ ] **Look at your profile.** Press the round button at the very bottom left while a map is open. Change your name, and add a second way to log in if you have one. Is your map still as it was? Did you find everything about your account there?
+- [ ] **Start from a finished map** in My maps. Was it clear that you can change everything in it?
 - [ ] **Delete and bring back** a project. Then look at [your account](/account/): is it clear what is kept about you?
 
 Tell us which browser you used: Chrome, Edge, Firefox or Safari.

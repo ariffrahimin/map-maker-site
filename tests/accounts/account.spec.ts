@@ -84,6 +84,29 @@ test('deleting needs the name, and then nothing is left', async ({ page }) => {
   expect(await myId(page)).not.toBe(id);
 });
 
+test('another name', async ({ page, context }) => {
+  const name = someone(), next = someone('Ash');
+  await logIn(page, name, 'account');
+  const other = await context.newPage();
+  await other.goto('/account/');
+  const change = async (to: string, button = 'Save') => {
+    await page.getByRole('button', { name: 'Change name…' }).click();
+    const ask = page.getByRole('dialog');
+    await expect(ask.getByLabel('Name')).toHaveValue(await page.getByRole('heading', { level: 1 }).innerText());
+    await ask.getByLabel('Name').fill(to);
+    await ask.getByRole('button', { name: button }).click();
+  };
+  await change('Tom', 'Cancel');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+  await change(`  ${next} `);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(next);
+  await expect(other.getByRole('heading', { level: 1 })).toHaveText(next);
+  await page.route('**/api/my/account', (r) => (r.request().method() === 'PATCH' ? r.abort() : r.fallback()));
+  await change('Tom');
+  await expect(page.getByRole('alert')).toContainText("couldn't be reached");
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(next);
+});
+
 test('says so when the server does not answer, and tries again', async ({ page }) => {
   await logIn(page, someone(), 'account');
   await page.route('**/api/my/account', (r) => r.abort());

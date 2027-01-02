@@ -7,7 +7,7 @@ Cartogrim keeps as little about you as it can. This page says what, why and for 
 ## What your account keeps
 
 - **The number Google or Discord has for you**, so that we know you again when you log in.
-- **The name they show for you**, so that you see whose account is open.
+- **The name they show for you**, or the one you choose, so that you see whose account is open.
 - **The day you joined, the day you last came, and your plan.**
 - **What you make:** your projects, the pictures you add to them, your saved rooms and your settings.
 

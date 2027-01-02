@@ -15,6 +15,8 @@ export function startAccount(): void {
   const find = <T extends HTMLElement>(what: string, within: HTMLElement = box) => within.querySelector<T>(what)!;
   const wrong = find('.wrong'), again = find('[data-again]');
   let me: Me | null = null;
+  /** Other windows of this browser hear from here what changed. This one channel both speaks and listens, so the page never hears itself. */
+  const windows = new BroadcastChannel('map-maker');
 
   const show = async () => {
     wrong.textContent = '';
@@ -59,17 +61,28 @@ export function startAccount(): void {
     dialog.returnValue = '';
     dialog.showModal();
   });
-  const leave = async () => {
+  const leave = async (word: 'logout' | 'deleted') => {
     await forget(`account:${me!.id}:`).catch(() => { /* the login has ended all the same */ });
-    new BroadcastChannel('map-maker').postMessage('logout');
+    windows.postMessage(word);
     location.assign('/');
   };
   const logOut = async (everywhere: boolean) => {
     wrong.textContent = '';
     const mine = `account:${me!.id}:`, keys = await keysHere().catch(() => []);
     if (keys.some((k) => k.startsWith(`${mine}copy:`) || k.startsWith(`${mine}waits:`)) && !(await ask('logout'))) return;
-    if (await call('/api/my/logout', 'POST', { everywhere })) await leave();
+    if (await call('/api/my/logout', 'POST', { everywhere })) await leave('logout');
     else wrong.textContent = UNREACHED;
+  };
+  const rename = async () => {
+    const dialog = find('[data-ask=name]'), name = find<HTMLInputElement>('input', dialog), yes = find<HTMLButtonElement>('[data-yes]', dialog);
+    wrong.textContent = '';
+    name.value = me!.name;
+    yes.disabled = false;
+    name.oninput = () => { yes.disabled = !name.value.trim(); };
+    if (!(await ask('name')) || name.value === me!.name) return;
+    if (!(await call('/api/my/account', 'PATCH', { name: name.value }))) { wrong.textContent = UNREACHED; return; }
+    windows.postMessage('person');
+    await show();
   };
   const remove = async () => {
     const dialog = find('[data-ask=delete]'), name = find<HTMLInputElement>('input', dialog), yes = find<HTMLButtonElement>('[data-yes]', dialog);
@@ -77,16 +90,18 @@ export function startAccount(): void {
     yes.disabled = true;
     name.oninput = () => { yes.disabled = name.value.trim().normalize() !== me!.name.normalize(); };
     if (!(await ask('delete'))) return;
-    if (await call('/api/my/account', 'DELETE', { name: name.value })) await leave();
+    if (await call('/api/my/account', 'DELETE', { name: name.value })) await leave('deleted');
     else wrong.textContent = "Your account couldn't be deleted whole. Please try again.";
   };
 
   find('button', again).onclick = () => void show();
+  find('[data-do=name]').onclick = () => void rename();
   find('[data-do=logout]').onclick = () => void logOut(false);
   find('[data-do=everywhere]').onclick = () => void logOut(true);
   find('[data-do=delete]').onclick = () => void remove();
   // Back after logging out may bring the page as it was.
   addEventListener('pageshow', (e) => { if (e.persisted) void show(); });
+  windows.onmessage = () => void show();
   void show();
 }
 
