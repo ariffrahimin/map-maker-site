@@ -1,7 +1,7 @@
 // Is every art pack online as the list says? node tools/check-packs.mjs [address of the packs]
 import { createHash } from 'node:crypto';
 
-const from = process.argv[2] ?? 'https://map-maker-site.pages.dev/packs/';
+const from = process.argv[2] ?? 'https://cartogrim.com/packs/';
 let wrong = 0;
 async function get(file) {
   const res = await fetch(new URL(file, from), { headers: { Origin: 'tauri://localhost' } });

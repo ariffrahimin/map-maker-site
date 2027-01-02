@@ -31,9 +31,11 @@ describe('page', () => {
 
   it('gives full addresses for sharing', () => {
     const html = make({ picture: '/img/maps/keep.webp' });
-    expect(html).toContain('<meta property="og:url" content="https://map-maker-site.pages.dev/maps/">');
-    expect(html).toContain('<meta property="og:image" content="https://map-maker-site.pages.dev/img/maps/keep.webp">');
-    expect(make()).toContain('content="https://map-maker-site.pages.dev/og.jpg"');
+    expect(html).toContain('<meta property="og:url" content="https://cartogrim.com/maps/">');
+    expect(html).toContain('<meta property="og:image" content="https://cartogrim.com/img/maps/keep.webp">');
+    expect(make()).toContain('content="https://cartogrim.com/og.jpg"');
+    // The site answers at its older address too; search engines are to know one.
+    expect(html).toContain('<link rel="canonical" href="https://cartogrim.com/maps/">');
   });
 
   it('shows everything again when the script does not load', () => {

@@ -1,6 +1,6 @@
 # Cartogrim site
 
-The website of Cartogrim, a battle-map painter in early access: https://map-maker-site.pages.dev. Its pages are plain
+The website of Cartogrim, a battle-map painter in early access: https://cartogrim.com. Its pages are plain
 HTML, written by Node scripts from the files in `content/`, on a paper background. At `/editor/` is Cartogrim itself, for
 whoever has logged in with Google or Discord. Cloudflare Pages Functions do the rest: they keep the accounts and their
 projects, send a download to the newest release of the app repo (`ariffrahimin/roll20-map-maker`), and hand out the art
@@ -66,7 +66,9 @@ makes the site's pictures from the exports. `tools/make-paper.py` makes the parc
    - Node version: the `.node-version` file in this repo pins Node 22; Cloudflare's v3 build image
      honours `.node-version`.
 
-   The site address starts as `<project>.pages.dev`. A custom domain is optional and can come later.
+   The site address starts as `<project>.pages.dev`. Since January 2027 the
+   site is at `cartogrim.com` (**Custom domains**; `www` leads there by a redirect rule of the domain). The first address must
+   go on working: desktop versions up to 0.15.0 get updates and art packs there. Logging in there leads to `cartogrim.com`.
 2. **Bind the art packs.** Pages project → **Settings → Bindings → Add → R2 bucket**, variable name `PACKS`, bucket
    `map-maker-packs`, for both Production and Preview. Redeploy afterwards. See Art packs.
 3. **Make the GitHub token.** GitHub → Settings → Developer settings → Personal access tokens →
@@ -126,18 +128,18 @@ Once, in Cloudflare (never in this repository):
    OAuth consent screen**: External, the name, the site's address, its `/privacy/` and `/terms/`; only the scopes `openid` and
    `profile`. Then **Credentials → Create credentials → OAuth client ID → Web application**, with these under **Authorized
    redirect URIs**:
-   - `https://map-maker-site.pages.dev/api/login/google/back`
+   - `https://cartogrim.com/api/login/google/back`
    - `https://accounts.map-maker-site.pages.dev/api/login/google/back` (the preview of the branch `accounts`)
 
    Publish the app on the consent screen; while it is in testing only the people you list can log in.
 3. **Discord.** [discord.com/developers/applications](https://discord.com/developers/applications) → **New Application**
    `Cartogrim` → **OAuth2 → Redirects**, the same two with `discord` in place of `google`:
-   - `https://map-maker-site.pages.dev/api/login/discord/back`
+   - `https://cartogrim.com/api/login/discord/back`
    - `https://accounts.map-maker-site.pages.dev/api/login/discord/back`
 4. **Secrets.** Pages project → **Settings → Variables and Secrets**, type **Secret**, for Production and Preview: `GOOGLE_ID`,
    `GOOGLE_SECRET`, `DISCORD_ID`, `DISCORD_SECRET`. Keep them out of chats too. Redeploy afterwards.
 
-With an own domain, its two addresses go into both lists as well. Without a provider's pair of secrets its button leads
+Without a provider's pair of secrets its button leads
 back with "That didn't work", and the other one still works. Don't set `SIGN_IN_AT`: it is for the tests.
 
 A mistaken delete can be undone for 30 days in **Recently deleted**. The database itself can be set back with D1's Time

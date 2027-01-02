@@ -194,3 +194,11 @@ it('says so while the site has no keys, and knows no other provider', async () =
   expect((await at('google', IDS)).headers.get('Location')).toBe('/login/?problem=provider');
   expect((await at('constructor', { ...IDS, DB: db })).status).toBe(404);
 });
+
+it('logs in at cartogrim.com whoever starts at the old address, so that an account lives in one place', async () => {
+  const visit = (host: string) => go({ env: { ...IDS, DB: db }, params: { provider: 'google' }, request: new Request(`https://${host}/api/login/google?to=window`) } as never);
+  const res = await visit('map-maker-site.pages.dev');
+  expect([res.status, res.headers.get('Location'), res.headers.get('Set-Cookie')]).toEqual([302, 'https://cartogrim.com/api/login/google?to=window', null]);
+  // Previews log in where they are.
+  for (const host of ['accounts.map-maker-site.pages.dev', 'cartogrim.com']) expect((await visit(host)).headers.get('Location'), host).not.toContain('https://cartogrim.com');
+});

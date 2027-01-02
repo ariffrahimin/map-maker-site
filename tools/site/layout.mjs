@@ -1,6 +1,8 @@
 // The frame every page shares: head, header, footer. The Cloudflare functions use it too, so nothing here needs Node.
 
-export const SITE = 'https://map-maker-site.pages.dev';
+export const SITE = 'https://cartogrim.com';
+/** Its older address. It has to go on working: desktop versions up to 0.15.0 get updates and art packs there. */
+export const OLD_HOST = 'map-maker-site.pages.dev';
 
 /** The header's links. Download is its button. */
 export const NAV = [['/features/', 'Features'], ['/maps/', 'Maps'], ['/art-packs/', 'Art packs']];
@@ -24,6 +26,7 @@ export function page({ title, description, path, main, picture = '/og.jpg' }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}">
+<link rel="canonical" href="${SITE}${path}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
