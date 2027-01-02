@@ -16,33 +16,16 @@ async function enter(context: BrowserContext, name: string, first = false): Prom
   return page;
 }
 const open = async (page: Page, name: string) => {
-  const calls = new Map<Request, string>(), from = Date.now(), seen: string[] = [], at = () => `${Date.now() - from}`;
-  page.on('request', (r) => { calls.set(r, `${at()} ${r.method()} ${r.url().slice(21, 75)}`); });
-  page.on('requestfinished', (r) => { seen.push(`${calls.get(r)} done ${at()}`); calls.delete(r); });
-  page.on('requestfailed', (r) => { seen.push(`${calls.get(r)} FAILED ${at()} ${r.failure()?.errorText}`); calls.delete(r); });
   await myMaps(page).getByRole('button', { name: `Open ${name}`, exact: true }).click();
   // The first time it brings the packs too, and GitHub's machines can be slow.
-  await expect(myMaps(page)).toBeHidden({ timeout: 20_000 }).catch(async (e) => {
-    const soon = <T>(q: Promise<T>) => Promise.race([q.catch((x) => `ERROR ${x.message.slice(0, 200)}`), new Promise((ok) => setTimeout(() => ok('HANGS'), 8000))]);
-    console.log('@@ STILL', name, 'open calls', JSON.stringify([...calls.values()]), 'seen', JSON.stringify(seen.slice(-12)));
-    const look = () => soon(page.evaluate(async () => {
-      let n = 0; const f = () => { n++; requestAnimationFrame(f); }; requestAnimationFrame(f);
-      const end = performance.now(); await new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => (performance.now() - end > 3000 ? ok(0) : c.port2.postMessage(0)); c.port2.postMessage(0); });
-      return { frames: n, now: Date.now(), visible: document.visibilityState, focus: document.hasFocus(), dialogs: [...document.querySelectorAll('dialog')].map((d) => `${(d as HTMLDialogElement).open} ${d.textContent?.slice(0, 250)}`), maps: (document.querySelector('.start-screen') as HTMLElement | null)?.innerText.slice(0, 500), title: document.title };
-    }));
-    console.log('@@ PAGE', JSON.stringify(await look()));
-    await soon(page.clock.fastForward(1000)); console.log('@@ after a second of clock', JSON.stringify(await look()));
-    await soon(page.bringToFront()); console.log('@@ in front', JSON.stringify(await look()));
-    console.log('@@ calls then', JSON.stringify([...calls.values()]), JSON.stringify(seen.slice(-5)));
-    throw e;
-  });
+  await expect(myMaps(page)).toBeHidden({ timeout: 20_000 });
 };
 const BARREL = 'starter:barrel', CRATE = 'starter:crate';
 
 test('from the login page to a saved map', async ({ page }) => {
   await page.goto('/login/');
   await continueWith(page, 'Discord', someone());
-  await expect(myMaps(page)).toContainText('No maps yet');
+  await expect(myMaps(page)).toContainText('No maps yet', { timeout: 20_000 });
   await newProject(page, 'Crypt');
   await place(page, BARREL, 0, 0);
   await expect(status(page)).toHaveText('Saving…');
