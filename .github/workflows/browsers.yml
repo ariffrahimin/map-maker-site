@@ -16,9 +16,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { browser: chrome, on: ubuntu-latest }
-          - { browser: edge, on: ubuntu-latest }
-          - { browser: firefox, on: ubuntu-latest, install: firefox }
           - { browser: safari, on: macos-latest, install: webkit }
     steps:
       - uses: actions/checkout@v7
@@ -29,13 +26,15 @@ jobs:
       - run: npm ci
       - if: matrix.install
         run: npx playwright install --with-deps ${{ matrix.install }}
-      - run: npm run test:accounts -- --workers=2 --reporter=list
+      - run: npm run test:accounts -- --workers=2 --reporter=list --repeat-each=15 whole -g "same map|random work"
         env:
           CI: 'true'
           BROWSER: ${{ matrix.browser }}
-          EACH: '150000'
+          EACH: '60000'
           # One evening of random work that is always the same, and a new one each time.
-          EVENINGS: 42,${{ github.run_id }}
+          EVENINGS: '42'
+      - if: failure()
+        run: for f in test-results/*/error-context.md; do echo "== $f"; sed -n '/heading "My maps"/,/^# Test source/p' "$f" | head -60; done
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

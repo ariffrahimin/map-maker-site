@@ -9,6 +9,11 @@ test.setTimeout(Number(process.env.EACH ?? 60_000));
 async function enter(context: BrowserContext, name: string, first = false): Promise<Page> {
   const page = await context.newPage();
   await page.clock.install();
+  // TEMPORARY
+  const t0 = Date.now(), say = (x: string) => console.log(`\n@@ ${test.info().repeatEachIndex} ${test.info().title.slice(0, 20)} ${Date.now() - t0} ${x}`);
+  page.on('requestfailed', (r) => say(`LOST ${r.method()} ${new URL(r.url()).pathname} ${r.failure()?.errorText}`));
+  page.on('response', (r) => { if (r.url().includes('/api/my/') && r.status() >= 400) say(`${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`); });
+  page.on('pageerror', (e) => say(`! ${e.message}`));
   if (first) await logIn(page, name); else await page.goto('/editor/');
   await expect(myMaps(page)).toBeVisible({ timeout: 20_000 });
   return page;
