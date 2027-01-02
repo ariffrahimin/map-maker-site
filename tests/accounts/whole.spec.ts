@@ -1,4 +1,4 @@
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page, type Request } from '@playwright/test';
 import { chooseArt, dialog, later, myMaps, newProject, online, photo, place, status, things } from './editing';
 import { continueWith, kept, logIn, someone } from './people';
 
@@ -14,6 +14,9 @@ async function enter(context: BrowserContext, name: string, first = false): Prom
   page.on('requestfailed', (r) => say(`LOST ${r.method()} ${new URL(r.url()).pathname} ${r.failure()?.errorText}`));
   page.on('response', (r) => { if (r.url().includes('/api/my/') && r.status() >= 400) say(`${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`); });
   page.on('pageerror', (e) => say(`! ${e.message}`));
+  page.on('requestfinished', (r) => { if (r.url().includes('/api/my/projects')) say(`done ${r.method()} ${new URL(r.url()).pathname}`); });
+  page.on('request', (r) => { if (r.url().includes('/api/my/projects')) say(`asks ${r.method()} ${new URL(r.url()).pathname}`); });
+  if (process.env.SLOW) await page.route('**/api/my/projects/*', async (r) => { if (r.request().method() === 'PUT') await new Promise((ok) => setTimeout(ok, Number(process.env.SLOW))); await r.continue().catch(() => {}); });
   if (first) await logIn(page, name); else await page.goto('/editor/');
   await expect(myMaps(page)).toBeVisible({ timeout: 20_000 });
   return page;
@@ -206,8 +209,22 @@ for (const evening of (process.env.EVENINGS ?? '42').split(',')) test(`30 minute
   const random = (n: number) => { seed = (seed * 48271) % 2147483647; return seed % n; };
   interface Window { page: Page; project: string; has: string[]; offline: boolean }
   const windows: Window[] = [];
+  // A jump of the clock takes no time for the website: a save on its way would seem to be without an answer for a minute.
+  const sending = new Map<Page, Set<Request>>();
+  const watch = (page: Page) => {
+    const now = new Set<Request>();
+    sending.set(page, now);
+    page.on('request', (r) => { if (r.method() === 'PUT') now.add(r); });
+    page.on('requestfinished', (r) => now.delete(r));
+    page.on('requestfailed', (r) => now.delete(r));
+    return page;
+  };
+  const jump = async (page: Page, seconds?: number) => {
+    await expect.poll(() => sending.get(page)!.size, { timeout: 15_000 }).toBe(0);
+    await later(page, seconds);
+  };
   for (const [i, project] of ['North', 'South'].entries()) {
-    const page = await enter(context, someone(), i === 0);
+    const page = watch(await enter(context, someone(), i === 0));
     await newProject(page, project);
     windows.push({ page, project, has: [], offline: false });
   }
@@ -253,9 +270,10 @@ for (const evening of (process.env.EVENINGS ?? '42').split(',')) test(`30 minute
     } else if (what >= 10) {
       // To My maps and back in the same window, by the copy, or by the card with a look at the one online first.
       say('closes and opens');
-      await later(w.page);
+      await jump(w.page);
       await expect(status(w.page), steps.join(', ')).toHaveText(/^(Saved|Not online: kept on this computer)$/);
       const waits = (await status(w.page).textContent()) !== 'Saved';
+      console.log(`\n@@ leaves: ${await status(w.page).textContent()}, ${w.offline ? 'offline' : 'online'}`);
       if (!waits && w.offline) await line(w, false);
       await toMaps(w);
       if (!waits) await open(w.page, w.project);
@@ -286,11 +304,11 @@ for (const evening of (process.env.EVENINGS ?? '42').split(',')) test(`30 minute
     } else {
       // Killed, like in a crash, and opened again: what is ten seconds old has to be there.
       say('dies and opens');
-      await later(w.page);
+      await jump(w.page);
       await expect(status(w.page), steps.join(', ')).toHaveText(/^(Saved|Not online: kept on this computer)$/);
       w.offline = false;
       await w.page.close({ runBeforeUnload: false });
-      w.page = await enter(context, '');
+      w.page = watch(await enter(context, ''));
       await expect(myMaps(w.page)).toContainText('of 10 projects');
       if (await row(w).count()) {
         steps.push('(finds a copy)');
@@ -299,7 +317,7 @@ for (const evening of (process.env.EVENINGS ?? '42').split(',')) test(`30 minute
       await expect(myMaps(w.page)).toBeHidden();
       await expect(w.page).toHaveTitle(new RegExp(`— ${w.project} —`));
     }
-    for (const x of windows) await later(x.page, 1 + random(59));
+    for (const x of windows) await jump(x.page, 1 + random(59));
   }
   info.annotations.push({ type: 'steps', description: steps.join(', ') });
   for (const w of windows) {

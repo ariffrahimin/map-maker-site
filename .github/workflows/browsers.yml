@@ -9,14 +9,17 @@ on:
 
 jobs:
   whole:
-    name: ${{ matrix.browser }}
+    name: ${{ matrix.browser }} ${{ matrix.n }}
     runs-on: ${{ matrix.on }}
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { browser: safari, on: macos-latest, install: webkit }
+          - { browser: safari, on: macos-latest, install: webkit, what: 'same map', times: 30, n: 1 }
+          - { browser: safari, on: macos-latest, install: webkit, what: 'same map', times: 30, n: 2 }
+          - { browser: safari, on: macos-latest, install: webkit, what: 'same map', times: 30, n: 3 }
+          - { browser: safari, on: macos-latest, install: webkit, what: 'random work', times: 2, n: 4 }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -26,17 +29,17 @@ jobs:
       - run: npm ci
       - if: matrix.install
         run: npx playwright install --with-deps ${{ matrix.install }}
-      - run: npm run test:accounts -- --workers=2 --reporter=list --repeat-each=15 whole -g "same map|random work"
+      - run: npm run test:accounts -- --workers=2 --reporter=list --repeat-each=${{ matrix.times }} whole -g "${{ matrix.what }}"
         env:
           CI: 'true'
           BROWSER: ${{ matrix.browser }}
-          EACH: '60000'
+          EACH: ${{ matrix.n == 4 && '150000' || '40000' }}
           # One evening of random work that is always the same, and a new one each time.
-          EVENINGS: '42'
+          EVENINGS: '42,7,12,99,2026'
       - if: failure()
         run: for f in test-results/*/error-context.md; do echo "== $f"; sed -n '/heading "My maps"/,/^# Test source/p' "$f" | head -60; done
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: results-${{ matrix.browser }}
+          name: results-${{ matrix.browser }}-${{ matrix.n }}
           path: test-results/
