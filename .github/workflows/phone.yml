@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - run: bash tools/phone/look.sh https://cartogrim.com/editor/ https://cartogrim.com/login/
+      - run: bash tools/phone/look.sh https://accounts.map-maker-site.pages.dev/editor/
   webkit:
     runs-on: macos-latest
     timeout-minutes: 15
@@ -19,4 +19,4 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci && npx playwright install webkit
-      - run: node tools/phone/webkit.mjs https://cartogrim.com/editor/
+      - run: node tools/phone/webkit.mjs https://accounts.map-maker-site.pages.dev/editor/
