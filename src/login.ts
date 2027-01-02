@@ -1,18 +1,18 @@
-import { PROBLEMS } from '../tools/site/account.mjs';
+import { PROBLEMS, WINDOW_PROBLEMS } from '../tools/site/account.mjs';
 
 const GOALS = ['editor', 'account', 'window'];
 
 /** The words in the address as a known one, or null. */
-export const problemOf = (search: string): string | null => {
+export const problemOf = (search: string, words = PROBLEMS): string | null => {
   const word = new URLSearchParams(search).get('problem') ?? '';
-  return Object.hasOwn(PROBLEMS, word) ? PROBLEMS[word as keyof typeof PROBLEMS] : null;
+  return Object.hasOwn(words, word) ? words[word as keyof typeof words] : null;
 };
 
 /** The login page: says what went wrong, and lets someone who is logged in go straight on. */
 export function startLogin(): void {
   const done = document.querySelector('[data-login-done]');
   if (done) {
-    const wrong = problemOf(location.search);
+    const wrong = problemOf(location.search, WINDOW_PROBLEMS);
     if (wrong) {
       done.querySelector('h1')!.textContent = "That didn't work";
       done.querySelector('.wrong')!.textContent = wrong;

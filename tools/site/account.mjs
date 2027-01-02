@@ -14,6 +14,13 @@ export const PROBLEMS = {
   stale: 'That took too long, or you began again in another tab. Please try again.',
   provider: "That didn't work on Google's or Discord's side. Please try again in a few minutes.",
   taken: 'That login belongs to another account already, so it was not added.',
+  other: 'Another account is open in this browser now, so nothing was added. Log in to yours again, then add it.',
+};
+/** The same in a window that only adds a login, where there is nothing to choose. */
+export const WINDOW_PROBLEMS = {
+  ...PROBLEMS,
+  cancelled: 'You cancelled, so nothing was added. You can close this window.',
+  stale: 'That took too long, or you are logged out. Nothing was added. Close this window and try again.',
 };
 
 const way = (id, words, to, style = 'way') => `<a class="${style}" href="/api/login/${id}?to=${to}" data-way>${LOGOS[id]}${words} ${PROVIDERS[id]}</a>`;

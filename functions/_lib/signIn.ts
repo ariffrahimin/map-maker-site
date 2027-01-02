@@ -12,7 +12,7 @@ export interface Person {
   subject: string;
   name: string;
 }
-export type Problem = 'cancelled' | 'stale' | 'provider' | 'taken';
+export type Problem = 'cancelled' | 'stale' | 'provider' | 'taken' | 'other';
 
 export class SignInError extends Error {
   constructor(readonly kind: Problem, readonly to: Goal, what: string) {
@@ -27,6 +27,7 @@ const COOKIE = '__Host-mm-in', SECONDS = 600, TIMEOUT_MS = 8000;
 
 export const isProvider = (p: unknown): p is Provider => PROVIDERS.includes(p as Provider);
 export const goalOf = (to: string | null): Goal => (GOALS.includes(to as Goal) ? (to as Goal) : 'editor');
+export const isAdding = (to: Goal): boolean => to === 'add' || to === 'add-window';
 export const clearSignIn = setCookie(COOKIE, '', 0);
 
 interface Setup { id: string; secret: string; authorize: string; token: string; me: string; issuers: string[]; scope: string; prompt: string }
@@ -50,23 +51,24 @@ function setupOf(env: Env, provider: Provider): Setup | null {
 
 const backAt = (origin: string, provider: Provider) => `${origin}/api/login/${provider}/back`;
 
-/** The provider's page, and the cookie that knows this try again. */
-export async function begin(env: Env, origin: string, provider: Provider, to: Goal): Promise<{ location: string; cookie: string }> {
+/** The provider's page, and the cookie that knows this try again. `account` is the one that a second login is for. */
+export async function begin(env: Env, origin: string, provider: Provider, to: Goal, account = ''): Promise<{ location: string; cookie: string }> {
   const s = setupOf(env, provider);
   if (!s) throw new SignInError('provider', to, 'not set up');
-  const state = randomId(32), verifier = randomId(32), url = new URL(s.authorize);
+  // The goal goes along, for when the cookie has run out.
+  const state = randomId(32) + (to === 'editor' ? '' : `~${to}`), verifier = randomId(32), url = new URL(s.authorize);
   url.search = new URLSearchParams({
     client_id: s.id, redirect_uri: backAt(origin, provider), response_type: 'code', scope: s.scope, prompt: s.prompt,
     state, code_challenge: base64url(await sha256(verifier)), code_challenge_method: 'S256',
   }).toString();
-  return { location: url.href, cookie: setCookie(COOKIE, [provider, to, state, verifier].join('.'), SECONDS) };
+  return { location: url.href, cookie: setCookie(COOKIE, [provider, to, state, verifier, account].join('.'), SECONDS) };
 }
 
 /** Who came back from the provider. What is wrong is said without anything the provider or the browser sent. */
-export async function finish(env: Env, request: Request, provider: Provider): Promise<{ person: Person; to: Goal }> {
+export async function finish(env: Env, request: Request, provider: Provider): Promise<{ person: Person; to: Goal; account: string }> {
   const url = new URL(request.url), q = url.searchParams;
-  const [from, goal, state, verifier] = (cookieOf(request, COOKIE) ?? '').split('.'), to = goalOf(goal);
-  if (from !== provider || !state || q.get('state') !== state) throw new SignInError('stale', from ? to : 'editor', 'another state');
+  const [from, goal, state, verifier, account = ''] = (cookieOf(request, COOKIE) ?? '').split('.'), to = goalOf(goal);
+  if (from !== provider || !state || q.get('state') !== state) throw new SignInError('stale', from ? to : goalOf((q.get('state') ?? '').split('~')[1]), 'another state');
   const fail = (what: string) => new SignInError('provider', to, what);
   if (q.has('error')) throw q.get('error') === 'access_denied' ? new SignInError('cancelled', to, 'cancelled') : fail('the provider refused');
   const s = setupOf(env, provider), code = q.get('code');
@@ -101,7 +103,7 @@ export async function finish(env: Env, request: Request, provider: Provider): Pr
     [subject, name] = [me.id, me.global_name ?? me.username];
   }
   if (typeof subject !== 'string' || !subject || subject.length > 255) throw fail('no person');
-  return { person: { provider, subject, name: cleanName(name, 'Game master') }, to };
+  return { person: { provider, subject, name: cleanName(name, 'Game master') }, to, account };
 }
 
 function claimsOf(token: unknown): Record<string, unknown> | null {

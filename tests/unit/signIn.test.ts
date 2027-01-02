@@ -151,6 +151,34 @@ it('adds nothing once the login has ended', async () => {
   expect(await accounts()).toHaveLength(1);
 });
 
+it.each([['add', '/account/?problem=other'], ['add-window', '/login/done/?problem=other']])('adds nothing when somebody else is logged in by now: %s', async (to, place) => {
+  const b = browser();
+  await b.login('google');
+  const mira = await db.prepare('SELECT id FROM accounts').first<string>('id');
+  const begun = await b.start('discord', to), cookie = b.jar.get('__Host-mm-in')!;
+  person.sub = '43';
+  await b.login('google');
+  // Begun as Mira, back as Tom.
+  b.jar.set('__Host-mm-in', cookie);
+  expect((await b.finish('discord', begun)).to).toBe(place);
+  // The page still shows Mira, and Tom is logged in.
+  const res = await b.visit(`/api/login/discord?to=${to}&for=${mira}`);
+  expect([res.to, res.cookies.length]).toEqual([place, 1]);
+  const tom = await db.prepare('SELECT id FROM accounts WHERE id <> ?').bind(mira).first<string>('id');
+  expect((await b.visit(`/api/login/discord?to=${to}&for=${tom}`)).to).toMatch(/^https:\/\/discord/);
+  expect(await rows('SELECT provider FROM logins')).toEqual([{ provider: 'google' }, { provider: 'google' }]);
+});
+
+it('a window that took too long still knows what it was for', async () => {
+  const b = browser();
+  await b.login('google');
+  for (const [to, place] of [['add-window', '/login/done/?problem=stale'], ['window', '/login/?problem=stale&to=window']]) {
+    const url = await b.start('discord', to);
+    b.jar.delete('__Host-mm-in');
+    expect((await b.finish('discord', url)).to).toBe(place);
+  }
+});
+
 it('adds a second way from a window, which then says how it went', async () => {
   const taken = browser();
   await taken.login('discord');

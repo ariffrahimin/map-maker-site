@@ -146,6 +146,35 @@ test('a login that ended', async ({ context }) => {
   expect(await things(page, 'Keep')).toEqual([BARREL, CRATE]);
 });
 
+test('logged in again in another tab, by the usual way', async ({ context }) => {
+  const name = someone(), page = await enter(context, name, true);
+  await newProject(page, 'Keep');
+  await context.clearCookies();
+  await place(page, BARREL, 0, 0);
+  await later(page);
+  await expect(dialog(page)).toContainText("You're logged out. Your work is kept on this computer.");
+  await logIn(await context.newPage(), name);
+  await expect(status(page)).toHaveText('Saved', { timeout: 20_000 });
+  await expect(dialog(page)).toHaveCount(0);
+});
+
+test('an account deleted on the website leaves the work of another one alone', async ({ context }) => {
+  const page = await enter(context, someone(), true), tab = await context.newPage(), old = someone('Old');
+  await newProject(page, 'Keep');
+  await page.keyboard.press('ControlOrMeta+s');
+  await expect(status(page)).toHaveText('Saved');
+  await logIn(tab, old, 'window');
+  await tab.goto('/account/');
+  await place(page, BARREL, 0, 0);
+  await tab.getByRole('button', { name: 'Delete my account…' }).click();
+  await tab.getByRole('dialog').getByRole('textbox').fill(old);
+  await tab.getByRole('button', { name: 'Delete for good' }).click();
+  await expect(tab).toHaveURL('/');
+  await expect.poll(async () => (await kept(page)).filter((k) => k.includes(':copy:')).length).toBe(1);
+  await expect(page).toHaveURL(/\/editor\/$/);
+  await expect(status(page)).not.toHaveText('Saved');
+});
+
 test('the profile: another name, a second login, and out with work that is not saved yet', async ({ context, browser }) => {
   const name = someone(), next = someone('Ash'), discord = someone('Discord');
   const page = await enter(context, name, true);

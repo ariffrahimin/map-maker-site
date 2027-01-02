@@ -107,6 +107,34 @@ test('another name', async ({ page, context }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(next);
 });
 
+test('deleting after the login has ended does not say that it is done', async ({ page }) => {
+  const name = someone();
+  await logIn(page, name, 'account');
+  const id = await myId(page);
+  await page.evaluate(() => { new BroadcastChannel('map-maker').onmessage = (e) => { document.title = JSON.stringify(e.data); }; });
+  await page.request.post('/api/my/logout', { data: {}, headers: { Origin: new URL(page.url()).origin, 'X-Account': id } });
+  await page.getByRole('button', { name: 'Delete my account…' }).click();
+  await page.getByRole('dialog').getByRole('textbox').fill(name);
+  await page.getByRole('button', { name: 'Delete for good' }).click();
+  await expect(page.getByRole('alert')).toContainText("You're logged out, so nothing was deleted.");
+  await expect(page).toHaveURL('/account/');
+  await expect(page).toHaveTitle(/Your account/);
+  await page.getByRole('button', { name: 'Log out everywhere' }).click();
+  await expect(page.getByRole('alert')).toContainText('Your other logins go on.');
+  await logIn(page, name, 'account');
+  expect(await myId(page)).toBe(id);
+});
+
+test('a login is added to the account that the page shows', async ({ page, context }) => {
+  await logIn(page, someone(), 'account');
+  const other = await context.newPage();
+  await other.request.post('/api/my/logout', { data: {}, headers: { Origin: new URL(page.url()).origin } });
+  await logIn(other, someone('Tom'), 'account');
+  await page.getByRole('link', { name: 'Add Discord' }).click();
+  await expect(page).toHaveURL('/account/?problem=other');
+  await expect(page.getByRole('alert')).toContainText('Another account is open in this browser now, so nothing was added.');
+});
+
 test('says so when the server does not answer, and tries again', async ({ page }) => {
   await logIn(page, someone(), 'account');
   await page.route('**/api/my/account', (r) => r.abort());

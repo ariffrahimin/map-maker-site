@@ -14,7 +14,7 @@ export function startAccount(): void {
   if (!box) return;
   const find = <T extends HTMLElement>(what: string, within: HTMLElement = box) => within.querySelector<T>(what)!;
   const wrong = find('.wrong'), again = find('[data-again]');
-  let me: Me | null = null;
+  let me: Me | null = null, tried = false;
   /** Other windows of this browser hear from here what changed. This one channel both speaks and listens, so the page never hears itself. */
   const windows = new BroadcastChannel('map-maker');
 
@@ -37,19 +37,21 @@ export function startAccount(): void {
     for (const li of box.querySelectorAll<HTMLElement>('[data-login]')) {
       const has = me.logins.includes(li.dataset.login!), add = li.querySelector('a');
       li.toggleAttribute('data-has', has);
-      if (add) add.hidden = has;
+      if (!add) continue;
+      add.hidden = has;
+      add.search = new URLSearchParams({ to: 'add', for: me.id }).toString();
     }
     find('[data-account]').hidden = false;
     wrong.textContent = problemOf(location.search) ?? '';
   };
 
-  /** Changes something on the server; true when it did. Ended logins count as done: that is what was wanted. */
-  const call = async (path: string, method: string, body: object): Promise<boolean> => {
+  /** Changes something on the server: whether it did, could not be reached or refused, or the login had ended. */
+  const call = async (path: string, method: string, body: object): Promise<'done' | 'failed' | 'bad' | 'out'> => {
     try {
       const res = await fetch(path, { method, headers: { 'Content-Type': 'application/json', 'X-Account': me!.id }, body: JSON.stringify(body) });
-      return res.ok || res.status === 401;
+      return res.ok ? 'done' : res.status === 401 ? 'out' : res.status === 400 ? 'bad' : 'failed';
     } catch {
-      return false;
+      return 'failed';
     }
   };
   /** Opens one of the questions; true for yes. */
@@ -61,17 +63,20 @@ export function startAccount(): void {
     dialog.returnValue = '';
     dialog.showModal();
   });
-  const leave = async (word: 'logout' | 'deleted') => {
+  const leave = async (deleted = false) => {
     await forget(`account:${me!.id}:`).catch(() => { /* the login has ended all the same */ });
-    windows.postMessage(word);
+    if (deleted) windows.postMessage({ deleted: me!.id });
+    // Also after deleting, for editors that were opened before they knew that word.
+    windows.postMessage('logout');
     location.assign('/');
   };
   const logOut = async (everywhere: boolean) => {
     wrong.textContent = '';
     const mine = `account:${me!.id}:`, keys = await keysHere().catch(() => []);
     if (keys.some((k) => k.startsWith(`${mine}copy:`) || k.startsWith(`${mine}waits:`)) && !(await ask('logout'))) return;
-    if (await call('/api/my/logout', 'POST', { everywhere })) await leave('logout');
-    else wrong.textContent = UNREACHED;
+    const went = await call('/api/my/logout', 'POST', { everywhere });
+    if (went === 'done' || (went === 'out' && !everywhere)) await leave();
+    else wrong.textContent = went === 'out' ? "You're logged out here already. Your other logins go on. Log in again to end them." : UNREACHED;
   };
   const rename = async () => {
     const dialog = find('[data-ask=name]'), name = find<HTMLInputElement>('input', dialog), yes = find<HTMLButtonElement>('[data-yes]', dialog);
@@ -80,7 +85,8 @@ export function startAccount(): void {
     yes.disabled = false;
     name.oninput = () => { yes.disabled = !name.value.trim(); };
     if (!(await ask('name')) || name.value === me!.name) return;
-    if (!(await call('/api/my/account', 'PATCH', { name: name.value }))) { wrong.textContent = UNREACHED; return; }
+    const went = await call('/api/my/account', 'PATCH', { name: name.value });
+    if (went !== 'done') { wrong.textContent = { out: "You're logged out. Log in again, then try once more.", bad: 'This name has nothing in it that can be seen.', failed: UNREACHED }[went]; return; }
     windows.postMessage('person');
     await show();
   };
@@ -90,8 +96,12 @@ export function startAccount(): void {
     yes.disabled = true;
     name.oninput = () => { yes.disabled = name.value.trim().normalize() !== me!.name.normalize(); };
     if (!(await ask('delete'))) return;
-    if (await call('/api/my/account', 'DELETE', { name: name.value })) await leave('deleted');
-    else wrong.textContent = "Your account couldn't be deleted whole. Please try again.";
+    wrong.textContent = '';
+    const went = await call('/api/my/account', 'DELETE', { name: name.value });
+    // After a try without an answer, an ended login means that it was done.
+    if (went === 'done' || (went === 'out' && tried)) return leave(true);
+    tried = went === 'failed';
+    wrong.textContent = tried ? "Your account couldn't be deleted whole. Please try again." : "You're logged out, so nothing was deleted. Log in again, then try once more.";
   };
 
   find('button', again).onclick = () => void show();
