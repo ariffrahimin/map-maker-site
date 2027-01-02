@@ -15,8 +15,18 @@ it('tells the account', async () => {
   await project(w, 'a', 'q', 7, T0);
   await w.db.prepare("INSERT INTO logins VALUES ('discord', '9', 'a')").run();
   expect(await answer(await a('/api/my/account'))).toEqual([200, {
-    id: 'a', name: '龍', plan: 'free', logins: ['discord', 'google'], limits: { projects: 10, bytes: 100_000_000 }, used: { projects: 1, bytes: 17 },
+    id: 'a', name: '龍', joined: T0, plan: 'free', logins: ['discord', 'google'], limits: { projects: 10, bytes: 100_000_000 }, used: { projects: 1, bytes: 17 },
   }]);
+});
+
+it('changes the name', async () => {
+  const w = await world(), a = await w.join('a', 'Mira'), b = await w.join('b', 'Tom');
+  const to = (name: unknown) => a('/api/my/account', { method: 'PATCH', body: { name } });
+  expect(await answer(await to('  Mira \n of  Ash '))).toEqual([200, { name: 'Mira of Ash' }]);
+  expect(await answer(await to('🐉'.repeat(90)))).toEqual([200, { name: '🐉'.repeat(80) }]);
+  for (const bad of ['', '  ', 7, undefined]) expect((await to(bad)).status).toBe(400);
+  expect(await (await a('/api/my/account')).json()).toMatchObject({ name: '🐉'.repeat(80) });
+  expect(await (await b('/api/my/account')).json()).toMatchObject({ name: 'Tom' });
 });
 
 it('deletes an account whole', async () => {

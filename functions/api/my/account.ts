@@ -1,4 +1,5 @@
 import { readJson, refuse, type My } from '../../_lib/answers';
+import { cleanName } from '../../_lib/names';
 import { json } from '../../_lib/pages';
 import { planOf } from '../../_lib/plans';
 import { endSession } from '../../_lib/sessions';
@@ -9,10 +10,18 @@ export const onRequestGet = async ({ env, data: { account } }: My): Promise<Resp
     env.DB.prepare('SELECT count(*) AS n FROM projects WHERE account = ? AND deleted IS NULL').bind(account.id),
   ]);
   return json({
-    id: account.id, name: account.name, plan: account.plan,
+    id: account.id, name: account.name, joined: account.joined, plan: account.plan,
     logins: logins.results.map((l) => l.provider), limits: planOf(account.plan),
     used: { projects: projects.results[0].n, bytes: account.bytes },
   });
+};
+
+/** Another name to be shown by. */
+export const onRequestPatch = async ({ env, request, data: { account } }: My): Promise<Response> => {
+  const name = cleanName((await readJson(request)).name, '');
+  if (!name) return refuse('bad');
+  await env.DB.prepare('UPDATE accounts SET name = ? WHERE id = ?').bind(name, account.id).run();
+  return json({ name });
 };
 
 /** Deletes the account and everything in it. The files go first: if that breaks off, the person can ask again. */

@@ -10,7 +10,14 @@ export const problemOf = (search: string): string | null => {
 
 /** The login page: says what went wrong, and lets someone who is logged in go straight on. */
 export function startLogin(): void {
-  if (document.querySelector('[data-login-done]')) {
+  const done = document.querySelector('[data-login-done]');
+  if (done) {
+    const wrong = problemOf(location.search);
+    if (wrong) {
+      done.querySelector('h1')!.textContent = "That didn't work";
+      done.querySelector('.wrong')!.textContent = wrong;
+      return;
+    }
     new BroadcastChannel('map-maker').postMessage('login');
     return;
   }

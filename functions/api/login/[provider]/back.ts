@@ -9,7 +9,7 @@ export const onRequestGet = async ({ env, params, request }: EventContext<Env, s
   if (!isProvider(provider)) return htmlPage('Not found', '<p>There is no such way to log in.</p>', 404, ['/login/', 'Back to Log in']);
   try {
     const { person, to } = await finish(env, request, provider), db = env.DB!, now = Date.now();
-    if (to === 'add') {
+    if (to === 'add' || to === 'add-window') {
       const session = await readSession(db, request, now);
       if (!session) throw new SignInError('stale', to, 'not logged in');
       if (!(await addLogin(db, session.account.id, person))) throw new SignInError('taken', to, 'taken');

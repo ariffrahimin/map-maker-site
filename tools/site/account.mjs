@@ -37,6 +37,7 @@ export const renderLoginDone = () => page({
   path: '/login/done/',
   main: `<div class="column" data-login-done>
 <h1>You're logged in</h1>
+<p class="wrong" role="alert"></p>
 <p class="lede">You can close this window. Your work goes on in the other one.</p>
 </div>`,
 });

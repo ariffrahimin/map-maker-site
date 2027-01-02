@@ -56,6 +56,31 @@ test('a window for logging in again stays, tells the others and says it can clos
   await expect(page).toHaveTitle('login');
 });
 
+test('a window that adds a login tells the others, and says when that failed', async ({ page, context }) => {
+  const name = someone(), discord = someone('Discord');
+  await logIn(page, name, 'account');
+  await page.goto('/');
+  const heard = await page.evaluateHandle(() => { const all: string[] = []; new BroadcastChannel('map-maker').onmessage = (e) => { all.push(String(e.data)); }; return all; });
+  const add = async () => {
+    const other = await context.newPage();
+    await other.goto('/api/login/discord?to=add-window');
+    await other.getByLabel('Name').fill(discord);
+    await other.getByRole('button', { name: 'Continue' }).click();
+    return other;
+  };
+  await expect((await add()).getByRole('heading', { level: 1 })).toHaveText("You're logged in");
+  await expect.poll(() => heard.jsonValue()).toEqual(['login']);
+
+  await page.request.post('/api/my/logout', { data: {}, headers: { Origin: new URL(page.url()).origin } });
+  await logIn(page, someone('Tom'), 'account');
+  await page.goto('/');
+  const again = await page.evaluateHandle(() => { const all: string[] = []; new BroadcastChannel('map-maker').onmessage = (e) => { all.push(String(e.data)); }; return all; });
+  const failed = await add();
+  await expect(failed.getByRole('heading', { level: 1 })).toHaveText("That didn't work");
+  await expect(failed.getByRole('alert')).toContainText('belongs to another account');
+  expect(await again.jsonValue()).toEqual([]);
+});
+
 test('the login page works on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/login/');

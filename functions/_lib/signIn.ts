@@ -4,8 +4,8 @@ import { cleanName } from './names';
 import { base64url, cookieOf, randomId, setCookie, sha256 } from './sessions';
 
 export type Provider = 'google' | 'discord';
-/** Where the person goes on: the editor, the account page, a window that closes, or a second login for the account. */
-export type Goal = 'editor' | 'account' | 'window' | 'add';
+/** Where the person goes on: the editor, the account page, a window that closes, or a second login for the account, from its page or from a window. */
+export type Goal = 'editor' | 'account' | 'window' | 'add' | 'add-window';
 export interface Person {
   provider: Provider;
   /** The provider's number for the person. */
@@ -21,7 +21,7 @@ export class SignInError extends Error {
   }
 }
 
-const GOALS: readonly Goal[] = ['editor', 'account', 'window', 'add'];
+const GOALS: readonly Goal[] = ['editor', 'account', 'window', 'add', 'add-window'];
 const PROVIDERS: readonly Provider[] = ['google', 'discord'];
 const COOKIE = '__Host-mm-in', SECONDS = 600, TIMEOUT_MS = 8000;
 
@@ -143,7 +143,7 @@ export async function addLogin(db: D1Database, account: string, person: Person):
   return (await find(db, person)) === account;
 }
 
-const PLACES: Record<Goal, string> = { editor: '/editor/', account: '/account/', add: '/account/', window: '/login/done/' };
+const PLACES: Record<Goal, string> = { editor: '/editor/', account: '/account/', add: '/account/', window: '/login/done/', 'add-window': '/login/done/' };
 
 export function sendTo(location: string, cookies: string[] = []): Response {
   const headers = new Headers({ Location: location, 'Cache-Control': 'no-store' });
@@ -157,6 +157,6 @@ export const arrive = (to: Goal, cookies: string[]): Response => sendTo(PLACES[t
 export function problem(provider: Provider, e: unknown): Response {
   const error = e instanceof SignInError ? e : new SignInError('provider', 'editor', 'failed');
   if (error.kind === 'provider') console.error(`login ${provider}: ${error.message}`);
-  const place = error.to === 'add' && error.kind !== 'stale' ? '/account/' : '/login/';
+  const place = error.to === 'add-window' || (error.to === 'add' && error.kind !== 'stale') ? PLACES[error.to] : '/login/';
   return sendTo(`${place}?problem=${error.kind}${error.to === 'window' ? '&to=window' : ''}`, error.kind === 'stale' ? [] : [clearSignIn]);
 }

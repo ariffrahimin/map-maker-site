@@ -151,6 +151,32 @@ it('adds nothing once the login has ended', async () => {
   expect(await accounts()).toHaveLength(1);
 });
 
+it('adds a second way from a window, which then says how it went', async () => {
+  const taken = browser();
+  await taken.login('discord');
+  person.id = '43';
+  const b = browser();
+  await b.login('google');
+  const cancel = await b.start('discord', 'add-window');
+  expect((await b.visit(`/api/login/discord/back?error=access_denied&state=${cancel.searchParams.get('state')}`)).to).toBe('/login/done/?problem=cancelled');
+  const first = await b.start('discord', 'add-window');
+  await b.start('discord', 'add-window');
+  expect((await b.finish('discord', first)).to).toBe('/login/done/?problem=stale');
+  expect((await b.login('discord', 'add-window')).to).toBe('/login/done/');
+  expect(await accounts()).toHaveLength(2);
+  person.id = '42';
+  expect((await b.login('discord', 'add-window')).to).toBe('/login/done/?problem=taken');
+  expect(await rows('SELECT 1 FROM logins')).toHaveLength(3);
+});
+
+it('leaves a changed name alone at the next login', async () => {
+  const b = browser();
+  await b.login('google');
+  await db.prepare("UPDATE accounts SET name = 'Ash'").run();
+  await b.login('google');
+  expect(await accounts()).toMatchObject([{ name: 'Ash' }]);
+});
+
 it('goes where the person came from', async () => {
   const b = browser();
   expect((await b.login('google', 'window')).to).toBe('/login/done/');
