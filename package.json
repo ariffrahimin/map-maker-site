@@ -12,7 +12,7 @@
     "build": "vite build",
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
-    "prebuild": "node tools/build-site.mjs",
+    "prebuild": "node tools/build-site.mjs && node tools/build-editor.mjs",
     "typecheck": "tsc --noEmit",
     "serve:accounts": "node tests/server/start.mjs",
     "test:accounts": "playwright test -c playwright.accounts.config.ts --trace off"

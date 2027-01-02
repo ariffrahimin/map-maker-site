@@ -19,3 +19,5 @@ playwright-report
 /public/account/
 /public/privacy/
 /public/terms/
+# written by tools/build-editor.mjs
+/public/editor/

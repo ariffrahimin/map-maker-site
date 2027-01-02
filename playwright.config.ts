@@ -6,7 +6,7 @@ export default defineConfig({
   fullyParallel: true,
   use: { baseURL: 'http://localhost:4174' },
   webServer: {
-    command: 'npm run build && npx vite preview --port 4174 --strictPort',
+    command: 'EDITOR=skip npm run build && npx vite preview --port 4174 --strictPort',
     url: 'http://localhost:4174',
     reuseExistingServer: false,
     timeout: 120_000,

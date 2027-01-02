@@ -1,8 +1,16 @@
+import editor from '../../../content/editor.json';
 import { Refusal, refuse, type My } from '../../_lib/answers';
 import { readSession } from '../../_lib/sessions';
 
 /** Everything under /api/my goes through here: only with a login, and changes only from this site's own pages. */
-export const onRequest = async ({ request, env, data, next }: My): Promise<Response> => {
+export const onRequest = async (context: My): Promise<Response> => {
+  const res = await answer(context);
+  // By this an open window learns that there is a newer editor.
+  res.headers.set('X-Editor', editor.now.slice(0, 10));
+  return res;
+};
+
+async function answer({ request, env, data, next }: My): Promise<Response> {
   try {
     if (!env.DB || !env.FILES) throw new Error('no database or bucket');
     const now = Date.now(), session = await readSession(env.DB, request, now);
@@ -23,4 +31,4 @@ export const onRequest = async ({ request, env, data, next }: My): Promise<Respo
     console.error('my:', e instanceof Error ? e.message : 'unknown error');
     return refuse('down');
   }
-};
+}
