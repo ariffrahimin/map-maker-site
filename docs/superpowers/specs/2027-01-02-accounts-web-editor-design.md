@@ -89,7 +89,7 @@ the projects, pictures and login at once.
 - A project saves 10 seconds after the last change, at the latest every 30 seconds while changes go on, and when the
   page is hidden or closed. What is half done, like a drag, is never in it; the present rules for taking a save hold.
 - The recovery copy in the browser stays, one for each account and project. Opening My maps offers it when it is newer.
-- Every save names the revision it started from. If the account has a newer one, nothing is overwritten. The editor asks:
+- Every save names the revision it started from, and knows its own earlier saves whose answers were lost. If the account has a newer one, nothing is overwritten. The editor asks:
   "This project was changed in another window." **Open the newer one** or **Keep mine as a copy**.
 - No connection, or an ended login: work goes on, copies stay in the browser, and it tries again. An ended login offers
   to log in in a new window and then saves. If another account logs in there, nothing is saved into it.
@@ -102,8 +102,10 @@ the projects, pictures and login at once.
   15 MB each. One that no project uses any more is deleted.
 - "Download a copy…" puts all pictures back in.
 
-**Also in the account:** saved rooms, which count towards the space, and the settings. Downloaded packs stay in the browser. Folders of own art must be
-chosen again on a new visit, as browsers don't allow more; what a map uses is in the account.
+**Also in the account:** the settings, and saved rooms. A room is sent whole, with its pictures, and counts towards the
+space: one made with pack art is about 1 MB (0.2 to 2.4 measured). It then opens anywhere without its pack. Downloaded
+packs stay in the browser. Folders of own art must be chosen again on a new visit, as browsers don't allow more; what a
+map uses is in the account.
 
 **Logging out** removes that account's recovery copies, rooms and settings from the browser, after everything is saved
 or the GM says it may go.
